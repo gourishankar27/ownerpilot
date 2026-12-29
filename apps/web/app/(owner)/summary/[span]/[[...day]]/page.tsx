@@ -7,7 +7,8 @@ import type { Job, Summary } from "@ownerpilot/contracts";
 import { OwnerNav } from "@/components/owner/nav";
 import { MoneyRows } from "@/components/owner/result-card";
 import { Screen, Tip } from "@/components/owner/screen";
-import { HourlyBars, SpanPicker } from "@/components/owner/summary";
+import { HourlyBars, MonthBars, SpanPicker } from "@/components/owner/summary";
+import { ShareYear } from "@/components/owner/share-paper";
 import { WorkList } from "@/components/owner/work-list";
 import { addDays, monthName, shortDate, todayIn } from "@/lib/owner/dates";
 import { milesText } from "@/lib/owner/miles";
@@ -42,7 +43,7 @@ function TotalsCard({
       ? isNow
         ? "Last week"
         : "The week before"
-      : `In ${monthName(before.startsOn)}`;
+      : `In ${span === "month" ? monthName(before.startsOn) : before.startsOn.slice(0, 4)}`;
   return (
     <section aria-label="Totals" className="op-card flex flex-col gap-3">
       <MoneyRows
@@ -178,6 +179,9 @@ export default async function SummaryPage({
             : "Finish a job and it is counted here."}
         </Tip>
       ) : null}
+      {summary.months.length && any ? (
+        <MonthBars months={summary.months} />
+      ) : null}
       <HourlyBars earners={earners} goalCents={goal} />
       {lowest && low < goal ? (
         <Link
@@ -206,6 +210,19 @@ export default async function SummaryPage({
         </section>
       ) : null}
       <CameIn summary={summary} />
+      {span === "year" && (any || summary.receivedCents || summary.tenths) ? (
+        <section
+          aria-label="For your tax pro"
+          className="op-card flex flex-col gap-3"
+        >
+          <h2 className="op-num text-xl">For your tax pro</h2>
+          <p>
+            A PDF of the year{summary.isNow ? " so far" : ""}: the money that
+            came in, what you spent and your miles. Send it, or keep it.
+          </p>
+          <ShareYear year={summary.startsOn.slice(0, 4)} />
+        </section>
+      ) : null}
       {thisWeek ? <ComingUp jobs={jobs} today={today} /> : null}
       <p className="op-quiet px-1 text-[15px]">
         {selling

@@ -1,14 +1,16 @@
-"""How a week or a month went, added up from the saved jobs, sales and drives."""
+"""How a week, a month or a year went, added up from the saved jobs, sales and drives."""
 
 from datetime import date, timedelta
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 
 from .db import Account, Me
 from .jobs import list_jobs
 from .miles import list_trips
-from .models import Earner, Job, Span, Spent, Summary, Trip
-from .numbers import Entry, Made, add_up, month_before
+from .models import Earner, Job, Span, Spent, Summary, Totals, Trip
+from .numbers import Entry, Made, add_up
+from .papers import answer, business
+from .year_pdf import render_year
 
 router = APIRouter(prefix="/api/work/summary")
 
@@ -19,15 +21,18 @@ def starts(span: Span, day: date) -> date:
     if span == "week":
         # Monday, so that a weekend's work stays in one week.
         return day - timedelta(days=day.weekday())
-    return day.replace(day=1)
+    return day.replace(day=1) if span == "month" else day.replace(month=1, day=1)
+
+
+LONGEST: dict[Span, int] = {"week": 7, "month": 31, "year": 366}
 
 
 def next_start(span: Span, start: date) -> date:
-    return starts(span, start + timedelta(days=7 if span == "week" else 31))
+    return starts(span, start + timedelta(days=LONGEST[span]))
 
 
 def start_before(span: Span, start: date) -> date:
-    return start - timedelta(days=7) if span == "week" else month_before(start)
+    return starts(span, start - timedelta(days=1))
 
 
 def add_costs(entries: list[Entry]) -> list[Spent]:
@@ -90,6 +95,15 @@ def first_day(jobs: list[Job], made: Made, trips: list[Trip]) -> date | None:
     return min((day for day in days if day >= EARLIEST), default=None)
 
 
+def by_month(made: Made, start: date, end: date) -> list[Totals]:
+    months = []
+    while start < end:
+        after = next_start("month", start)
+        months.append(made.between(start, after))
+        start = after
+    return months
+
+
 def sum_up(me: Account, span: Span, day: date) -> Summary:
     today = me.today()
     if not EARLIEST <= day <= today:
@@ -112,6 +126,9 @@ def sum_up(me: Account, span: Span, day: date) -> Summary:
         earners=add_earners(entries),
         tenths=sum(trip.tenths for trip in driven),
         miles_cents=sum(trip.value_cents for trip in driven),
+        months=by_month(made, start, min(end, today + timedelta(days=1)))
+        if span == "year"
+        else [],
         first_on=first_day(jobs, made, trips),
     )
 
@@ -119,3 +136,13 @@ def sum_up(me: Account, span: Span, day: date) -> Summary:
 @router.get("/{span}/{day}", response_model=Summary)
 def read_summary(span: Span, day: date, me: Me):
     return sum_up(me, span, day)
+
+
+@router.get("/year/{year}/pdf")
+def year_pdf(year: int, me: Me) -> Response:
+    today = me.today()
+    if not EARLIEST.year <= year <= today.year:
+        raise HTTPException(422, "Pick this year or one before it.")
+    who = business(me)
+    summary = sum_up(me, "year", min(date(year, 12, 31), today))
+    return answer(f"Year-{year}", render_year(summary, who, today))

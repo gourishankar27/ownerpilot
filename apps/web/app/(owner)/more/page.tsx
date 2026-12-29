@@ -64,7 +64,7 @@ const questions = [
   ],
   [
     "How do I see how my week or month went?",
-    "Open Home and tap “Your week”, or “How your week went” below. You see what you made, what each hour earned, what you spent and what came in. Tap Month for a whole month, and the arrows to look back.",
+    "Open Home and tap “Your week”, or “How your week went” below. You see what you made, what each hour earned, what you spent and what came in. Tap Month or Year for more, and the arrows to look back. The year has a PDF for your tax pro.",
   ],
   [
     "How much should I keep for tax?",

@@ -1,7 +1,9 @@
 """A week or a month matches the jobs, sales, payments and drives saved in it."""
 
 from datetime import date
+from io import BytesIO
 
+from pypdf import PdfReader
 import pytest
 
 from test_work_numbers import finish
@@ -126,3 +128,63 @@ def test_samples_and_other_people_are_left_out(ann, bob, today):
 )
 def test_only_real_days_up_to_today(ann, today, path):
     assert ann.send("GET", f"/summary/{path}").status_code == 422
+
+
+def test_a_year_and_its_months_add_up(ann, today):
+    finish(ann, date(2026, 1, 1))
+    finish(ann, date(2026, 1, 31), price=30000)
+    finish(ann, today)
+    finish(ann, date(2025, 12, 31), price=20000)
+    year = ann.get("/summary/year/2026-03-04")
+    assert (year["startsOn"], year["endsOn"]) == ("2026-01-01", "2026-12-31")
+    assert year["totals"] == ann.get("/numbers")["thisYear"]
+    assert year["before"]["profit"]["profitCents"] == 10000
+    made = [month["profit"]["profitCents"] for month in year["months"]]
+    assert made == [50000, 0, 30000]
+    assert sum(made) == year["totals"]["profit"]["profitCents"]
+    last = ann.get("/summary/year/2025-07-01")
+    assert len(last["months"]) == 12
+    assert last["totals"] == year["before"]
+    assert ann.get("/summary/month/2026-01-01")["months"] == []
+
+
+@pytest.mark.parametrize("day", ["2024-01-01", "2024-12-31", "2025-06-15"])
+def test_years_next_to_a_leap_year(day):
+    from api.work.summary import next_start, start_before, starts
+
+    first = date(int(day[:4]), 1, 1)
+    assert starts("year", date.fromisoformat(day)) == first
+    assert next_start("year", first) == date(first.year + 1, 1, 1)
+    assert start_before("year", first) == date(first.year - 1, 1, 1)
+
+
+def pdf_text(person, year):
+    response = person.send("GET", f"/summary/year/{year}/pdf")
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"] == "application/pdf"
+    pages = PdfReader(BytesIO(response.content)).pages
+    return " ".join(" ".join(page.extract_text() for page in pages).split())
+
+
+def test_the_year_as_a_pdf(ann, bob, today):
+    job = finish(ann, date(2025, 12, 5))
+    ann.post(f"/jobs/{job}/payments", {"cents": 15050, "paidOn": "2025-12-20"})
+    ann.post(f"/jobs/{job}/payments", {"cents": 24950, "paidOn": "2026-01-10"})
+    ann.post("/trips", {"drivenOn": "2025-12-05", "tenths": 1000})
+    text = pdf_text(ann, 2025)
+    for part in (
+        "Rosa's Garage",
+        "January 1 to December 31, 2025",
+        "Payments, tips and sales $150.50",
+        "Made, before taxes $300.00",
+        "Parts $100.00",
+        "Miles 100",
+        "$70.00",
+        "December $400.00 $100.00 $300.00",
+        "not a tax form",
+    ):
+        assert part in text, (part, text)
+    assert "March 4, 2026, so far" in pdf_text(ann, 2026)
+    assert "$300.00" not in pdf_text(bob, 2025)
+    for wrong in (1999, 2027):
+        assert ann.send("GET", f"/summary/year/{wrong}/pdf").status_code == 422

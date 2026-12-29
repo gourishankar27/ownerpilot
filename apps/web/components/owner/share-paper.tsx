@@ -1,13 +1,45 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import type { Job } from "@ownerpilot/contracts";
 
 import { Problem } from "@/components/owner/screen";
-import { browserApi } from "@/lib/browser-api";
 import { errorText, saveWork } from "@/lib/owner/client";
+import { useSharedPdf } from "@/lib/owner/share";
+
+/** The year as a PDF, for the person or their tax pro. */
+export function ShareYear({ year }: { year: string }) {
+  const { ready, failed, downloaded, share } = useSharedPdf(
+    `/summary/year/${year}/pdf`,
+    `Year-${year}.pdf`,
+    `My ${year} summary`,
+  );
+  return (
+    <>
+      <button
+        className="op-button"
+        disabled={!ready}
+        onClick={share}
+        type="button"
+      >
+        {ready || failed ? "Share the PDF" : "Getting it ready..."}
+      </button>
+      {failed ? (
+        <Problem>
+          We could not make the PDF. Check your connection and open this page
+          again.
+        </Problem>
+      ) : null}
+      {downloaded ? (
+        <p className="font-semibold" role="status">
+          The PDF is in your downloads.
+        </p>
+      ) : null}
+    </>
+  );
+}
 
 /** Sends the PDF with the phone's own share sheet, or downloads it. */
 export function SharePaper({
@@ -24,27 +56,12 @@ export function SharePaper({
   sent: boolean;
 }) {
   const router = useRouter();
-  const [file, setFile] = useState<File | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [downloaded, setDownloaded] = useState(false);
+  const { ready, failed, downloaded, share } = useSharedPdf(
+    `/jobs/${jobId}/${kind}/pdf`,
+    fileName,
+    message,
+  );
   const [problem, setProblem] = useState<string | null>(null);
-
-  // Ready before the tap: phones only open the share sheet right after one.
-  useEffect(() => {
-    let gone = false;
-    void browserApi(`/api/work/jobs/${jobId}/${kind}/pdf`).then(
-      async (response) => {
-        const blob = response.ok ? await response.blob() : null;
-        if (gone) return;
-        if (blob) {
-          setFile(new File([blob], fileName, { type: "application/pdf" }));
-        } else setFailed(true);
-      },
-    );
-    return () => {
-      gone = true;
-    };
-  }, [jobId, kind, fileName]);
 
   async function markSent() {
     setProblem(null);
@@ -55,33 +72,6 @@ export function SharePaper({
     } catch (error) {
       setProblem(errorText(error));
     }
-  }
-
-  async function share() {
-    if (!file) return;
-    setProblem(null);
-    if (navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], text: message });
-      } catch (error) {
-        // Closing the share sheet is not a problem, and nothing was sent.
-        if ((error as Error).name !== "AbortError") download(file);
-        return;
-      }
-      await markSent();
-      return;
-    }
-    download(file);
-  }
-
-  function download(ready: File) {
-    const url = URL.createObjectURL(ready);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = ready.name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    setDownloaded(true);
   }
 
   return (
@@ -101,11 +91,14 @@ export function SharePaper({
       {problem ? <Problem>{problem}</Problem> : null}
       <button
         className="op-button"
-        disabled={!file}
-        onClick={share}
+        disabled={!ready}
+        onClick={async () => {
+          setProblem(null);
+          if (await share()) await markSent();
+        }}
         type="button"
       >
-        {file || failed ? `Share the ${kind}` : "Getting it ready..."}
+        {ready || failed ? `Share the ${kind}` : "Getting it ready..."}
       </button>
       {sent && !downloaded ? null : (
         <button
