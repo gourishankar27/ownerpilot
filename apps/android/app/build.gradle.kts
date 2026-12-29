@@ -53,6 +53,7 @@ android {
 
     lint {
         warningsAsErrors = true
+        textReport = true
         // Newer versions of libraries and Android are not a mistake.
         disable += setOf("GradleDependency", "AndroidGradlePluginVersion", "OldTargetApi", "NewerVersionAvailable")
     }

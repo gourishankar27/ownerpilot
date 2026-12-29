@@ -10,28 +10,31 @@ they do in Chrome. Nothing is stored in the app itself.
 The test version is called **OwnerPilot Test**. It opens `http://localhost:3000`, and the USB
 cable leads that address to your computer, so nothing has to be online.
 
-1. Get the app file. On GitHub open **Actions > Android**, pick the newest run and download
-   `ownerpilot-test-version`. Or build it here with `./gradlew assembleDebug`
-   (Windows: `gradlew.bat assembleDebug`), then look in `app/build/outputs/apk/debug`.
-2. Start OwnerPilot on your computer (`pnpm docker:up`, see the
-   [deployment guide](../../docs/deployment.md#self-hosted-mode-windows-first)).
-3. On the phone, open **Settings > About phone** and tap **Build number** seven times. Then
-   turn on **USB debugging** in **Developer options**, connect the cable and tap **Allow**.
-4. Install the app and lead the address through the cable:
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/), Node.js and
+Android Studio on the computer.
+
+1. Get the app file. On GitHub open **Actions > Android**, pick the newest run, download
+   `ownerpilot-test-version` and unpack it into your Downloads folder. Or build it here with
+   `./gradlew assembleDebug` (Windows: `gradlew.bat assembleDebug`).
+2. On the phone, open **Settings > About phone** and tap **Build number** seven times. Then
+   turn on **USB debugging** in **Developer options**. For the emulator, start it from
+   Android Studio's Device Manager instead.
+3. Connect the cable and tap **Allow** on the phone.
+4. Open Docker Desktop. Then, in the folder of this repository:
 
    ```
-   adb install -r app-debug.apk
-   adb reverse tcp:3000 tcp:3000
+   node scripts/phone.mjs
    ```
 
-   `adb` comes with Android Studio, in `%LOCALAPPDATA%\Android\Sdk\platform-tools` on
-   Windows. Run the second line again each time you connect the cable.
+It starts OwnerPilot with its own empty database, installs the app and opens it. The first
+time takes several minutes. Run it again each time you connect the cable. What you type in is
+kept in Docker on your computer.
+
+To try the AI helper, add `ANTHROPIC_API_KEY=...` to `.local/phone.env` and run it again. That
+file never goes to GitHub.
 
 A thin bar with the address shows on top in the test version. It goes away once the app is
 online, because Chrome can then check that the app and the site belong together.
-
-If a new test version does not install, remove the old one first: each one made on GitHub is
-signed with its own throwaway key.
 
 ## Make the version for Google Play
 

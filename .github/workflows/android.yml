@@ -23,7 +23,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew lintDebug assembleDebug
+      - run: ./gradlew assembleDebug lintDebug --continue
       # Unsigned and with a made-up address: only proves that a release still builds.
       - run: ./gradlew assembleRelease -Pownerpilot.address=https://app.example.com
       - uses: actions/upload-artifact@v5

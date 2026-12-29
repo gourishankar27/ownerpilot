@@ -10,6 +10,7 @@
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/no_backup"
+        android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
         android:label="${appName}"
         android:theme="@style/Start">
@@ -21,8 +22,7 @@
 
         <activity
             android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
-            android:exported="true"
-            android:label="${appName}">
+            android:exported="true">
             <meta-data
                 android:name="android.support.customtabs.trusted.DEFAULT_URL"
                 android:value="${startUrl}" />
@@ -48,18 +48,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-
-            <!-- Links from our own emails open in the app. -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:host="${host}"
-                    android:pathPrefix="/api/auth/"
-                    android:scheme="https" />
-                <data android:pathPrefix="/auth/" />
             </intent-filter>
         </activity>
 
