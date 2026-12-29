@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import type { Job } from "@ownerpilot/contracts";
 
+import { JobTools } from "@/components/owner/job-tools";
 import { OwnerNav } from "@/components/owner/nav";
 import { SampleButton } from "@/components/owner/sample-button";
 import { Screen } from "@/components/owner/screen";
@@ -20,6 +21,7 @@ export default async function JobsPage() {
       title="Your jobs"
       trade={profile.trade}
     >
+      <JobTools />
       {jobs.length ? <WorkList items={jobs.map(jobItem)} /> : null}
       <Link className="op-button" href="/jobs/new">
         Price a new job

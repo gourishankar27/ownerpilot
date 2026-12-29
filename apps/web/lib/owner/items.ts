@@ -1,4 +1,9 @@
-import type { Job, JobStage, PricedProduct } from "@ownerpilot/contracts";
+import type {
+  Customer,
+  Job,
+  JobStage,
+  PricedProduct,
+} from "@ownerpilot/contracts";
 
 import type { WorkItem } from "@/components/owner/work-list";
 import { shortDate } from "@/lib/owner/dates";
@@ -63,5 +68,18 @@ export function productItem(product: PricedProduct): WorkItem {
       : "Price for each one",
     amount: money(product.priceCents),
     sample: product.isSample,
+  };
+}
+
+export function customerItem(customer: Customer): WorkItem {
+  const jobs = `${customer.jobs} ${customer.jobs === 1 ? "job" : "jobs"}`;
+  return {
+    href: `/customers/${customer.id}`,
+    title: customer.name,
+    detail: customer.owedCents
+      ? `${jobs}, owes you ${money(customer.owedCents)}`
+      : customer.jobs
+        ? jobs
+        : "No jobs yet",
   };
 }

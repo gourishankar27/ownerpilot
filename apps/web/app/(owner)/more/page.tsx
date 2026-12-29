@@ -30,6 +30,10 @@ const questions = [
     "When a job is done, open it and tap “Finish this job”. If you sell products, tap “Add a sale”. Put in what you really spent and your time. You see what is left, and what each hour earned, before taxes.",
   ],
   [
+    "Where are my customers?",
+    "Open Jobs and tap “Customers”. Anyone you name on a job is added for you. Keep notes there for next time. Only you see them.",
+  ],
+  [
     "Does OwnerPilot take payments?",
     "No. Your customer pays you the way you agree on. You tap “They paid” here, so you always know who still owes you.",
   ],

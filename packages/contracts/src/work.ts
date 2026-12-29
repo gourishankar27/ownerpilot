@@ -94,8 +94,25 @@ export type FinishInput = {
 
 export type JobResult = FinishInput & { profit: Profit };
 
+export type CustomerInput = {
+  name: string;
+  email: string;
+  phone: string;
+  /** Only for the person: customers never see these. */
+  notes: string;
+};
+
+export type Customer = CustomerInput & {
+  id: string;
+  /** How many jobs, and what came of them. */
+  jobs: number;
+  paidCents: number;
+  owedCents: number;
+};
+
 export type Job = JobInput & {
   id: string;
+  customerId: string | null;
   stage: JobStage;
   createdAt: string;
   customerEmail: string;

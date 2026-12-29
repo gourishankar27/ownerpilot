@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ChevronRight } from "lucide-react";
 import {
   hourlyAt,
   sumCents,
@@ -167,6 +168,17 @@ export default async function JobPage({
           ) : null}
         </div>
       </section>
+      {job.customerId ? (
+        <Link
+          className="op-card op-row min-h-[58px] py-2 font-bold"
+          href={`/customers/${job.customerId}`}
+        >
+          <span className="min-w-0 break-words">
+            {job.customerName}: contact and notes
+          </span>
+          <ChevronRight aria-hidden="true" className="flex-none" size={20} />
+        </Link>
+      ) : null}
       {job.payments.length ? (
         <section className="op-card flex flex-col gap-1">
           <h2 className="font-semibold">Money received</h2>

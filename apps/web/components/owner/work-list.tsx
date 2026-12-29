@@ -5,8 +5,8 @@ export type WorkItem = {
   href: string;
   title: string;
   detail: string;
-  amount: string;
-  sample: boolean;
+  amount?: string;
+  sample?: boolean;
 };
 
 export function SampleTag() {

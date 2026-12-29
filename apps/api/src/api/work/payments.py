@@ -72,6 +72,14 @@ def set_reminders(job_id: UUID, body: RemindInput, me: Account = Depends(account
         "update work.jobs set customer_email = %s where id = %s",
         (body.customer_email, job_id),
     )
+    if body.customer_email:
+        me.conn.execute(
+            """
+            update work.customers set email = %s, updated_at = now()
+            where id = (select customer_id from work.jobs where id = %s)
+            """,
+            (body.customer_email, job_id),
+        )
     me.conn.execute(
         "update work.invoices set auto_remind = %s where job_id = %s",
         (body.auto_remind, job_id),

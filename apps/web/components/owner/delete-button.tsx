@@ -11,10 +11,12 @@ export function DeleteButton({
   path,
   what,
   next,
+  question = `Delete this ${what} and everything in it? This cannot be undone.`,
 }: {
   path: string;
   what: string;
   next: string;
+  question?: string;
 }) {
   const router = useRouter();
   const [asking, setAsking] = useState(false);
@@ -34,9 +36,7 @@ export function DeleteButton({
   }
   return (
     <div className="op-card flex flex-col gap-4" role="group">
-      <p className="font-semibold">
-        Delete this {what} and everything in it? This cannot be undone.
-      </p>
+      <p className="font-semibold">{question}</p>
       <button
         autoFocus
         className="op-button op-button-plain"

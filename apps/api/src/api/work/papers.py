@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from psycopg.types.json import Jsonb
 
 from .db import Account, account
-from .jobs import load_job, lock_job
+from .jobs import link_customer, load_job, lock_job
 from .models import InvoiceInput, Job, QuoteInput
 from .pdf import Paper, long_date, money, render
 
@@ -69,6 +69,9 @@ def save_quote(job_id: UUID, body: QuoteInput, me: Account = Depends(account)):
             body.includes,
             job_id,
         ),
+    )
+    link_customer(
+        me, job, body.customer_name, (body.customer_email, body.customer_phone)
     )
     changed = me.one(
         "update work.quotes set deposit_cents = %s, valid_until = %s where job_id = %s returning job_id",

@@ -151,8 +151,24 @@ class RemindInput(Model):
     customer_email: text(200) = ""
 
 
+class CustomerInput(Model):
+    name: text(160, required=True)
+    email: text(200) = ""
+    phone: text(40) = ""
+    notes: text(4000) = ""
+
+
+class Customer(CustomerInput):
+    id: UUID
+    # Counted from their jobs.
+    jobs: int
+    paid_cents: int
+    owed_cents: int
+
+
 class Job(JobInput):
     id: UUID
+    customer_id: UUID | None
     stage: Stage
     created_at: datetime
     customer_email: str

@@ -102,6 +102,57 @@ def paid_so_far(me: Account, job_id: UUID) -> int:
     return row["cents"]
 
 
+def link_customer(
+    me: Account, job: dict, name: str, contact: tuple[str, str] | None = None
+) -> None:
+    """Connect the job to the customer with this name, adding a new customer if needed.
+
+    `job` is the row before the change. `contact` is an email and phone typed on the
+    job, which are kept on the customer too. Details of the customer the job had
+    before never stay behind for the new one.
+    """
+    if name == job["customer_name"] and not job["customer_id"]:
+        # Nobody was named, or the person deleted this customer.
+        return
+    if not name or job["is_sample"]:
+        if job["customer_id"]:
+            me.conn.execute(
+                """
+                update work.jobs set customer_id = null, customer_email = '',
+                    customer_phone = '' where id = %s
+                """,
+                (job["id"],),
+            )
+        return
+    email, phone = contact or ("", "")
+    customer = me.one(
+        """
+        insert into work.customers as c (workspace_id, name, email, phone)
+        values (%s, %s, %s, %s)
+        on conflict (workspace_id, lower(name)) do update set
+            email = coalesce(nullif(excluded.email, ''), c.email),
+            phone = coalesce(nullif(excluded.phone, ''), c.phone), updated_at = now()
+        returning id, name, email, phone
+        """,
+        me.workspace,
+        name,
+        email,
+        phone,
+    )
+    if job["customer_id"] != customer["id"]:
+        email, phone = customer["email"], customer["phone"]
+    elif contact is None:
+        email, phone = job["customer_email"], job["customer_phone"]
+    me.conn.execute(
+        """
+        update work.jobs set customer_id = %s, customer_name = %s,
+            customer_email = %s, customer_phone = %s
+        where id = %s
+        """,
+        (customer["id"], customer["name"], email, phone, job["id"]),
+    )
+
+
 def save_costs(me: Account, job_id: UUID, body: JobInput) -> None:
     me.conn.execute("delete from work.job_costs where job_id = %s", (job_id,))
     for position, cost in enumerate(body.costs):
@@ -126,7 +177,7 @@ def create_job(body: JobInput, me: Account = Depends(account)):
         """
         insert into work.jobs
             (workspace_id, title, customer_name, minutes, hourly_cents, price_cents, is_sample)
-        values (%s, %s, %s, %s, %s, %s, %s) returning id
+        values (%s, %s, %s, %s, %s, %s, %s) returning id, customer_id, is_sample
         """,
         me.workspace,
         body.title,
@@ -137,6 +188,7 @@ def create_job(body: JobInput, me: Account = Depends(account)):
         body.is_sample,
     )
     save_costs(me, row["id"], body)
+    link_customer(me, {**row, "customer_name": ""}, body.customer_name)
     return load_job(me, row["id"])
 
 
@@ -172,6 +224,7 @@ def update_job(job_id: UUID, body: JobInput, me: Account = Depends(account)):
         ),
     )
     save_costs(me, job_id, body)
+    link_customer(me, job, body.customer_name)
     return load_job(me, job_id)
 
 
