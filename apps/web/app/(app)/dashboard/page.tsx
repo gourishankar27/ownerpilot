@@ -6,7 +6,6 @@ import {
   StatCard,
 } from "@ownerpilot/ui";
 
-import { CreateWorkspaceForm } from "@/components/create-workspace-form";
 import { MarginChart } from "@/components/margin-chart";
 import { QuickAddEntries } from "@/components/quick-add-entries";
 import { RecurringObligationsManager } from "@/components/recurring-obligations-manager";
@@ -29,7 +28,7 @@ export default async function DashboardPage() {
           <CardHeader className="flex-col items-start">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-brand-600)]">
-                Demo workspace
+                Your business
               </p>
               <CardTitle className="mt-2 text-4xl">
                 {dashboard.workspaceName}
@@ -41,19 +40,13 @@ export default async function DashboardPage() {
           </CardHeader>
         </Card>
 
-        <div className="space-y-5">
-          <Card className="space-y-4">
-            <CardTitle className="text-2xl">
-              Signed in as {user.email}
-            </CardTitle>
-            <CardDescription className="leading-7">
-              Auth is live. You can create a fresh business workspace or keep
-              using the seeded pharmacy demo while the rest of the platform
-              comes online.
-            </CardDescription>
-          </Card>
-          <CreateWorkspaceForm />
-        </div>
+        <Card className="space-y-4">
+          <CardTitle className="text-2xl">Signed in as {user.email}</CardTitle>
+          <CardDescription className="leading-7">
+            Only you can see this business. Start by adding a sale, purchase or
+            expense below, or import a spreadsheet.
+          </CardDescription>
+        </Card>
       </section>
 
       <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">

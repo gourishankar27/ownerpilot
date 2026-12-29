@@ -14,8 +14,8 @@ export default function SignUpPage() {
           </p>
           <CardTitle className="text-4xl">Start building your business memory</CardTitle>
           <CardDescription className="leading-7">
-            Create a personal owner account, then spin up your own workspace or keep
-            the seeded pharmacy demo for showcases and public demos.
+            Create your account and get a private workspace. Only you can see the
+            numbers you add.
           </CardDescription>
         </Card>
 

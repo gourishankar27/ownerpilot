@@ -62,6 +62,7 @@ from api.services.demo_data import (
     build_reorder_plan,
     create_recurring_obligation,
     confirm_import_job,
+    current_user,
     draft_action,
     build_action_queue,
     build_import_ledger,
@@ -87,9 +88,15 @@ settings = get_settings()
 
 app = FastAPI(title=settings.app_name, version="1.0.0")
 
+
+async def use_own_workspace(user: str = Depends(require_user)) -> None:
+    # Async on purpose: a value set in a threadpool dependency would be lost.
+    current_user.set(user)
+
+
 # Every business-data route belongs on this router, never directly on the app, so a
-# new route cannot be published without a signed-in user.
-operations = APIRouter(dependencies=[Depends(require_user)])
+# new route cannot be published without a signed-in user and that user's own data.
+operations = APIRouter(dependencies=[Depends(use_own_workspace)])
 
 app.include_router(rfq_router)
 app.include_router(catalog_router)

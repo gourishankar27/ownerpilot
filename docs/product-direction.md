@@ -32,9 +32,9 @@ OwnerPilot should become an owner operating cockpit, not just an analytics dashb
 4. **Invoice and Bill Extraction** — upload PDFs/images and convert them into structured expenses, purchases, and obligations.
 5. **Pricing and Margin Advisor** — flag SKUs where price, cost, or discounting is hurting profit conversion.
 6. **Customer Credit Follow-up** — track receivables, credit customers, reminders, and safe follow-up messages.
-7. **Tax/GST Pack** — India-first export pack for sales, purchases, expenses, and supporting documents.
-8. **Industry Templates** — pharmacy first, then grocery/kirana, salon, repair shop, clinic, restaurant, and services.
-9. **Mobile Daily Close** — end-of-day mobile flow for cash, UPI, card, expenses, and notes.
+7. **Sales Tax Pack** — US-first export pack for sales, purchases, expenses, and supporting documents.
+8. **Industry Templates** — bakery and catering first, then restaurant, grocery, salon, repair shop, and services.
+9. **Mobile Daily Close** — end-of-day mobile flow for cash, card, mobile payments, expenses, and notes.
 10. **Alerts and WhatsApp-ready Briefs** — scheduled briefs that produce owner-readable reminders and suggested actions.
 
 ## First implemented feature

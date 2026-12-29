@@ -33,14 +33,15 @@ services:
       APP_ENV: development
       CORS_ORIGINS: http://localhost:3000
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/ownerpilot
-      DEMO_WORKSPACE_SLUG: swasthya-care-pharmacy
-      DEMO_WORKSPACE_NAME: Swasthya Care Pharmacy
+      DEMO_WORKSPACE_SLUG: maple-street-bakery
+      DEMO_WORKSPACE_NAME: Maple Street Bakery
       OLLAMA_BASE_URL: http://ollama:11434
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       ROUTER_TIMEOUT_SECONDS: 8
+      RFQ_AUTH_SECRET: ${RFQ_AUTH_SECRET:?Set RFQ_AUTH_SECRET to at least 32 random characters}
     depends_on:
       postgres:
         condition: service_healthy
@@ -59,7 +60,8 @@ services:
       NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
       INTERNAL_API_BASE_URL: http://api:8000
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/ownerpilot
-      AUTH_SECRET: ${AUTH_SECRET:-ownerpilot-dev-secret-change-before-production}
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET to at least 32 random characters}
+      RFQ_AUTH_SECRET: ${RFQ_AUTH_SECRET:?Set RFQ_AUTH_SECRET to at least 32 random characters}
     depends_on:
       api:
         condition: service_started

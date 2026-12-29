@@ -7,8 +7,8 @@ import { Button, Card, CardDescription, CardTitle } from "@ownerpilot/ui";
 
 import { getReorderPlan } from "@/lib/api";
 
-const currency = new Intl.NumberFormat("en-IN", {
-  currency: "INR",
+const currency = new Intl.NumberFormat("en-US", {
+  currency: "USD",
   maximumFractionDigits: 0,
   style: "currency",
 });

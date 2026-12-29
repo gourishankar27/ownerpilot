@@ -68,7 +68,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         <span className="text-sm font-medium">Email</span>
         <input
           className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-[var(--color-brand-500)] dark:border-white/10 dark:bg-white/5"
-          placeholder="owner@pharmacy.in"
+          placeholder="owner@yourbusiness.com"
           {...form.register("email")}
         />
       </label>

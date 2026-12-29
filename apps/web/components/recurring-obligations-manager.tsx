@@ -11,6 +11,7 @@ import {
 import { Button, Card, CardDescription, CardTitle } from "@ownerpilot/ui";
 
 import { browserApi } from "@/lib/browser-api";
+import { formatUsd } from "@/lib/format";
 
 const defaultDueDate = new Date().toISOString().slice(0, 10);
 
@@ -150,7 +151,7 @@ export function RecurringObligationsManager({
                     {item.status}
                   </span>
                   <span className="text-sm font-semibold">
-                    ₹{item.amountInr.toLocaleString("en-IN")}
+                    {formatUsd(item.amountInr)}
                   </span>
                 </div>
               </div>
@@ -208,7 +209,7 @@ export function RecurringObligationsManager({
             </label>
 
             <label className="block space-y-2">
-              <span className="text-sm font-medium">Amount (INR)</span>
+              <span className="text-sm font-medium">Amount (USD)</span>
               <input
                 className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-[#08111c]"
                 min="0"

@@ -4,6 +4,15 @@ All notable changes to OwnerPilot are documented in this file.
 
 ## Unreleased
 
+### Security
+
+- Every business page and API route now requires a signed-in user, and each account
+  reads and writes only its own workspace. New accounts start empty.
+- `RFQ_AUTH_SECRET` is now required on the web server and API, and production refuses to
+  start sessions with a missing, short or development `AUTH_SECRET`.
+- The old shared demo workspace is reachable only through `pnpm demo:seed` and
+  `pnpm demo:reset`, not from the app.
+
 ### Added
 
 - Phase 3.2 coverage-aware planning, a closed four-line batch source tool, exact
@@ -68,6 +77,10 @@ All notable changes to OwnerPilot are documented in this file.
 
 ### Changed
 
+- Region is US-first: dollar amounts, US dates (`5/1/2026`) and amounts (`$1,234.50`) in
+  spreadsheet imports, and `us`/`USD` workspace defaults. The demo business is now a
+  fictional bakery and catering shop instead of a pharmacy. Stored `_inr` columns and
+  API field names are unchanged and hold dollar values for new workspaces.
 - Aligned workspace and API version metadata to `1.0.0` to match the public `v1.0.0-showcase` release baseline.
 - Replaced placeholder test scripts with smoke-check commands (`pnpm test` now executes type-level checks in active workspace packages).
 

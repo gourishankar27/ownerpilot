@@ -9,7 +9,7 @@
 
 OwnerPilot is an open-source decision intelligence platform for SMB owners. It helps small businesses import historical records, track recurring obligations, investigate margin and cash shifts, and execute evidence-backed actions.
 
-The first public product story is an India-first pharmacy and medical-store demo, while the domain model remains reusable for other SMB segments.
+The demo business is a fictional US bakery and catering shop, while the domain model remains reusable for other small businesses.
 
 This repository is the current public implementation of a longer-running project concept and continues to evolve through visible milestones.
 
@@ -172,7 +172,11 @@ Detailed architecture notes: [docs/architecture.md](docs/architecture.md)
 1. Install dependencies:
    - `pnpm install`
    - `uv sync --project apps/api`
-2. Copy `.env.example` to `apps/web/.env.local`.
+2. Set up the environment files:
+   - Copy `.env.example` to `.env` and to `apps/web/.env.local`.
+   - In both, set `AUTH_SECRET` and `RFQ_AUTH_SECRET` to two different random values of
+     at least 32 characters, for example from `openssl rand -hex 32`. Both files need the
+     same values. The app does not run without them.
 3. Start local services:
    - `pnpm docker:up`
 4. Apply auth and app schema:

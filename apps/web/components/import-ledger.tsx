@@ -1,6 +1,8 @@
 import type { ImportLedgerSnapshot } from "@ownerpilot/contracts";
 import { Card, CardDescription, CardTitle } from "@ownerpilot/ui";
 
+import { fieldLabel } from "@/lib/format";
+
 function humanizeImportType(importType: string) {
   return importType.replaceAll("_", " ");
 }
@@ -31,7 +33,7 @@ export function ImportLedger({ ledger }: { ledger: ImportLedgerSnapshot }) {
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-brand-600)]">
                 {humanizeImportType(collection.importType)}
               </p>
-              <CardTitle>{collection.rowCount.toLocaleString("en-IN")} imported rows</CardTitle>
+              <CardTitle>{collection.rowCount.toLocaleString("en-US")} imported rows</CardTitle>
               <CardDescription>
                 {collection.latestImportAt
                   ? `Latest import on ${collection.latestImportAt.slice(0, 10)}`
@@ -48,7 +50,7 @@ export function ImportLedger({ ledger }: { ledger: ImportLedgerSnapshot }) {
                       key={column}
                       className="rounded-full bg-slate-100 px-3 py-1 dark:bg-white/5"
                     >
-                      {column}
+                      {fieldLabel(column)}
                     </span>
                   ))
                 ) : (
@@ -72,7 +74,7 @@ export function ImportLedger({ ledger }: { ledger: ImportLedgerSnapshot }) {
                         {Object.entries(row).map(([key, value]) => (
                           <div key={key} className="grid gap-1 sm:grid-cols-[8rem_1fr]">
                             <dt className="text-xs uppercase tracking-[0.16em] text-slate-500">
-                              {key}
+                              {fieldLabel(key)}
                             </dt>
                             <dd>{renderValue(value)}</dd>
                           </div>
