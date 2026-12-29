@@ -53,6 +53,8 @@ All notable changes to OwnerPilot are documented in this file.
   the goal.
 - A customer list with private notes, call, text and email buttons, and what each person
   paid and owes. People named on a job are added by themselves.
+- Repeat a job in two taps, filled in with what it really took last time, or save it as
+  a ready-made job to start from.
 - Payment reminders: a ready message to text or email from the person's own phone, and
   optional emails 1, 7 and 14 days after the due date that stop once it is paid. The
   emails need `SMTP_HOST` and `MAIL_FROM`, and an hourly run of

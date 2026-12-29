@@ -31,7 +31,20 @@ export type JobInput = {
   hourlyCents: number;
   priceCents: number;
   isSample: boolean;
+  /** What the quote will promise. Only used for a new job. */
+  includes?: string[];
 };
+
+/** A ready-made job to start new ones from. */
+export type TemplateInput = {
+  title: string;
+  costs: Cost[];
+  minutes: number;
+  priceCents: number;
+  includes: string[];
+};
+
+export type Template = TemplateInput & { id: string };
 
 export type JobStage = "priced" | "quoted" | "working" | "done" | "lost";
 

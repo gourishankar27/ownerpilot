@@ -201,6 +201,22 @@ export default async function JobPage({
           </ul>
         </section>
       ) : null}
+      <section className="op-card flex flex-col gap-3">
+        <h2 className="op-num text-xl">Use it again</h2>
+        <p>Start a new job with these costs, hours and promises filled in.</p>
+        <Link
+          className="op-button op-button-plain"
+          href={`/jobs/new?from=${job.id}`}
+        >
+          Do this job again
+        </Link>
+        <Link
+          className="op-link self-start"
+          href={`/templates/new?job=${job.id}`}
+        >
+          Save as a ready-made job
+        </Link>
+      </section>
       <DeleteButton next="/jobs" path={`/jobs/${job.id}`} what="job" />
     </Screen>
   );

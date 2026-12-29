@@ -54,6 +54,9 @@ class Cost(Model):
     cents: Cents
 
 
+Lines = Annotated[list[text(200, required=True)], Field(max_length=30)]
+
+
 class JobInput(Model):
     title: text(160, required=True)
     customer_name: text(160) = ""
@@ -62,6 +65,8 @@ class JobInput(Model):
     hourly_cents: Cents
     price_cents: Cents
     is_sample: bool = False
+    # What the quote will promise, when a job is repeated. Only used for a new job.
+    includes: Lines = []
 
 
 class Profit(Model):
@@ -83,7 +88,7 @@ class QuoteInput(Model):
     customer_email: text(200) = ""
     customer_phone: text(40) = ""
     work_date: date | None = None
-    includes: list[text(200, required=True)] = Field(max_length=30)
+    includes: Lines
     deposit_cents: Cents = 0
     valid_until: date
 
@@ -151,6 +156,18 @@ class RemindInput(Model):
     customer_email: text(200) = ""
 
 
+class TemplateInput(Model):
+    title: text(160, required=True)
+    costs: list[Cost] = Field(max_length=40)
+    minutes: Minutes
+    price_cents: Cents
+    includes: Lines = []
+
+
+class Template(TemplateInput):
+    id: UUID
+
+
 class CustomerInput(Model):
     name: text(160, required=True)
     email: text(200) = ""
@@ -174,7 +191,6 @@ class Job(JobInput):
     customer_email: str
     customer_phone: str
     work_date: date | None
-    includes: list[str]
     quote: Quote | None
     invoice: Invoice | None
     payments: list[Payment]

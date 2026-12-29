@@ -176,8 +176,9 @@ def create_job(body: JobInput, me: Account = Depends(account)):
     row = me.one(
         """
         insert into work.jobs
-            (workspace_id, title, customer_name, minutes, hourly_cents, price_cents, is_sample)
-        values (%s, %s, %s, %s, %s, %s, %s) returning id, customer_id, is_sample
+            (workspace_id, title, customer_name, minutes, hourly_cents, price_cents,
+             is_sample, includes)
+        values (%s, %s, %s, %s, %s, %s, %s, %s) returning id, customer_id, is_sample
         """,
         me.workspace,
         body.title,
@@ -186,6 +187,7 @@ def create_job(body: JobInput, me: Account = Depends(account)):
         body.hourly_cents,
         body.price_cents,
         body.is_sample,
+        body.includes,
     )
     save_costs(me, row["id"], body)
     link_customer(me, {**row, "customer_name": ""}, body.customer_name)
