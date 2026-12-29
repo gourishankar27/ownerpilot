@@ -20,6 +20,7 @@ import {
 } from "@ownerpilot/contracts";
 
 import { CostRows, costsFrom, rowsFrom } from "@/components/owner/cost-rows";
+import { CustomerField } from "@/components/owner/customer-field";
 import { ActionBar, Problem, Screen } from "@/components/owner/screen";
 import { StepTracker } from "@/components/owner/step-tracker";
 import { TimeField } from "@/components/owner/time-field";
@@ -32,8 +33,13 @@ export function PriceForm({
   profile,
   job,
   product,
+  customers = [],
+  customerName = "",
 }: {
   profile: Profile;
+  /** Names to pick from, and the one a new job is for. */
+  customers?: string[];
+  customerName?: string;
   job?: Job;
   product?: PricedProduct;
 }) {
@@ -45,7 +51,7 @@ export function PriceForm({
   const hourlyCents = saved?.hourlyCents ?? profile.hourlyCents;
 
   const [name, setName] = useState(job?.title ?? product?.name ?? "");
-  const [customer, setCustomer] = useState(job?.customerName ?? "");
+  const [customer, setCustomer] = useState(job?.customerName ?? customerName);
   const [rows, setRows] = useState(() =>
     saved
       ? rowsFrom(saved.costs)
@@ -195,18 +201,11 @@ export function PriceForm({
             />
           </label>
           {selling ? null : (
-            <label className="flex flex-col gap-2 font-semibold">
-              <span>
-                Who is it for?{" "}
-                <span className="op-quiet font-normal">(optional)</span>
-              </span>
-              <input
-                className="op-input"
-                maxLength={160}
-                onChange={(event) => setCustomer(event.target.value)}
-                value={customer}
-              />
-            </label>
+            <CustomerField
+              names={customers}
+              onChange={setCustomer}
+              value={customer}
+            />
           )}
         </div>
 

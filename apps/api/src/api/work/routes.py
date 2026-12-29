@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from api.config import get_settings
 
 from .db import Account, account
+from .customers import router as customers_router
 from .jobs import router as jobs_router
 from .finish import router as finish_router
 from .models import Profile, ProfileInput
@@ -13,6 +14,7 @@ from .sales import router as sales_router
 
 router = APIRouter()
 router.include_router(jobs_router)
+router.include_router(customers_router)
 router.include_router(products_router)
 router.include_router(papers_router)
 router.include_router(payments_router)

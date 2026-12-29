@@ -1,5 +1,7 @@
+import type { Customer } from "@ownerpilot/contracts";
+
 import { PriceForm } from "@/components/owner/price-form";
-import { requireJob, requireProfile } from "@/lib/owner/server";
+import { loadList, requireJob, requireProfile } from "@/lib/owner/server";
 
 export default async function JobPricePage({
   params,
@@ -8,5 +10,12 @@ export default async function JobPricePage({
 }) {
   const profile = await requireProfile();
   const job = await requireJob((await params).id);
-  return <PriceForm job={job} profile={profile} />;
+  const customers = await loadList<Customer>("/customers");
+  return (
+    <PriceForm
+      customers={customers.map(({ name }) => name)}
+      job={job}
+      profile={profile}
+    />
+  );
 }

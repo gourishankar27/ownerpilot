@@ -14,7 +14,7 @@ const parts: { title: string; lines: string[] }[] = [
     lines: [
       "Your name, email address and a scrambled form of your password that cannot be read back.",
       "What you type in: your business details, jobs, products, costs, hours, quotes, invoices and the payments you mark.",
-      "Your customers’ names, emails and phone numbers, if you add them.",
+      "Your customers’ names, emails, phone numbers and your notes about them, if you add them.",
       "The internet address and browser of each sign-in, to keep your account safe.",
     ],
   },
@@ -37,7 +37,7 @@ const parts: { title: string; lines: string[] }[] = [
     title: "Who sees it",
     lines: [
       "You, when you are signed in.",
-      "Customers see only the quotes, invoices and reminders you send them. They never see your costs or hours.",
+      "Customers see only the quotes, invoices and reminders you send them. They never see your costs, hours or notes.",
       "The companies that host our app, database and email store or carry it for us.",
       "We do not sell your data, show ads, use tracking cookies or send your data to AI services.",
     ],
@@ -45,7 +45,7 @@ const parts: { title: string; lines: string[] }[] = [
   {
     title: "How long we keep it",
     lines: [
-      "Until you delete it. You can delete a job or product at any time.",
+      "Until you delete it. You can delete a job, product or customer at any time.",
       "To delete everything, open More and tap “Delete my account”. It is gone from the app right away. Copies in our backups go away as those backups expire.",
     ],
   },

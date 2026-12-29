@@ -1,7 +1,12 @@
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 
-import type { Job, PricedProduct, Profile } from "@ownerpilot/contracts";
+import type {
+  Customer,
+  Job,
+  PricedProduct,
+  Profile,
+} from "@ownerpilot/contracts";
 
 import { serverApi } from "@/lib/server-api";
 import { requireUser } from "@/lib/session";
@@ -31,6 +36,13 @@ const isId = (id: string) => /^[0-9a-f-]{36}$/i.test(id);
 export async function requireJob(id: string) {
   const job = isId(id) ? await loadWork<Job>(`/jobs/${id}`) : null;
   return job ?? notFound();
+}
+
+export async function requireCustomer(id: string) {
+  const customer = isId(id)
+    ? await loadWork<Customer>(`/customers/${id}`)
+    : null;
+  return customer ?? notFound();
 }
 
 export async function requireProduct(id: string) {

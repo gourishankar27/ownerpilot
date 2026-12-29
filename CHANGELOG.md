@@ -51,6 +51,8 @@ All notable changes to OwnerPilot are documented in this file.
 - See what a job or product really made: real costs, hours, tips, marketplace fees,
   shipping and ads, with the profit, what each hour earned, and how that compares with
   the goal.
+- A customer list with private notes, call, text and email buttons, and what each person
+  paid and owes. People named on a job are added by themselves.
 - Payment reminders: a ready message to text or email from the person's own phone, and
   optional emails 1, 7 and 14 days after the due date that stop once it is paid. The
   emails need `SMTP_HOST` and `MAIL_FROM`, and an hourly run of
