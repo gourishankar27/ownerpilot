@@ -31,6 +31,7 @@ def values(body: TemplateInput) -> tuple:
         body.minutes,
         body.price_cents,
         body.includes,
+        body.checklist,
     )
 
 
@@ -52,8 +53,8 @@ def create_template(body: TemplateInput, me: Account = Depends(account)):
     return me.one(
         """
         insert into work.templates
-            (workspace_id, title, costs, minutes, price_cents, includes)
-        values (%s, %s, %s, %s, %s, %s) returning *
+            (workspace_id, title, costs, minutes, price_cents, includes, checklist)
+        values (%s, %s, %s, %s, %s, %s, %s) returning *
         """,
         me.workspace,
         *values(body),
@@ -73,7 +74,7 @@ def update_template(
     return me.one(
         """
         update work.templates set title = %s, costs = %s, minutes = %s,
-            price_cents = %s, includes = %s, updated_at = now()
+            price_cents = %s, includes = %s, checklist = %s, updated_at = now()
         where id = %s returning *
         """,
         *values(body),

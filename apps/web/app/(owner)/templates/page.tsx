@@ -54,7 +54,7 @@ export default async function TemplatesPage() {
       {templates.length ? null : (
         <Tip>
           Open any job and tap “Save as a ready-made job”. Next time, the costs,
-          hours and quote are already filled in.
+          hours, quote and checklist are already filled in.
         </Tip>
       )}
       <Link

@@ -11,6 +11,7 @@ from .payments import router as payments_router
 from .papers import router as papers_router
 from .products import router as products_router
 from .sales import router as sales_router
+from .tasks import router as tasks_router
 from .templates import router as templates_router
 
 router = APIRouter()
@@ -21,6 +22,7 @@ router.include_router(papers_router)
 router.include_router(payments_router)
 router.include_router(finish_router)
 router.include_router(sales_router)
+router.include_router(tasks_router)
 router.include_router(templates_router)
 
 NOT_SET_UP = HTTPException(404, "Finish setting up your business first.")

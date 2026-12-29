@@ -6,6 +6,8 @@ type Starter = {
   minutes: number;
   /** What a quote usually promises. Customers see these. */
   includes: string[];
+  /** What to bring, do and not forget. Only the person sees these. */
+  checklist: string[];
   /** An example name for a job or product, shown as a hint. */
   example: string;
   sample: {
@@ -21,6 +23,13 @@ export const starters: Record<TradeKey, Starter> = {
     costs: ["Ingredients", "Helper", "Rentals and supplies", "Travel"],
     minutes: 480,
     includes: ["Menu, cooking and serving", "Clean-up included"],
+    checklist: [
+      "Confirm the head count and allergies",
+      "Shop for ingredients",
+      "Pack knives, pans and serving dishes",
+      "Prep what can be made ahead",
+      "Clean the kitchen before leaving",
+    ],
     example: "Birthday dinner for 25",
     sample: {
       title: "Birthday dinner for 25",
@@ -37,6 +46,13 @@ export const starters: Record<TradeKey, Starter> = {
     costs: ["Mixers, ice and fruit", "Glass rental", "Helper", "Travel"],
     minutes: 360,
     includes: ["Bar set-up and service", "Mixers, ice and garnish"],
+    checklist: [
+      "Confirm the guest count and drinks",
+      "Check what alcohol permit is needed",
+      "Buy ice, mixers and fruit",
+      "Pack shakers, openers and bar towels",
+      "Pack up and wipe down the bar",
+    ],
     example: "Wedding bar for 60",
     sample: {
       title: "Wedding bar for 60",
@@ -53,6 +69,14 @@ export const starters: Record<TradeKey, Starter> = {
     costs: ["Parts", "Shop supplies", "Travel"],
     minutes: 180,
     includes: ["Parts and labor", "Test drive after the repair"],
+    checklist: [
+      "Take photos before starting",
+      "Check that the parts fit",
+      "Pack the jack, stands and tools",
+      "Do the repair",
+      "Test drive",
+      "Take away old parts and fluids",
+    ],
     example: "Front brake replacement",
     sample: {
       title: "Front brake replacement",
@@ -69,6 +93,14 @@ export const starters: Record<TradeKey, Starter> = {
     costs: ["Hosting and tools", "Images and fonts", "Outside help"],
     minutes: 1200,
     includes: ["Design and build", "Two rounds of changes", "30 days of fixes"],
+    checklist: [
+      "Agree on what is included",
+      "Get logins, logo and text",
+      "Share a first version",
+      "Test on a phone",
+      "Put it online",
+      "Hand over logins and a short guide",
+    ],
     example: "Booking page for a gym",
     sample: {
       title: "Booking page for a gym",
@@ -90,6 +122,7 @@ export const starters: Record<TradeKey, Starter> = {
     ],
     minutes: 10,
     includes: [],
+    checklist: [],
     example: "Soy candle, 8 oz",
     sample: {
       title: "Soy candle, 8 oz",
@@ -107,6 +140,15 @@ export const starters: Record<TradeKey, Starter> = {
     costs: ["Supplies", "Helper", "Travel"],
     minutes: 240,
     includes: ["Kitchen, bathrooms and floors", "Supplies included"],
+    checklist: [
+      "Get the key or door code",
+      "Pack supplies and the vacuum",
+      "Take photos before starting",
+      "Kitchen",
+      "Bathrooms",
+      "Floors",
+      "Lock up and return the key",
+    ],
     example: "Move-out clean, 2 bedrooms",
     sample: {
       title: "Move-out clean, 2 bedrooms",
@@ -123,6 +165,14 @@ export const starters: Record<TradeKey, Starter> = {
     costs: ["Prints", "Location or permit", "Assistant", "Travel"],
     minutes: 300,
     includes: ["One-hour session", "20 edited photos"],
+    checklist: [
+      "Confirm the time and place",
+      "Charge batteries and clear cards",
+      "Pack lenses and lights",
+      "Back up the photos the same day",
+      "Edit",
+      "Send the photos",
+    ],
     example: "Family portraits",
     sample: {
       title: "Family portraits",
@@ -139,6 +189,14 @@ export const starters: Record<TradeKey, Starter> = {
     costs: ["Supplies", "Helper", "Travel"],
     minutes: 240,
     includes: ["All labor", "Supplies included"],
+    checklist: [
+      "Confirm the day, time and address",
+      "Pack tools and supplies",
+      "Take photos before starting",
+      "Do the work",
+      "Clean up",
+      "Ask if they are happy with it",
+    ],
     example: "What a customer asked you to do",
     sample: {
       title: "My first job",

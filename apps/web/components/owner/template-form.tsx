@@ -33,6 +33,7 @@ export function TemplateForm({
   const [minutes, setMinutes] = useState(start.minutes);
   const [price, setPrice] = useState(fromCents(start.priceCents));
   const [lines, setLines] = useState(() => linesFrom(start.includes));
+  const [tasks, setTasks] = useState(() => linesFrom(start.checklist));
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -56,6 +57,7 @@ export function TemplateForm({
       minutes,
       priceCents,
       includes: textsFrom(lines),
+      checklist: textsFrom(tasks),
     };
     setSaving(true);
     setProblem(null);
@@ -124,6 +126,13 @@ export function TemplateForm({
           name="Included"
           onChange={setLines}
           title="What is included"
+        />
+        <LineList
+          hint="What to bring, do and not forget. Only you see it."
+          lines={tasks}
+          name="Checklist"
+          onChange={setTasks}
+          title="Checklist"
         />
         {problem ? <Problem>{problem}</Problem> : null}
         {children}

@@ -26,6 +26,7 @@ export default async function NewTemplatePage({
               minutes: starter.minutes,
               priceCents: 0,
               includes: starter.includes,
+              checklist: starter.checklist,
             }
       }
     />
