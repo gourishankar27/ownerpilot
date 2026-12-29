@@ -16,7 +16,8 @@ export function Screen({
   footer,
 }: {
   trade: TradeKey;
-  label: string;
+  /** Above the title, usually the business name. */
+  label?: string;
   title: string;
   text?: string;
   back?: string;
@@ -35,7 +36,9 @@ export function Screen({
             className="absolute right-[-6px] bottom-[26px] size-[132px]"
             trade={trade}
           />
-          <div className="relative flex min-h-11 items-center gap-2">
+          <div
+            className={`relative flex items-center gap-2 ${back || label ? "min-h-11" : ""}`}
+          >
             {back ? (
               <Link
                 aria-label="Back"
@@ -48,7 +51,7 @@ export function Screen({
             <span className="op-num truncate text-lg">{label}</span>
           </div>
           <div className="relative flex w-[calc(100%-130px)] flex-col gap-2 pt-2.5">
-            <h1 className="op-title">{title}</h1>
+            <h1 className="op-title break-words">{title}</h1>
             {text ? <p className="text-[15px]">{text}</p> : null}
           </div>
         </header>

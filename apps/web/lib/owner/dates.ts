@@ -33,6 +33,10 @@ export function addDays(day: string, days: number) {
   return date.toISOString().slice(0, 10);
 }
 
+/** "December 2026" for any day in it. */
+export const monthYear = (day: string) =>
+  `${monthName(day)} ${day.slice(0, 4)}`;
+
 /** "December" for any day in it. */
 export function monthName(day: string) {
   return new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", {

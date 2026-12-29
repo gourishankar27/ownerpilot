@@ -420,9 +420,63 @@ class ShareInput(Model):
     shared: bool
 
 
+class ReviewInput(Model):
+    """What a customer writes."""
+
+    stars: Annotated[int, Field(ge=1, le=5)]
+    words: text(1000) = ""
+    # How they want to be shown.
+    name: text(80, required=True)
+
+
+class ShowInput(Model):
+    shown: bool
+    # The version the owner read, so newer words are never published unseen.
+    written_at: datetime
+
+
+class Review(Model):
+    """A review as its owner sees it."""
+
+    job_id: UUID
+    job_title: str
+    customer_name: str
+    # The last part of the customer's private link.
+    token: str
+    # Nothing until the customer wrote it.
+    stars: int | None
+    words: str
+    name: str
+    written_at: datetime | None
+    # Nothing until the owner decided.
+    shown: bool | None
+
+
+class PublicReview(Model):
+    """What the customer sees when they open their link."""
+
+    trade: Trade
+    business_name: str
+    job_title: str
+    stars: int | None
+    words: str
+    name: str
+    # The owner can look, but not write.
+    is_owner: bool
+
+
+class ShownReview(Model):
+    stars: int
+    words: str
+    name: str
+    written_on: date
+
+
 class PublicCard(CardInput):
     # For the colors and the drawing.
     trade: Trade
+    # Only the ones the owner chose to show.
+    reviews: list[ShownReview]
 
 
 class Helper(Model):

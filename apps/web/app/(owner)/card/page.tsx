@@ -1,14 +1,15 @@
 import Link from "next/link";
 
-import type { Card } from "@ownerpilot/contracts";
+import type { Card, Review } from "@ownerpilot/contracts";
 
 import { ActionButton } from "@/components/owner/action-button";
 import { CardView } from "@/components/owner/card-view";
 import { OwnerNav } from "@/components/owner/nav";
+import { ReviewList } from "@/components/owner/reviews";
 import { Screen, Tip } from "@/components/owner/screen";
 import { ShareLink } from "@/components/owner/share-link";
 import { appEnv } from "@/lib/env";
-import { loadWork, requireProfile } from "@/lib/owner/server";
+import { loadList, loadWork, requireProfile } from "@/lib/owner/server";
 
 function Sharing({ card }: { card: Card }) {
   if (!card.shared)
@@ -42,7 +43,11 @@ function Sharing({ card }: { card: Card }) {
 
 export default async function CardPage() {
   const profile = await requireProfile();
-  const card = await loadWork<Card>("/card");
+  const [card, reviews] = await Promise.all([
+    loadWork<Card>("/card"),
+    loadList<Review>("/reviews"),
+  ]);
+  const written = reviews.filter((review) => review.stars !== null);
   return (
     <Screen
       back="/more"
@@ -55,6 +60,9 @@ export default async function CardPage() {
       {card ? (
         <>
           <Sharing card={card} />
+          {profile.sells === "jobs" || written.length ? (
+            <ReviewList reviews={written} />
+          ) : null}
           <div className="op-row px-1">
             <h2 className="op-num text-xl">What people see</h2>
             <Link className="op-link" href="/card/edit">
@@ -67,7 +75,17 @@ export default async function CardPage() {
               <p className="pt-1 break-words">{card.headline}</p>
             ) : null}
           </section>
-          <CardView card={card} />
+          <CardView
+            card={card}
+            reviews={written
+              .filter((review) => review.shown)
+              .map(({ stars, words, name, writtenAt }) => ({
+                stars: stars!,
+                words,
+                name,
+                writtenOn: writtenAt!.slice(0, 10),
+              }))}
+          />
         </>
       ) : (
         <>

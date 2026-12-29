@@ -41,6 +41,8 @@ against Render's documentation, but not run there yet.
 - Turn on a reminder for an invoice to yourself, and see the next hourly run in the log.
 - Try a wrong password several times from one phone, and check that another network can
   still sign in. If not, `CLIENT_IP_HEADER` names the wrong header.
+- Share your page from **More**, and open its link and a review link on a phone that is not
+  signed in. Both links must start with your own address (`NEXT_PUBLIC_APP_URL`).
 - Read `/privacy` and make sure every line is true for your setup.
 - Delete the test account from **More**.
 

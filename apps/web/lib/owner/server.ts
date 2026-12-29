@@ -6,6 +6,7 @@ import type {
   Job,
   PricedProduct,
   Profile,
+  Review,
   Span,
   Summary,
   Template,
@@ -77,6 +78,12 @@ export async function loadList<T>(path: string) {
 export async function loadSummary(span: Span, day: string) {
   const summary = await loadWork<Summary>(`/summary/${span}/${day}`);
   return summary ?? notFound();
+}
+
+export async function loadJobReview(jobId: string) {
+  return (await loadList<Review>("/reviews")).find(
+    (review) => review.jobId === jobId,
+  );
 }
 
 export async function loadJobTrips(jobId: string) {

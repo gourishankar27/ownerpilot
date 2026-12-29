@@ -15,6 +15,8 @@ from .payments import router as payments_router
 from .papers import router as papers_router
 from .photos import router as photos_router
 from .products import router as products_router
+from .reviews import public_router as public_reviews_router
+from .reviews import router as reviews_router
 from .sales import router as sales_router
 from .speak import router as speak_router
 from .summary import router as summary_router
@@ -37,6 +39,8 @@ router.include_router(templates_router)
 router.include_router(numbers_router)
 router.include_router(cards_router)
 router.include_router(public_router)
+router.include_router(reviews_router)
+router.include_router(public_reviews_router)
 router.include_router(summary_router)
 router.include_router(tax_router)
 router.include_router(helper_router)

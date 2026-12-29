@@ -1,11 +1,19 @@
 import { Mail, MapPin, MessageSquareText, Phone } from "lucide-react";
 
-import type { CardInput } from "@ownerpilot/contracts";
+import type { CardInput, ShownReview } from "@ownerpilot/contracts";
 
+import { Stars } from "@/components/owner/stars";
 import { servicePrice } from "@/lib/owner/card";
+import { monthYear } from "@/lib/owner/dates";
 
 /** Everything below the header of a shared page. Its owner sees the same as a preview. */
-export function CardView({ card }: { card: CardInput }) {
+export function CardView({
+  card,
+  reviews,
+}: {
+  card: CardInput;
+  reviews: ShownReview[];
+}) {
   const number = card.phone.replace(/[^\d+]/g, "");
   return (
     <>
@@ -38,6 +46,30 @@ export function CardView({ card }: { card: CardInput }) {
               </li>
             ))}
           </ul>
+        </section>
+      ) : null}
+      {reviews.length ? (
+        <section aria-label="Reviews" className="op-card">
+          <h2 className="op-num text-xl">Reviews</h2>
+          <ul>
+            {reviews.map((review, index) => (
+              <li key={index} className="op-line flex flex-col gap-1 py-3">
+                <Stars stars={review.stars} />
+                {review.words ? (
+                  <p className="break-words whitespace-pre-line">
+                    {review.words}
+                  </p>
+                ) : null}
+                <p className="op-quiet text-[15px] break-words">
+                  {review.name}, {monthYear(review.writtenOn)}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="op-quiet pt-3 text-[15px]">
+            Each one was written through a private link for a finished job.{" "}
+            {card.name} chose which ones to show.
+          </p>
         </section>
       ) : null}
       {card.phone || card.email ? (

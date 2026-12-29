@@ -97,7 +97,13 @@ def public_card(slug: str):
         row = conn.execute(
             """
             select p.trade, c.name, c.headline, c.area, c.about, c.phone, c.email,
-                c.services
+                c.services, coalesce(
+                (select jsonb_agg(jsonb_build_object('stars', r.stars, 'words', r.words,
+                        'name', r.name, 'written_on', r.written_at::date)
+                        order by r.written_at desc)
+                 from work.reviews r join work.jobs j on j.id = r.job_id
+                 where j.workspace_id = c.workspace_id and r.shown), '[]'::jsonb)
+                 as reviews
             from work.cards c join work.profiles p using (workspace_id)
             where c.slug = %s and c.shared
             """,

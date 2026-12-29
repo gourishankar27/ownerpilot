@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 
-import type { Job, PricedProduct } from "@ownerpilot/contracts";
+import type { Job, PricedProduct, Review } from "@ownerpilot/contracts";
 
 import { OwnerNav } from "@/components/owner/nav";
 import { NextStep } from "@/components/owner/next-step";
@@ -17,6 +18,9 @@ export default async function HomePage() {
   const profile = await requireProfile();
   const selling = profile.sells === "products";
   const week = await loadSummary("week", todayIn(profile.timeZone));
+  const news = (await loadList<Review>("/reviews")).filter(
+    (review) => review.stars !== null && review.shown === null,
+  );
   const jobs = selling
     ? []
     : (await loadList<Job>("/jobs")).filter(
@@ -35,6 +39,20 @@ export default async function HomePage() {
       trade={profile.trade}
     >
       {next ? <NextStep job={next} showTitle /> : null}
+      {news.length ? (
+        <Link
+          className="op-row rounded-[22px] bg-[var(--op-accent)] p-[18px]"
+          href={`/jobs/${news[0].jobId}/review`}
+        >
+          <span className="min-w-0">
+            <span className="op-num block text-xl">You got a new review</span>
+            <span className="block break-words">
+              {news[0].name} wrote about {news[0].jobTitle}.
+            </span>
+          </span>
+          <ChevronRight aria-hidden="true" className="flex-none" size={20} />
+        </Link>
+      ) : null}
       <OwedCard jobs={jobs} />
       <WeekCard week={week} />
       <section className="op-card flex flex-col gap-3">

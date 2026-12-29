@@ -314,7 +314,44 @@ export type Card = CardInput & {
   shared: boolean;
 };
 
-export type PublicCard = CardInput & { trade: TradeKey };
+/** What a customer writes about a finished job. */
+export type ReviewInput = { stars: number; words: string; name: string };
+
+/** A review as its owner sees it. */
+export type Review = {
+  jobId: string;
+  jobTitle: string;
+  customerName: string;
+  /** The last part of the customer's private link. */
+  token: string;
+  /** Null until the customer wrote it. */
+  stars: number | null;
+  words: string;
+  name: string;
+  writtenAt: string | null;
+  /** Null until the owner decided. */
+  shown: boolean | null;
+};
+
+/** What the customer sees when they open their link. */
+export type PublicReview = {
+  trade: TradeKey;
+  businessName: string;
+  jobTitle: string;
+  stars: number | null;
+  words: string;
+  name: string;
+  /** The owner can look, but not write. */
+  isOwner: boolean;
+};
+
+export type ShownReview = ReviewInput & { writtenOn: string };
+
+export type PublicCard = CardInput & {
+  trade: TradeKey;
+  /** Only the ones the owner chose to show. */
+  reviews: ShownReview[];
+};
 
 /** Whether the AI helper is on, and how many questions are left this month. */
 export type Helper = {

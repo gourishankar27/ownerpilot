@@ -32,7 +32,7 @@ export default async function SharedCardPage({ params }: Props) {
   return (
     <OwnerFrame trade={card.trade}>
       <Screen
-        label={card.headline}
+        text={card.headline}
         title={card.name}
         trade={card.trade}
         footer={
@@ -51,7 +51,7 @@ export default async function SharedCardPage({ params }: Props) {
           </footer>
         }
       >
-        <CardView card={card} />
+        <CardView card={card} reviews={card.reviews} />
       </Screen>
     </OwnerFrame>
   );

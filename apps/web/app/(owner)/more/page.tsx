@@ -75,6 +75,10 @@ const questions = [
     "Yes. Open “Your page to share” below. Say what you do, what it costs and how to reach you. Nobody can see it until you turn it on, and you can turn it off again.",
   ],
   [
+    "How do I get reviews?",
+    "Open a finished job and tap “Ask for a review”. Your customer gets their own link and writes it there. You pick which reviews show on your page. You cannot change what they wrote.",
+  ],
+  [
     "Does OwnerPilot take payments?",
     "No. Your customer pays you the way you agree on. You tap “They paid” here, so you always know who still owes you.",
   ],
