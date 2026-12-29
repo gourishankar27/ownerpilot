@@ -8,6 +8,7 @@ const webPort = process.env.APP_TEST_WEB_PORT ?? "3100";
 const apiPort = process.env.APP_TEST_API_PORT ?? "8100";
 const webUrl = `http://localhost:${webPort}`;
 const mailPort = process.env.APP_TEST_MAIL_PORT ?? "2526";
+const aiPort = process.env.APP_TEST_AI_PORT ?? "2527";
 const env = {
   ...(process.env as Record<string, string>),
   NEXT_PUBLIC_APP_URL: webUrl,
@@ -16,6 +17,9 @@ const env = {
   SMTP_HOST: "127.0.0.1",
   SMTP_PORT: mailPort,
   MAIL_FROM: "OwnerPilot <hello@example.test>",
+  // A stand-in for the AI service, also in the tests.
+  ANTHROPIC_API_KEY: "test-key",
+  ANTHROPIC_BASE_URL: `http://127.0.0.1:${aiPort}`,
 };
 
 export default defineConfig({

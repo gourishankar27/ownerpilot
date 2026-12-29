@@ -40,7 +40,16 @@ const parts: { title: string; lines: string[] }[] = [
       "You, when you are signed in.",
       "Customers see only the quotes, invoices and reminders you send them. They never see your costs, hours, notes or photos.",
       "The companies that host our app, database and email store or carry it for us.",
-      "We do not sell your data, show ads, use tracking cookies or send your data to AI services.",
+      "We do not sell your data, show ads or use tracking cookies.",
+    ],
+  },
+  {
+    title: "When you use the AI helper",
+    lines: [
+      "Only when you tap Ask, your question goes to Anthropic, the company whose AI writes the answer. Your saved numbers go with it: jobs, products, amounts, dates, miles, your business name and your customers’ names.",
+      "Never your customers’ emails or phone numbers, your notes or your photos.",
+      "We do not keep your questions. We only count them.",
+      "If you never ask, nothing is sent.",
     ],
   },
   {

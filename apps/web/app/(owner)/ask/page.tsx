@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { ChevronRight, Plus } from "lucide-react";
 
-import type { Job, Numbers, Totals } from "@ownerpilot/contracts";
+import type { Helper, Job, Numbers, Totals } from "@ownerpilot/contracts";
 
+import { AskForm } from "@/components/owner/ask-form";
 import { OwnerNav } from "@/components/owner/nav";
 import { owedTotals } from "@/components/owner/owed";
 import { MoneyRows } from "@/components/owner/result-card";
@@ -77,15 +78,16 @@ function Made({ totals, selling }: { totals: Totals; selling: boolean }) {
   );
 }
 
-/** Answers that come straight from the saved numbers. */
+/** Common questions are answered without AI. Anything else goes to the helper. */
 export default async function AskPage() {
   const profile = await requireProfile();
   const selling = profile.sells === "products";
-  const [numbers, jobs] = await Promise.all([
+  const [numbers, jobs, helper] = await Promise.all([
     loadWork<Numbers>("/numbers"),
     loadList<Job>("/jobs"),
+    loadWork<Helper>("/helper"),
   ]);
-  if (!numbers) throw new Error("The numbers did not load.");
+  if (!numbers || !helper) throw new Error("The numbers did not load.");
   const { thisMonth, lastMonth, thisYear, best } = numbers;
   const owing = jobs.filter((job) => job.owed && !job.isSample);
   const owed = owedTotals(jobs);
@@ -100,8 +102,17 @@ export default async function AskPage() {
       title="Ask about your business"
       trade={profile.trade}
     >
+      {helper.on ? <AskForm helper={helper} selling={selling} /> : null}
       <section aria-label="Quick answers" className="op-card py-1">
-        <Question open title="What did I make this month?">
+        {helper.on ? (
+          <div className="op-line pt-3 pb-2">
+            <h2 className="op-num text-xl">Quick answers</h2>
+            <p className="op-quiet text-[15px]">
+              These never use up a question.
+            </p>
+          </div>
+        ) : null}
+        <Question open={!helper.on} title="What did I make this month?">
           <Made selling={selling} totals={thisMonth} />
         </Question>
         <Question

@@ -4,6 +4,7 @@ from api.config import get_settings
 
 from .db import Account, Me
 from .customers import router as customers_router
+from .helper import router as helper_router
 from .jobs import router as jobs_router
 from .finish import router as finish_router
 from .miles import router as miles_router
@@ -30,6 +31,7 @@ router.include_router(photos_router)
 router.include_router(miles_router)
 router.include_router(templates_router)
 router.include_router(numbers_router)
+router.include_router(helper_router)
 
 NOT_SET_UP = HTTPException(404, "Finish setting up your business first.")
 

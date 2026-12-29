@@ -21,6 +21,7 @@ test("common questions are answered from the saved numbers", async ({
   await page.getByRole("link", { name: "Ask", exact: true }).click();
   const answers = page.getByRole("region", { name: "Quick answers" });
   const month = answers.getByRole("group").first();
+  await month.getByText("What did I make this month?").click();
   await expect(month.getByText("Finish a job and it is")).toBeVisible();
 
   const { id } = await callWork(page, "/jobs", job);
@@ -29,6 +30,7 @@ test("common questions are answered from the saved numbers", async ({
     minutes: 600,
   });
   await page.reload();
+  await month.getByText("What did I make this month?").click();
   // $900 less $350 over 10 hours.
   await expect(month.getByText("$550")).toBeVisible();
   await expect(month.getByText("10 hours")).toBeVisible();
@@ -43,8 +45,11 @@ test("someone who sells online asks about products", async ({ page }) => {
   await signUp(page);
   await setUp(page, { trade: "sell", hourlyCents: 3000 });
   await page.goto("/ask");
-  await expect(
-    page.getByRole("group").first().getByText("Add a sale to a product"),
-  ).toBeVisible();
+  const month = page
+    .getByRole("region", { name: "Quick answers" })
+    .getByRole("group")
+    .first();
+  await month.getByText("What did I make this month?").click();
+  await expect(month.getByText("Add a sale to a product")).toBeVisible();
   await expect(page.getByText("Who owes me?")).toHaveCount(0);
 });

@@ -47,6 +47,21 @@ against Render's documentation, but not run there yet.
 Anyone with the address can sign up. Before you share it widely, confirm email addresses
 at sign-up, because an account can send reminder emails (at most 30 a day).
 
+### Turn on the AI helper
+
+The helper on the Ask screen is off until the API has an `ANTHROPIC_API_KEY`. Everything
+else works without it.
+
+1. Create an account at [platform.claude.com](https://platform.claude.com). It is billed
+   separately from a Claude subscription. Add a small amount of credit, keep auto-reload
+   off and set a monthly spend limit.
+2. Create an API key just for OwnerPilot, and paste it into `ANTHROPIC_API_KEY` of the
+   `ownerpilot-api` service. Never put it in the repository.
+3. Ask a few questions whose answers you know. Look at the cost in the console after a day.
+
+`AI_QUESTIONS_A_MONTH` is the limit for one account. `AI_QUESTIONS_FOR_EVERYONE` is the
+limit for all accounts together in a calendar month, a second guard next to the spend limit.
+
 New versions do not go live by themselves. Press **Manual Deploy** when you want one.
 
 ## Hosted demo
