@@ -6,6 +6,7 @@ from .db import Account, account
 from .customers import router as customers_router
 from .jobs import router as jobs_router
 from .finish import router as finish_router
+from .miles import router as miles_router
 from .models import Profile, ProfileInput
 from .payments import router as payments_router
 from .papers import router as papers_router
@@ -25,6 +26,7 @@ router.include_router(finish_router)
 router.include_router(sales_router)
 router.include_router(tasks_router)
 router.include_router(photos_router)
+router.include_router(miles_router)
 router.include_router(templates_router)
 
 NOT_SET_UP = HTTPException(404, "Finish setting up your business first.")

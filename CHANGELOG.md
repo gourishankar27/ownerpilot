@@ -60,6 +60,8 @@ All notable changes to OwnerPilot are documented in this file.
 - Receipt photos and before-and-after photos on each job. Receipt amounts fill in the
   real costs when the job is finished. Photos are made smaller, lose hidden details such
   as the place, and open only for their signed-in owner.
+- Miles driven for work, for a job or on their own, with the total for each year at the
+  IRS rate of the day. They can be added to what a job cost.
 - Payment reminders: a ready message to text or email from the person's own phone, and
   optional emails 1, 7 and 14 days after the due date that stop once it is paid. The
   emails need `SMTP_HOST` and `MAIL_FROM`, and an hourly run of

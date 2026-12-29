@@ -144,6 +144,23 @@ export type Customer = CustomerInput & {
   owedCents: number;
 };
 
+export type TripInput = {
+  jobId: string | null;
+  drivenOn: string;
+  /** Tenths of a mile, there and back. */
+  tenths: number;
+  /** Where to, and why. */
+  label: string;
+};
+
+export type Trip = TripInput & {
+  id: string;
+  jobTitle: string | null;
+  /** The IRS rate that day in tenths of a cent, and the drive's worth at it. */
+  rate: number;
+  valueCents: number;
+};
+
 export type Job = JobInput & {
   id: string;
   customerId: string | null;

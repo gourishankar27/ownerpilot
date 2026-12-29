@@ -20,8 +20,9 @@ import { Screen, Tip } from "@/components/owner/screen";
 import { StepTracker } from "@/components/owner/step-tracker";
 import { SampleTag } from "@/components/owner/work-list";
 import { shortDate } from "@/lib/owner/dates";
+import { milesText, sumTrips } from "@/lib/owner/miles";
 import { money } from "@/lib/owner/money";
-import { requireJob, requireProfile } from "@/lib/owner/server";
+import { loadJobTrips, requireJob, requireProfile } from "@/lib/owner/server";
 
 function JobResult({ job, result }: { job: Job; result: JobResultData }) {
   const { profit } = result;
@@ -89,6 +90,8 @@ export default async function JobPage({
 }) {
   const profile = await requireProfile();
   const job = await requireJob((await params).id);
+  const trips = await loadJobTrips(job.id);
+  const driven = sumTrips(trips);
   const { result } = job;
   const costs = sumCents(job.costs);
   const hourly = hourlyAt(job.priceCents, { costs, minutes: job.minutes });
@@ -137,6 +140,29 @@ export default async function JobPage({
         </section>
       )}
       <PhotosCard job={job} />
+      <section aria-label="Driving" className="op-card flex flex-col gap-1">
+        <h2 className="op-num text-xl">Driving</h2>
+        {trips.length ? (
+          <p className="op-row">
+            {milesText(driven.tenths)}
+            <span>
+              worth about <b>{money(driven.cents)}</b>
+            </span>
+          </p>
+        ) : (
+          <p>Miles you drive for a job can lower your taxes.</p>
+        )}
+        <span className="flex flex-wrap gap-x-6">
+          <Link className="op-link" href={`/miles/new?job=${job.id}`}>
+            Add a drive
+          </Link>
+          {trips.length ? (
+            <Link className="op-link" href="/miles">
+              See all miles
+            </Link>
+          ) : null}
+        </span>
+      </section>
       <section className="op-card flex flex-col gap-2">
         <div className="op-row">
           <h2 className="font-semibold">

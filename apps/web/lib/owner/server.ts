@@ -7,6 +7,7 @@ import type {
   PricedProduct,
   Profile,
   Template,
+  Trip,
 } from "@ownerpilot/contracts";
 
 import { serverApi } from "@/lib/server-api";
@@ -53,6 +54,11 @@ export async function requireTemplate(id: string) {
   return template ?? notFound();
 }
 
+export async function requireTrip(id: string) {
+  const trip = isId(id) ? await loadWork<Trip>(`/trips/${id}`) : null;
+  return trip ?? notFound();
+}
+
 export async function requireProduct(id: string) {
   const product = isId(id)
     ? await loadWork<PricedProduct>(`/products/${id}`)
@@ -63,4 +69,10 @@ export async function requireProduct(id: string) {
 /** Lists are empty, not missing, when there is nothing yet. */
 export async function loadList<T>(path: string) {
   return (await loadWork<T[]>(path)) ?? [];
+}
+
+export async function loadJobTrips(jobId: string) {
+  return (await loadList<Trip>("/trips")).filter(
+    (trip) => trip.jobId === jobId,
+  );
 }
