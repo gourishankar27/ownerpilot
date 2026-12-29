@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import type {
   Customer,
   Job,
+  PaidPart,
   PricedProduct,
   Profile,
   Review,
@@ -33,6 +34,13 @@ export const loadProfile = cache(() => loadWork<Profile>("/profile"));
 export async function requireProfile() {
   const profile = await loadProfile();
   if (!profile) redirect("/start");
+  return profile;
+}
+
+/** The same, for a screen that some plans do not have. */
+export async function requirePart(part: PaidPart) {
+  const profile = await requireProfile();
+  if (profile.locked.includes(part)) redirect(`/plan?for=${part}`);
   return profile;
 }
 

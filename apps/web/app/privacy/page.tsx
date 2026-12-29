@@ -22,7 +22,8 @@ const parts: { title: string; lines: string[] }[] = [
   {
     title: "What we never ask for",
     lines: [
-      "Bank accounts or card numbers. OwnerPilot does not take or move money.",
+      "Your bank account or your customers’ cards. OwnerPilot does not take or move their money.",
+      "Your card number. If you buy a paid plan, you pay on a page of Stripe, our payment company. We only see that you paid and until when.",
       "Your location or your contacts. We only get the photos you pick or take in the app.",
     ],
   },

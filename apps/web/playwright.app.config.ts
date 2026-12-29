@@ -8,6 +8,7 @@ const webPort = process.env.APP_TEST_WEB_PORT ?? "3100";
 const apiPort = process.env.APP_TEST_API_PORT ?? "8100";
 const webUrl = `http://localhost:${webPort}`;
 const mailPort = process.env.APP_TEST_MAIL_PORT ?? "2526";
+const stripePort = process.env.APP_TEST_STRIPE_PORT ?? "2529";
 const aiPort = process.env.APP_TEST_AI_PORT ?? "2527";
 const env = {
   ...(process.env as Record<string, string>),
@@ -20,6 +21,13 @@ const env = {
   // A stand-in for the AI service, also in the tests.
   ANTHROPIC_API_KEY: "test-key",
   ANTHROPIC_BASE_URL: `http://127.0.0.1:${aiPort}`,
+  // And one for Stripe. No limits here: the API tests cover them.
+  APP_URL: webUrl,
+  STRIPE_SECRET_KEY: "sk_test_only",
+  STRIPE_WEBHOOK_SECRET: "whsec_test",
+  STRIPE_PRICE_MONTH: "price_month",
+  STRIPE_PRICE_YEAR: "price_year",
+  STRIPE_ADDRESS: `http://127.0.0.1:${stripePort}`,
 };
 
 export default defineConfig({

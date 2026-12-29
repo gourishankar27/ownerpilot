@@ -6,10 +6,10 @@ import type { Nudge } from "@ownerpilot/contracts";
 import { OwnerNav } from "@/components/owner/nav";
 import { Screen, Tip } from "@/components/owner/screen";
 import { nudgeReason } from "@/lib/owner/nudges";
-import { loadList, requireProfile } from "@/lib/owner/server";
+import { loadList, requirePart } from "@/lib/owner/server";
 
 export default async function NudgesPage() {
-  const profile = await requireProfile();
+  const profile = await requirePart("planner");
   const nudges = await loadList<Nudge>("/nudges");
   return (
     <Screen

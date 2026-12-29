@@ -43,7 +43,7 @@ export function OwnerNav({ sells }: { sells: Profile["sells"] }) {
         const current = [
           href,
           ...(href === "/home" ? homeTools : []),
-          ...(href === "/more" ? ["/card"] : []),
+          ...(href === "/more" ? ["/card", "/plan"] : []),
           ...(href === (sells === "products" ? "/more" : "/jobs")
             ? jobTools
             : []),

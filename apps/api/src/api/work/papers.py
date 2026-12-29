@@ -10,6 +10,7 @@ from .db import Account, Me
 from .jobs import link_customer, load_job, lock_job
 from .models import InvoiceInput, Job, QuoteInput
 from .pdf import Paper, long_date, money, render
+from .plans import needs
 
 router = APIRouter(prefix="/api/work/jobs/{job_id}")
 
@@ -48,7 +49,7 @@ def answer(name: str, content: bytes) -> Response:
     )
 
 
-@router.post("/quote", response_model=Job)
+@router.post("/quote", response_model=Job, dependencies=[needs("papers")])
 def save_quote(job_id: UUID, body: QuoteInput, me: Me):
     job = lock_job(me, job_id)
     if body.deposit_cents > job["price_cents"]:
@@ -145,7 +146,7 @@ def quote_pdf(job_id: UUID, me: Me):
     )
 
 
-@router.post("/invoice", response_model=Job)
+@router.post("/invoice", response_model=Job, dependencies=[needs("papers")])
 def save_invoice(job_id: UUID, body: InvoiceInput, me: Me):
     """Turn the job into an invoice, or change when an existing one is due."""
     lock_job(me, job_id)

@@ -39,8 +39,9 @@ export default async function HomePage() {
     : (await loadList<Job>("/jobs")).filter(
         (job) => job.owed || (job.stage !== "done" && job.stage !== "lost"),
       );
-  const outlook = await loadWork<Outlook>("/outlook");
-  const nudges = selling ? [] : await loadList<Nudge>("/nudges");
+  const plans = !profile.locked.includes("planner");
+  const outlook = plans ? await loadWork<Outlook>("/outlook") : null;
+  const nudges = selling || !plans ? [] : await loadList<Nudge>("/nudges");
   const next = [...jobs].sort((a, b) => urgency(b) - urgency(a))[0];
   const items = selling
     ? (await loadList<PricedProduct>("/products")).map(productItem)

@@ -67,6 +67,32 @@ else works without it.
 `AI_QUESTIONS_A_MONTH` is the limit for one account. `AI_QUESTIONS_FOR_EVERYONE` is the
 limit for all accounts together in a calendar month, a second guard next to the spend limit.
 
+### Turn on paid plans
+
+Without the settings below there are no plans: nobody sees a price and everyone has
+everything. Do it all in Stripe's test mode first, then once more in live mode.
+
+1. Create a [Stripe](https://dashboard.stripe.com) account and finish its questions about
+   you and your bank.
+2. Add one product with two prices that repeat, one by the month and one by the year. The
+   app reads the amounts from Stripe. Copy the two price ids (`price_...`) into
+   `STRIPE_PRICE_MONTH` and `STRIPE_PRICE_YEAR`.
+3. Turn on the customer portal, so people can change their card, switch and cancel.
+4. Add a webhook to `https://your-address/api/stripe` with the events
+   `customer.subscription.created`, `customer.subscription.updated` and
+   `customer.subscription.deleted`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
+5. Put a secret key into `STRIPE_SECRET_KEY`, and the address of the app into `APP_URL`.
+   Keys go into the `ownerpilot-api` service, never into the repository.
+6. Choose what the free plan leaves out: `FREE_JOBS_A_MONTH` (0 means no limit),
+   `PAID_PARTS` (any of `papers,reminders,photos,tax,planner`) and the two question limits
+   `AI_QUESTIONS_A_MONTH` and `AI_QUESTIONS_A_MONTH_PAID`.
+7. In test mode, buy a plan with Stripe's test card, change it, cancel it, and delete an
+   account that has one. Check in Stripe that the subscription ended.
+
+Ask a tax professional if you must collect sales tax on subscriptions. The app does not.
+The Android app shows the plan but no prices, because Google Play has its own rules for
+selling inside an app.
+
 New versions do not go live by themselves. Press **Manual Deploy** when you want one.
 
 ## Hosted demo

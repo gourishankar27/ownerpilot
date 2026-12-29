@@ -17,6 +17,7 @@ from api.config import get_settings
 
 from .db import Account
 from .models import Helper
+from .plans import is_paid
 
 log = logging.getLogger(__name__)
 
@@ -90,7 +91,10 @@ def helper_status(me: Account) -> Helper:
         me.workspace,
         month,
     )
-    limit = settings.ai_questions_a_month
+    paid = settings.can_sell and is_paid(me)
+    limit = (
+        settings.ai_questions_a_month_paid if paid else settings.ai_questions_a_month
+    )
     return Helper(
         on=settings.can_ask,
         limit=limit,

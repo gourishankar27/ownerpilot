@@ -44,6 +44,9 @@ class Profile(ProfileInput):
     tax_percent: int
     # Whether this server can send reminder emails.
     can_email: bool
+    # Whether there are plans to choose, and what this person's plan does not have.
+    has_plans: bool
+    locked: list[str]
 
 
 # Larger than any real job, and small enough that sums stay exact everywhere.
@@ -568,6 +571,39 @@ class Helper(Model):
     limit: int
     left: int
     renews_on: date
+
+
+class PlanPrice(Model):
+    every: Literal["month", "year"]
+    cents: int
+
+
+class PlanChoice(Model):
+    every: Literal["month", "year"]
+
+
+class Plan(Model):
+    """What someone pays for OwnerPilot, and what the free plan has."""
+
+    paid: bool
+    every: Literal["month", "year"] | None
+    # When it renews, or when it stops if it was canceled.
+    until: datetime | None
+    ends: bool
+    card_failed: bool
+    # The free plan. Zero means there is no limit, or no helper.
+    jobs_a_month: int
+    jobs_added: int
+    questions_a_month: int
+    paid_questions_a_month: int
+    paid_parts: list[str]
+    prices: list[PlanPrice]
+
+
+class Address(Model):
+    """A page of another company to go to."""
+
+    url: str
 
 
 class Question(Model):

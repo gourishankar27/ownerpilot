@@ -77,6 +77,22 @@ services:
         sync: false
       - key: MAIL_FROM
         sync: false
+      # From your Stripe account. Leave them empty to have no paid plans.
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PRICE_MONTH
+        sync: false
+      - key: STRIPE_PRICE_YEAR
+        sync: false
+      - key: APP_URL
+        sync: false
+      # What the free plan leaves out. See docs/deployment.md.
+      - key: FREE_JOBS_A_MONTH
+        value: "0"
+      - key: PAID_PARTS
+        value: ""
 
   - type: cron
     name: ownerpilot-reminders

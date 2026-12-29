@@ -8,14 +8,14 @@ import { OwnerNav } from "@/components/owner/nav";
 import { ReminderForm } from "@/components/owner/reminder-form";
 import { Screen } from "@/components/owner/screen";
 import { nudgeMessage, nudgeReason } from "@/lib/owner/nudges";
-import { loadList, requireProfile } from "@/lib/owner/server";
+import { loadList, requirePart } from "@/lib/owner/server";
 
 export default async function NudgePage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const profile = await requireProfile();
+  const profile = await requirePart("planner");
   const { id } = await params;
   const nudge = (await loadList<Nudge>("/nudges")).find(
     (item) => item.customerId === id,

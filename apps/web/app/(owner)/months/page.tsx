@@ -9,7 +9,7 @@ import {
   slowNews,
 } from "@/components/owner/outlook";
 import { Screen, Tip } from "@/components/owner/screen";
-import { loadList, loadWork, requireProfile } from "@/lib/owner/server";
+import { loadList, loadWork, requirePart } from "@/lib/owner/server";
 
 /** How much is known so far, while a year is not full yet. */
 function Waiting({ outlook, selling }: { outlook: Outlook; selling: boolean }) {
@@ -59,7 +59,7 @@ function Waiting({ outlook, selling }: { outlook: Outlook; selling: boolean }) {
 }
 
 export default async function PlannerPage() {
-  const profile = await requireProfile();
+  const profile = await requirePart("planner");
   const selling = profile.sells === "products";
   const [outlook, nudges] = await Promise.all([
     loadWork<Outlook>("/outlook"),

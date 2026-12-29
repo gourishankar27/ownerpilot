@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException
 
 from .db import Account, Me
 from .models import Done, Product, ProductInput
+from .plans import check_room
 from .profit import work_out
 
 router = APIRouter(prefix="/api/work/products")
@@ -65,6 +66,8 @@ def list_products(me: Me):
 
 @router.post("", response_model=Product)
 def create_product(body: ProductInput, me: Me):
+    if not body.is_sample:
+        check_room(me)
     row = me.one(
         """
         insert into work.products

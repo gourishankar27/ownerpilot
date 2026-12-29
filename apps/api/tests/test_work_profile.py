@@ -10,17 +10,23 @@ pytestmark = pytest.mark.integration
 def test_setup_is_saved_and_can_be_changed(api):
     ann = Person(api[0], api[3])
     assert ann.send("GET", "/profile").status_code == 404
-    saved = {**PROFILE, "sells": "jobs", "canEmail": False, "taxPercent": 25}
+    saved = {
+        **PROFILE,
+        "sells": "jobs",
+        "canEmail": False,
+        "taxPercent": 25,
+        "hasPlans": False,
+        "locked": [],
+    }
     assert ann.post("/profile", PROFILE) == saved
     assert ann.get("/profile") == saved
 
     seller = {**PROFILE, "trade": "sell", "businessName": "Pine Street Candles"}
     ann.post("/profile", seller)
     assert ann.get("/profile") == {
+        **saved,
         **seller,
         "sells": "products",
-        "canEmail": False,
-        "taxPercent": 25,
     }
 
 
