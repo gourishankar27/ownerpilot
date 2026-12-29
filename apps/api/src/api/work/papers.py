@@ -213,7 +213,11 @@ def invoice_pdf(job_id: UUID, me: Account = Depends(account)):
     job = load_job(me, job_id)
     if job.invoice is None:
         raise HTTPException(404, "Make the invoice first.")
-    details = me.one("select details from work.invoices where job_id = %s", job_id)[
+    return answer(f"Invoice-{job.invoice.number}", draw_invoice(me, job))
+
+
+def draw_invoice(me: Account, job: Job) -> bytes:
+    details = me.one("select details from work.invoices where job_id = %s", job.id)[
         "details"
     ]
     who = details["business"]
@@ -224,24 +228,25 @@ def invoice_pdf(job_id: UUID, me: Account = Depends(account)):
     if details["workDate"]:
         day = date.fromisoformat(details["workDate"])
         facts.insert(0, ("Date of the work", long_date(day)))
-    return answer(
-        f"Invoice-{job.invoice.number}",
-        render(
-            Paper(
-                kind="Invoice",
-                number=job.invoice.number,
-                trade=who["trade"],
-                business=who["name"],
-                contact=[x for x in (who["phone"], who["email"]) if x],
-                customer=details["customer"],
-                title=details["title"],
-                includes=details["includes"],
-                facts=facts,
-                lines=[],
-                total=("Amount due", money(job.invoice.total_cents)),
-                after_total=[],
-                note="Thank you for your business!",
-                sample=job.is_sample,
-            )
-        ),
+    total = job.invoice.total_cents
+    paid = job.paid_cents
+    return render(
+        Paper(
+            kind="Invoice",
+            number=job.invoice.number,
+            trade=who["trade"],
+            business=who["name"],
+            contact=[x for x in (who["phone"], who["email"]) if x],
+            customer=details["customer"],
+            title=details["title"],
+            includes=details["includes"],
+            facts=facts,
+            lines=[("Total", money(total)), ("Paid so far", money(paid))]
+            if paid
+            else [],
+            total=("Amount due", money(max(0, total - paid))),
+            after_total=[],
+            note="Thank you for your business!",
+            sample=job.is_sample,
+        )
     )

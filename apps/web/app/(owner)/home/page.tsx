@@ -7,7 +7,8 @@ import { NextStep } from "@/components/owner/next-step";
 import { SampleButton } from "@/components/owner/sample-button";
 import { Screen, Tip } from "@/components/owner/screen";
 import { WorkList } from "@/components/owner/work-list";
-import { jobItem, productItem } from "@/lib/owner/items";
+import { OwedCard } from "@/components/owner/owed";
+import { jobItem, productItem, urgency } from "@/lib/owner/items";
 import { loadList, requireProfile } from "@/lib/owner/server";
 
 export default async function HomePage() {
@@ -16,8 +17,9 @@ export default async function HomePage() {
   const jobs = selling
     ? []
     : (await loadList<Job>("/jobs")).filter(
-        (job) => job.stage !== "done" && job.stage !== "lost",
+        (job) => job.owed || (job.stage !== "done" && job.stage !== "lost"),
       );
+  const next = [...jobs].sort((a, b) => urgency(b) - urgency(a))[0];
   const items = selling
     ? (await loadList<PricedProduct>("/products")).map(productItem)
     : jobs.map(jobItem);
@@ -29,7 +31,8 @@ export default async function HomePage() {
       title="Hi there! Here’s what’s next."
       trade={profile.trade}
     >
-      {jobs[0] ? <NextStep job={jobs[0]} showTitle /> : null}
+      {next ? <NextStep job={next} showTitle /> : null}
+      <OwedCard jobs={jobs} />
       <section className="op-card flex flex-col gap-3">
         {items.length ? null : (
           <p className="font-bold text-[var(--op-dark)]">Start here</p>

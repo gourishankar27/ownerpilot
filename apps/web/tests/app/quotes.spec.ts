@@ -48,7 +48,7 @@ test("a quote is made, shared and turned into an invoice in one tap", async ({
   await page.getByRole("button", { name: "I sent it" }).click();
 
   await page.getByRole("button", { name: "They said yes" }).click();
-  await page.getByRole("button", { name: "Turn into an invoice" }).click();
+  await page.getByRole("button", { name: "Skip to the invoice" }).click();
   const invoice = page.getByRole("region", { name: "Invoice" });
   await expect(invoice.getByText("INV-1001")).toBeVisible();
   await expect(invoice.getByText("$900")).toBeVisible();

@@ -1,8 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException
 
+from api.config import get_settings
+
 from .db import Account, account
 from .jobs import router as jobs_router
 from .models import Profile, ProfileInput
+from .payments import router as payments_router
 from .papers import router as papers_router
 from .products import router as products_router
 
@@ -10,6 +13,7 @@ router = APIRouter()
 router.include_router(jobs_router)
 router.include_router(products_router)
 router.include_router(papers_router)
+router.include_router(payments_router)
 
 NOT_SET_UP = HTTPException(404, "Finish setting up your business first.")
 
@@ -18,7 +22,9 @@ def load_profile(me: Account) -> Profile:
     row = me.one("select * from work.profiles where workspace_id = %s", me.workspace)
     if row is None:
         raise NOT_SET_UP
-    return Profile(business_name=me.business_name, **row)
+    return Profile(
+        business_name=me.business_name, can_email=get_settings().can_email, **row
+    )
 
 
 @router.get("/api/work/profile", response_model=Profile)
@@ -55,4 +61,4 @@ def save_profile(body: ProfileInput, me: Account = Depends(account)):
         body.business_name,
         me.workspace,
     )
-    return Profile(sells=sells, **body.model_dump())
+    return Profile(sells=sells, can_email=get_settings().can_email, **body.model_dump())

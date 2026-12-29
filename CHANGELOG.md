@@ -38,6 +38,13 @@ All notable changes to OwnerPilot are documented in this file.
 - Turn a priced job into a quote with the business name and colors on it, share the PDF
   from the phone, record a yes or no, then turn it into an invoice in one tap. Costs and
   hours never appear on either.
+- "Who owes me" lists late invoices, deposits to collect and what is due next. Payments
+  are marked by hand, in full or in part, and show on the invoice. No money moves
+  through the app.
+- Payment reminders: a ready message to text or email from the person's own phone, and
+  optional emails 1, 7 and 14 days after the due date that stop once it is paid. The
+  emails need `SMTP_HOST` and `MAIL_FROM`, and an hourly run of
+  `python -m api.work.reminders`.
 - Checks that run on every pull request: packages with known problems, lint, types,
   build, API tests and phone-size app tests (`pnpm --filter @ownerpilot/web test:app`).
 - Phase 3.2 coverage-aware planning, a closed four-line batch source tool, exact

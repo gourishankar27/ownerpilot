@@ -40,6 +40,8 @@ class ProfileInput(Model):
 
 class Profile(ProfileInput):
     sells: Literal["jobs", "products"]
+    # Whether this server can send reminder emails.
+    can_email: bool
 
 
 # Larger than any real job, and small enough that sums stay exact everywhere.
@@ -92,6 +94,33 @@ class Invoice(Model):
     due_on: date
     total_cents: Cents
     sent_at: datetime | None
+    auto_remind: bool
+    last_reminder_at: datetime | None
+
+
+class PaymentInput(Model):
+    cents: Annotated[int, Field(gt=0, le=100_000_000)]
+    paid_on: date | None = None
+
+
+class Payment(Model):
+    id: UUID
+    cents: Cents
+    paid_on: date
+
+
+class Owed(Model):
+    """What the customer should pay next, and how late it is."""
+
+    kind: Literal["deposit", "invoice"]
+    cents: Cents
+    due_on: date | None
+    days_late: int
+
+
+class RemindInput(Model):
+    auto_remind: bool
+    customer_email: text(200) = ""
 
 
 class Job(JobInput):
@@ -104,6 +133,9 @@ class Job(JobInput):
     includes: list[str]
     quote: Quote | None
     invoice: Invoice | None
+    payments: list[Payment]
+    paid_cents: Cents
+    owed: Owed | None
 
 
 class StageInput(Model):
