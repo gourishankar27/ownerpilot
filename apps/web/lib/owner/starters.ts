@@ -1,0 +1,201 @@
+import type { MarketplaceKey, TradeKey } from "@ownerpilot/contracts";
+
+type Starter = {
+  /** Costs people in this work usually have. The last one is always their own. */
+  costs: string[];
+  minutes: number;
+  /** An example name for a job or product, shown as a hint. */
+  example: string;
+  sample: {
+    title: string;
+    customer: string;
+    costs: [string, number][];
+    minutes: number;
+  };
+};
+
+export const starters: Record<TradeKey, Starter> = {
+  chef: {
+    costs: ["Ingredients", "Helper", "Rentals and supplies", "Travel"],
+    minutes: 480,
+    example: "Birthday dinner for 25",
+    sample: {
+      title: "Birthday dinner for 25",
+      customer: "Maria",
+      costs: [
+        ["Ingredients", 31000],
+        ["Helper", 12000],
+        ["Travel", 2500],
+      ],
+      minutes: 480,
+    },
+  },
+  bar: {
+    costs: ["Mixers, ice and fruit", "Glass rental", "Helper", "Travel"],
+    minutes: 360,
+    example: "Wedding bar for 60",
+    sample: {
+      title: "Wedding bar for 60",
+      customer: "Priya",
+      costs: [
+        ["Mixers, ice and fruit", 14000],
+        ["Glass rental", 9000],
+        ["Travel", 2000],
+      ],
+      minutes: 420,
+    },
+  },
+  mech: {
+    costs: ["Parts", "Shop supplies", "Travel"],
+    minutes: 180,
+    example: "Front brake replacement",
+    sample: {
+      title: "Front brake replacement",
+      customer: "Sam",
+      costs: [
+        ["Pads and rotors", 16500],
+        ["Shop supplies", 1500],
+        ["Travel", 1800],
+      ],
+      minutes: 180,
+    },
+  },
+  dev: {
+    costs: ["Hosting and tools", "Images and fonts", "Outside help"],
+    minutes: 1200,
+    example: "Booking page for a gym",
+    sample: {
+      title: "Booking page for a gym",
+      customer: "Jordan",
+      costs: [
+        ["Hosting and tools", 6000],
+        ["Images and fonts", 3500],
+        ["Outside help", 15000],
+      ],
+      minutes: 1440,
+    },
+  },
+  sell: {
+    costs: [
+      "Making or buying one",
+      "Box and label",
+      "Shipping",
+      "Ads for each sale",
+    ],
+    minutes: 10,
+    example: "Soy candle, 8 oz",
+    sample: {
+      title: "Soy candle, 8 oz",
+      customer: "",
+      costs: [
+        ["Making one", 550],
+        ["Box and label", 125],
+        ["Shipping", 575],
+        ["Ads for each sale", 150],
+      ],
+      minutes: 12,
+    },
+  },
+  clean: {
+    costs: ["Supplies", "Helper", "Travel"],
+    minutes: 240,
+    example: "Move-out clean, 2 bedrooms",
+    sample: {
+      title: "Move-out clean, 2 bedrooms",
+      customer: "Alex",
+      costs: [
+        ["Supplies", 2200],
+        ["Helper", 7000],
+        ["Travel", 1200],
+      ],
+      minutes: 300,
+    },
+  },
+  photo: {
+    costs: ["Prints", "Location or permit", "Assistant", "Travel"],
+    minutes: 300,
+    example: "Family portraits",
+    sample: {
+      title: "Family portraits",
+      customer: "Taylor",
+      costs: [
+        ["Prints", 4500],
+        ["Location or permit", 3000],
+        ["Travel", 1500],
+      ],
+      minutes: 300,
+    },
+  },
+  other: {
+    costs: ["Supplies", "Helper", "Travel"],
+    minutes: 240,
+    example: "What a customer asked you to do",
+    sample: {
+      title: "My first job",
+      customer: "Casey",
+      costs: [
+        ["Supplies", 6000],
+        ["Helper", 5000],
+        ["Travel", 1500],
+      ],
+      minutes: 240,
+    },
+  },
+};
+
+type Marketplace = {
+  key: MarketplaceKey;
+  name: string;
+  feeBps: number;
+  feeFixedCents: number;
+  note: string;
+};
+
+/**
+ * Usual US seller fees, checked in December 2026. They change and differ by
+ * product type, so people can always type their own.
+ */
+export const marketplaces: Marketplace[] = [
+  {
+    key: "etsy",
+    name: "Etsy",
+    feeBps: 950,
+    feeFixedCents: 45,
+    note: "6.5% of the sale, 3% + $0.25 for payment, and $0.20 to list.",
+  },
+  {
+    key: "amazon",
+    name: "Amazon",
+    feeBps: 1500,
+    feeFixedCents: 0,
+    note: "15% for many kinds of products. Add $0.99 for each sale if you are on the Individual plan.",
+  },
+  {
+    key: "ebay",
+    name: "eBay",
+    feeBps: 1360,
+    feeFixedCents: 40,
+    note: "13.6% for most kinds of products, plus $0.40 for orders over $10.",
+  },
+  {
+    key: "site",
+    name: "My own website",
+    feeBps: 290,
+    feeFixedCents: 30,
+    note: "2.9% + $0.30 is a common card fee.",
+  },
+  {
+    key: "person",
+    name: "In person, for cash",
+    feeBps: 0,
+    feeFixedCents: 0,
+    note: "No fee.",
+  },
+  {
+    key: "other",
+    name: "Somewhere else",
+    feeBps: 0,
+    feeFixedCents: 0,
+    note: "Type the fee your marketplace charges.",
+  },
+];

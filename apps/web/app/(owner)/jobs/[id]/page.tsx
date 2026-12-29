@@ -1,0 +1,67 @@
+import Link from "next/link";
+
+import { hourlyAt, sumCents } from "@ownerpilot/contracts";
+
+import { DeleteButton } from "@/components/owner/delete-button";
+import { OwnerNav } from "@/components/owner/nav";
+import { Screen } from "@/components/owner/screen";
+import { StepTracker } from "@/components/owner/step-tracker";
+import { SampleTag } from "@/components/owner/work-list";
+import { money } from "@/lib/owner/money";
+import { requireJob, requireProfile } from "@/lib/owner/server";
+
+export default async function JobPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const profile = await requireProfile();
+  const job = await requireJob((await params).id);
+  const costs = sumCents(job.costs);
+  const hourly = hourlyAt(job.priceCents, { costs, minutes: job.minutes });
+  return (
+    <Screen
+      back="/jobs"
+      footer={<OwnerNav sells={profile.sells} />}
+      label={profile.businessName}
+      text={job.customerName ? `For ${job.customerName}` : undefined}
+      title={job.title}
+      trade={profile.trade}
+    >
+      <StepTracker at="price" sells="jobs" />
+      <section className="op-card flex flex-col gap-2">
+        <div className="op-row">
+          <h2 className="font-semibold">Your price</h2>
+          {job.isSample ? <SampleTag /> : null}
+        </div>
+        <p className="op-num text-[56px] leading-none">
+          {money(job.priceCents)}
+        </p>
+        <dl className="flex flex-col gap-2 pt-2">
+          {job.costs
+            .filter((cost) => cost.cents > 0)
+            .map((cost, index) => (
+              <div key={index} className="op-row">
+                <dt>{cost.label}</dt>
+                <dd className="font-bold">{money(cost.cents)}</dd>
+              </div>
+            ))}
+          <div className="op-row">
+            <dt>Your time</dt>
+            <dd className="font-bold">{+(job.minutes / 60).toFixed(2)} h</dd>
+          </div>
+        </dl>
+        {hourly === null ? null : (
+          <p>
+            You should earn about <b>{money(Math.round(hourly / 100) * 100)}</b>{" "}
+            an hour.
+          </p>
+        )}
+        <Link className="op-link self-start" href={`/jobs/${job.id}/price`}>
+          Change the price
+        </Link>
+      </section>
+      <DeleteButton next="/jobs" path={`/jobs/${job.id}`} what="job" />
+    </Screen>
+  );
+}

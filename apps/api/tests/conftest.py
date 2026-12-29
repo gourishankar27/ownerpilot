@@ -88,3 +88,21 @@ def authorization(method, path, workspace, user, expired=False, age=0):
         os.environ["RFQ_AUTH_SECRET"].encode(), payload.encode(), hashlib.sha256
     ).hexdigest()
     return {"Authorization": "Bearer " + payload + "." + signature}
+
+
+@pytest.fixture
+def ann(api):
+    from work import PROFILE, Person
+
+    person = Person(api[0], api[3])
+    person.post("/profile", PROFILE)
+    return person
+
+
+@pytest.fixture
+def bob(api):
+    from work import PROFILE, Person
+
+    person = Person(api[0], f"user-{uuid4()}")
+    person.post("/profile", PROFILE)
+    return person

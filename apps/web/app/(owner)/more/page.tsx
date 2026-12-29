@@ -13,6 +13,14 @@ const questions = [
     "It helps you know what to charge, and what you really made after every cost. It keeps track of money. It never takes or moves it.",
   ],
   [
+    "How is my price worked out?",
+    "Your costs, your time at your hourly goal, and a 10% cushion for surprises. If you sell online, the marketplace fee is covered too. Tap “Why this price?” to see each part.",
+  ],
+  [
+    "What if I do not know a cost yet?",
+    "Put in your best guess. You can change it any time.",
+  ],
+  [
     "Can customers see my costs?",
     "No. Your costs, hours and hourly goal are only for you.",
   ],

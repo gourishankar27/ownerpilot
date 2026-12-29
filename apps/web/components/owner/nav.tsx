@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CircleHelp, House } from "lucide-react";
+import { Briefcase, CircleHelp, House, Package } from "lucide-react";
 
 import type { Profile } from "@ownerpilot/contracts";
 
 export function OwnerNav({ sells }: { sells: Profile["sells"] }) {
   const pathname = usePathname();
   const links = [
-    { href: "/home", label: "Home", Icon: House, show: true },
-    { href: "/more", label: "More", Icon: CircleHelp, show: true },
-  ].filter((link) => link.show && sells);
+    { href: "/home", label: "Home", Icon: House },
+    sells === "products"
+      ? { href: "/products", label: "Products", Icon: Package }
+      : { href: "/jobs", label: "Jobs", Icon: Briefcase },
+    { href: "/more", label: "More", Icon: CircleHelp },
+  ];
   return (
     <nav
       aria-label="Main"
