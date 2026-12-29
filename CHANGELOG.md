@@ -10,8 +10,9 @@ All notable changes to OwnerPilot are documented in this file.
   reads and writes only its own workspace. New accounts start empty.
 - `RFQ_AUTH_SECRET` is now required on the web server and API, and production refuses to
   start sessions with a missing, short or development `AUTH_SECRET`.
-- The old shared demo workspace is reachable only through `pnpm demo:seed` and
-  `pnpm demo:reset`, not from the app.
+- The old shared demo workspace is no longer reachable from the app. To show the sample
+  business, run `pnpm demo:seed --email <account>` on an empty account.
+- Signing in or up now opens the dashboard, and the menu has a sign-out button.
 
 ### Added
 

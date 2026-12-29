@@ -5,7 +5,8 @@ Use this runbook for recruiter demos, interview walkthroughs, and recorded proof
 ## Demo preparation checklist
 1. Start stack and seed demo data:
    - `pnpm docker:up`
-   - `pnpm demo:seed`
+   - Sign up in the app with a demo account.
+   - `pnpm demo:seed --email <that account>` loads the sample business into it.
 2. Confirm app health:
    - web: `http://localhost:3000`
    - api: `http://localhost:8000/health`

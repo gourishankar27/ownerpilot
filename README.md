@@ -183,6 +183,8 @@ Detailed architecture notes: [docs/architecture.md](docs/architecture.md)
    - `pnpm --filter @ownerpilot/web auth:migrate`
    - `pnpm db:migrate`
 5. Seed or reset demo data:
+   - `pnpm demo:seed --email <your account>` loads the sample business into an empty
+     account, after you sign up in the app
    - `pnpm demo:seed`
    - `pnpm demo:reset`
 6. Run apps:
