@@ -1,7 +1,7 @@
 import { cache } from "react";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
-import type { Profile } from "@ownerpilot/contracts";
+import type { Job, PricedProduct, Profile } from "@ownerpilot/contracts";
 
 import { serverApi } from "@/lib/server-api";
 import { requireUser } from "@/lib/session";
@@ -24,4 +24,23 @@ export async function requireProfile() {
   const profile = await loadProfile();
   if (!profile) redirect("/start");
   return profile;
+}
+
+const isId = (id: string) => /^[0-9a-f-]{36}$/i.test(id);
+
+export async function requireJob(id: string) {
+  const job = isId(id) ? await loadWork<Job>(`/jobs/${id}`) : null;
+  return job ?? notFound();
+}
+
+export async function requireProduct(id: string) {
+  const product = isId(id)
+    ? await loadWork<PricedProduct>(`/products/${id}`)
+    : null;
+  return product ?? notFound();
+}
+
+/** Lists are empty, not missing, when there is nothing yet. */
+export async function loadList<T>(path: string) {
+  return (await loadWork<T[]>(path)) ?? [];
 }

@@ -1,9 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 from .db import Account, account
+from .jobs import router as jobs_router
 from .models import Profile, ProfileInput
+from .products import router as products_router
 
-router = APIRouter(prefix="/api/work")
+router = APIRouter()
+router.include_router(jobs_router)
+router.include_router(products_router)
 
 NOT_SET_UP = HTTPException(404, "Finish setting up your business first.")
 
@@ -15,12 +19,12 @@ def load_profile(me: Account) -> Profile:
     return Profile(business_name=me.business_name, **row)
 
 
-@router.get("/profile", response_model=Profile)
+@router.get("/api/work/profile", response_model=Profile)
 def read_profile(me: Account = Depends(account)):
     return load_profile(me)
 
 
-@router.post("/profile", response_model=Profile)
+@router.post("/api/work/profile", response_model=Profile)
 def save_profile(body: ProfileInput, me: Account = Depends(account)):
     sells = "products" if body.trade == "sell" else "jobs"
     me.one(

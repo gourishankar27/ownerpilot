@@ -2,61 +2,36 @@
 
 import pytest
 
-from conftest import authorization
+from work import PROFILE, Person
 
 pytestmark = pytest.mark.integration
 
-ANSWERS = {
-    "trade": "mech",
-    "tradeLabel": "",
-    "hourlyCents": 5000,
-    "businessName": "Rosa's Garage",
-    "email": "rosa@example.test",
-    "phone": "555-0100",
-}
+
+def test_setup_is_saved_and_can_be_changed(api):
+    ann = Person(api[0], api[3])
+    assert ann.send("GET", "/profile").status_code == 404
+    assert ann.post("/profile", PROFILE) == {**PROFILE, "sells": "jobs"}
+    assert ann.get("/profile") == {**PROFILE, "sells": "jobs"}
+
+    seller = {**PROFILE, "trade": "sell", "businessName": "Pine Street Candles"}
+    ann.post("/profile", seller)
+    assert ann.get("/profile") == {**seller, "sells": "products"}
 
 
-@pytest.fixture
-def call(api):
-    client, _, _, user = api
-
-    def send(method, path, body=None, user=user):
-        full = f"/api/work{path}"
-        return client.request(
-            method,
-            full,
-            json=body,
-            headers=authorization(method, full.split("?")[0], None, user),
-        )
-
-    return send
-
-
-def test_setup_is_saved_and_can_be_changed(call):
-    assert call("GET", "/profile").status_code == 404
-    assert call("POST", "/profile", ANSWERS).json() == {**ANSWERS, "sells": "jobs"}
-    assert call("GET", "/profile").json() == {**ANSWERS, "sells": "jobs"}
-
-    seller = {**ANSWERS, "trade": "sell", "businessName": "Pine Street Candles"}
-    call("POST", "/profile", seller)
-    assert call("GET", "/profile").json() == {**seller, "sells": "products"}
-
-
-def test_only_a_named_kind_of_work_is_kept_for_other(call):
-    call("POST", "/profile", {**ANSWERS, "tradeLabel": "ignored"})
-    assert call("GET", "/profile").json()["tradeLabel"] == ""
-    call("POST", "/profile", {**ANSWERS, "trade": "other", "tradeLabel": "Dog walker"})
-    assert call("GET", "/profile").json()["tradeLabel"] == "Dog walker"
+def test_only_a_named_kind_of_work_is_kept_for_other(ann):
+    ann.post("/profile", {**PROFILE, "tradeLabel": "ignored"})
+    assert ann.get("/profile")["tradeLabel"] == ""
+    ann.post("/profile", {**PROFILE, "trade": "other", "tradeLabel": "Dog walker"})
+    assert ann.get("/profile")["tradeLabel"] == "Dog walker"
 
 
 @pytest.mark.parametrize(
     "wrong",
     [{"businessName": "  "}, {"hourlyCents": 0}, {"trade": "pirate"}],
 )
-def test_wrong_answers_are_refused(call, wrong):
-    assert call("POST", "/profile", {**ANSWERS, **wrong}).status_code == 422
+def test_wrong_answers_are_refused(ann, wrong):
+    assert ann.send("POST", "/profile", {**PROFILE, **wrong}).status_code == 422
 
 
-def test_another_account_does_not_see_it(call):
-    call("POST", "/profile", ANSWERS)
-    assert call("GET", "/profile", user="someone-else").status_code == 404
+def test_another_account_does_not_see_it(ann, api):
+    assert Person(api[0], "someone-else").send("GET", "/profile").status_code == 404

@@ -28,6 +28,7 @@ jobs:
       - run: pnpm audit --audit-level high
       - run: pnpm lint
       - run: pnpm typecheck
+      - run: pnpm --filter @ownerpilot/contracts test
       - run: pnpm --filter @ownerpilot/web build
 
   api:

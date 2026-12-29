@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
-import { signUp } from "./account";
+import { signUp, test } from "./account";
 
 test("a failed save says so, and a working save is kept", async ({ page }) => {
   await signUp(page);

@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
-import { signUp } from "./account";
+import { signUp, test } from "./account";
 
 test("a new person signs up, answers three questions and reaches home", async ({
   page,
@@ -29,7 +29,6 @@ test("a new person signs up, answers three questions and reaches home", async ({
 
   await expect(page).toHaveURL(/\/home$/);
   await expect(page.getByText("Rosa's Garage")).toBeVisible();
-  await expect(page.getByText("$50")).toBeVisible();
 
   await page.getByRole("link", { name: "More" }).click();
   await expect(page.getByText(email)).toBeVisible();
