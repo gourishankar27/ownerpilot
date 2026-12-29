@@ -10,7 +10,7 @@ import {
 } from "@ownerpilot/contracts";
 import { Button, Card, CardDescription, CardTitle } from "@ownerpilot/ui";
 
-import { appEnv } from "@/lib/env";
+import { browserApi } from "@/lib/browser-api";
 import { formatUsd } from "@/lib/format";
 
 const defaultDueDate = new Date().toISOString().slice(0, 10);
@@ -64,7 +64,7 @@ export function RecurringObligationsManager({
     setIsSubmitting(true);
     setMessage(null);
 
-    const response = await fetch(`${appEnv.apiBaseUrl}/api/recurring-obligations`, {
+    const response = await browserApi("/api/recurring-obligations", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -96,8 +96,8 @@ export function RecurringObligationsManager({
 
   async function markPaid(obligationId: string) {
     setMessage(null);
-    const response = await fetch(
-      `${appEnv.apiBaseUrl}/api/recurring-obligations/${obligationId}/mark-paid`,
+    const response = await browserApi(
+      `/api/recurring-obligations/${obligationId}/mark-paid`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },

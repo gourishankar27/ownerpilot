@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Button } from "@ownerpilot/ui";
+import { SignOutButton } from "@/components/sign-out-button";
 
 export function AppShell({
   children,
@@ -62,14 +62,10 @@ export function AppShell({
             <div>
               <p className="text-base font-semibold">{userLabel}</p>
               <p className="text-sm opacity-80">
-                US bakery and catering demo workspace
+                Your private workspace
               </p>
             </div>
-            <Link href="/auth/sign-in">
-              <Button className="w-full" variant="secondary">
-                Switch account
-              </Button>
-            </Link>
+            <SignOutButton />
           </div>
         </aside>
 

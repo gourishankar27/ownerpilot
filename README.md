@@ -172,13 +172,19 @@ Detailed architecture notes: [docs/architecture.md](docs/architecture.md)
 1. Install dependencies:
    - `pnpm install`
    - `uv sync --project apps/api`
-2. Copy `.env.example` to `apps/web/.env.local`.
+2. Set up the environment files:
+   - Copy `.env.example` to `.env` and to `apps/web/.env.local`.
+   - In both, set `AUTH_SECRET` and `RFQ_AUTH_SECRET` to two different random values of
+     at least 32 characters, for example from `openssl rand -hex 32`. Both files need the
+     same values. The app does not run without them.
 3. Start local services:
    - `pnpm docker:up`
 4. Apply auth and app schema:
    - `pnpm --filter @ownerpilot/web auth:migrate`
    - `pnpm db:migrate`
 5. Seed or reset demo data:
+   - `pnpm demo:seed --email <your account>` loads the sample business into an empty
+     account, after you sign up in the app
    - `pnpm demo:seed`
    - `pnpm demo:reset`
 6. Run apps:

@@ -11,11 +11,9 @@ async function account(page: Page) {
   expect(workspace.ok(), await workspace.text()).toBeTruthy();
 }
 
-test("anonymous Procurement shows a real sign-in error", async ({ page }) => {
+test("anonymous Procurement sends visitors to sign in", async ({ page }) => {
   await page.goto("/procurement");
-  await expect(
-    page.getByRole("alert", { name: "Procurement error" }),
-  ).toContainText("Sign in");
+  await expect(page).toHaveURL(/\/auth\/sign-in$/);
   const response = await page.request.get("/api/procurement/rfqs");
   expect(response.status()).toBe(401);
 });

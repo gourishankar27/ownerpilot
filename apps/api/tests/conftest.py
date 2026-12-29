@@ -76,12 +76,13 @@ def authorization(method, path, workspace, user, expired=False, age=0):
     now = int(time.time()) - 1000 if expired else int(time.time()) - age
     claims = {
         "sub": user,
-        "workspace": workspace,
         "iat": now,
         "exp": now + 60,
         "method": method,
         "path": path,
     }
+    if workspace is not None:
+        claims["workspace"] = workspace
     payload = base64.urlsafe_b64encode(json.dumps(claims).encode()).decode().rstrip("=")
     signature = hmac.new(
         os.environ["RFQ_AUTH_SECRET"].encode(), payload.encode(), hashlib.sha256

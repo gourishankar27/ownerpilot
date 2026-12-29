@@ -14,8 +14,7 @@ export default function SignInPage() {
           </p>
           <CardTitle className="text-4xl">Return to your business command center</CardTitle>
           <CardDescription className="leading-7">
-            Use your account to manage your own workspace while keeping the seeded demo
-            available for portfolio walkthroughs.
+            Use your account to manage your own workspace. Only you can see the numbers you add.
           </CardDescription>
         </Card>
 

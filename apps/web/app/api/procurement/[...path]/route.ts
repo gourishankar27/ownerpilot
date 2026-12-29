@@ -1,5 +1,5 @@
-import { createHmac } from "node:crypto";
 import { NextResponse } from "next/server";
+import { forwardToApi, isSameOrigin, signApiToken } from "@/lib/api-gateway";
 import { pool } from "@/lib/db";
 import { getSession } from "@/lib/session";
 
@@ -10,10 +10,7 @@ async function proxy(
   context: { params: Promise<{ path: string[] }> },
 ) {
   const session = await getSession();
-  if (
-    request.method !== "GET" &&
-    request.headers.get("origin") !== new URL(request.url).origin
-  ) {
+  if (request.method !== "GET" && !isSameOrigin(request)) {
     return NextResponse.json(
       { detail: "Same-origin request required." },
       { status: 403 },
@@ -61,54 +58,13 @@ async function proxy(
         { status: 403 },
       );
     const apiPath = `/api/${path.join("/")}`;
-    const issued = Math.floor(Date.now() / 1000);
-    const claims = Buffer.from(
-      JSON.stringify({
-        sub: session.user.id,
-        workspace,
-        iat: issued,
-        exp: issued + 60,
-        method: request.method,
-        path: apiPath,
-      }),
-    ).toString("base64url");
-    const signature = createHmac("sha256", secret).update(claims).digest("hex");
-    const base =
-      process.env.INTERNAL_API_BASE_URL ??
-      process.env.NEXT_PUBLIC_API_BASE_URL ??
-      "http://localhost:8000";
-    const headers = new Headers({
-      Authorization: `Bearer ${claims}.${signature}`,
-    });
-    const contentType = request.headers.get("content-type");
-    if (contentType) headers.set("Content-Type", contentType);
-    // Streaming avoids buffering multipart uploads a second time in the web process.
-    const options: RequestInit & { duplex?: string } = {
+    const token = signApiToken({
+      sub: session.user.id,
+      workspace,
       method: request.method,
-      headers,
-      cache: "no-store",
-      signal: AbortSignal.timeout(30000),
-    };
-    if (request.method !== "GET") {
-      options.body = request.body;
-      options.duplex = "half";
-    }
-    const upstream = await fetch(
-      `${base}${apiPath}${new URL(request.url).search}`,
-      options,
-    );
-    const responseHeaders = new Headers({
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
+      path: apiPath,
     });
-    for (const key of ["content-type", "content-disposition"]) {
-      const value = upstream.headers.get(key);
-      if (value) responseHeaders.set(key, value);
-    }
-    return new Response(upstream.body, {
-      status: upstream.status,
-      headers: responseHeaders,
-    });
+    return await forwardToApi(request, apiPath, token);
   } catch {
     return NextResponse.json(
       {

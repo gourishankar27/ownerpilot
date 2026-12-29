@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { Button, Card, CardDescription, CardTitle } from "@ownerpilot/ui";
 
-import { appEnv } from "@/lib/env";
+import { browserApi } from "@/lib/browser-api";
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -49,7 +49,7 @@ export function QuickAddEntries() {
     setBusy(form);
     setMessage(null);
 
-    const response = await fetch(`${appEnv.apiBaseUrl}${endpoint}`, {
+    const response = await browserApi(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

@@ -34,13 +34,20 @@ import {
   fallbackReorderPlan,
 } from "@/lib/fallback-data";
 
-import { appEnv } from "@/lib/env";
+import { browserApi } from "@/lib/browser-api";
 
-async function safeJson<T>(path: string, fallback: T, init?: RequestInit) {
+/** Pages pass serverApi(user); components use the browser default. */
+export type ApiSend = (path: string, init?: RequestInit) => Promise<Response>;
+
+async function safeJson<T>(
+  path: string,
+  fallback: T,
+  init?: RequestInit,
+  send: ApiSend = browserApi,
+) {
   try {
-    const response = await fetch(`${appEnv.apiBaseUrl}${path}`, {
+    const response = await send(path, {
       ...init,
-      cache: "no-store",
       headers: {
         "Content-Type": "application/json",
         ...(init?.headers ?? {}),
@@ -57,26 +64,43 @@ async function safeJson<T>(path: string, fallback: T, init?: RequestInit) {
   }
 }
 
-export function getDashboardSnapshot() {
-  return safeJson<DashboardSnapshot>("/api/dashboard", fallbackDashboard);
-}
-
-export function getDocuments() {
-  return safeJson<BusinessDocument[]>("/api/documents", fallbackDocuments);
-}
-
-export function getImportLedger() {
-  return safeJson<ImportLedgerSnapshot>(
-    "/api/import-records",
-    fallbackImportLedger,
+export function getDashboardSnapshot(send: ApiSend) {
+  return safeJson<DashboardSnapshot>(
+    "/api/dashboard",
+    fallbackDashboard,
+    undefined,
+    send,
   );
 }
 
-export function getMorningBrief() {
-  return safeJson<BriefingResult>("/api/briefings/generate", fallbackBriefing, {
-    method: "POST",
-    body: JSON.stringify({ mode: "demo" }),
-  });
+export function getDocuments(send: ApiSend) {
+  return safeJson<BusinessDocument[]>(
+    "/api/documents",
+    fallbackDocuments,
+    undefined,
+    send,
+  );
+}
+
+export function getImportLedger(send: ApiSend) {
+  return safeJson<ImportLedgerSnapshot>(
+    "/api/import-records",
+    fallbackImportLedger,
+    undefined,
+    send,
+  );
+}
+
+export function getMorningBrief(send: ApiSend) {
+  return safeJson<BriefingResult>(
+    "/api/briefings/generate",
+    fallbackBriefing,
+    {
+      method: "POST",
+      body: JSON.stringify({ mode: "demo" }),
+    },
+    send,
+  );
 }
 
 export function runInvestigation(question: string) {
@@ -93,7 +117,7 @@ export function runInvestigation(question: string) {
   );
 }
 
-export function draftAction(actionId: string) {
+export function draftAction(actionId: string, send?: ApiSend) {
   return safeJson<ActionDraft>(
     `/api/actions/${actionId}/draft`,
     {
@@ -108,11 +132,17 @@ export function draftAction(actionId: string) {
       method: "POST",
       body: JSON.stringify({ actionId }),
     },
+    send,
   );
 }
 
-export function getActionCenter() {
-  return safeJson<ActionCenterSnapshot>("/api/actions", fallbackActionCenter);
+export function getActionCenter(send: ApiSend) {
+  return safeJson<ActionCenterSnapshot>(
+    "/api/actions",
+    fallbackActionCenter,
+    undefined,
+    send,
+  );
 }
 
 export function updateActionStatus(
@@ -140,12 +170,17 @@ export function updateActionStatus(
   );
 }
 
-export function getModelProviderProfile() {
-  return safeJson<ModelProfile>("/api/settings/model-providers", {
-    mode: "local-open",
-    providers: [],
-    updatedAt: new Date().toISOString(),
-  });
+export function getModelProviderProfile(send: ApiSend) {
+  return safeJson<ModelProfile>(
+    "/api/settings/model-providers",
+    {
+      mode: "local-open",
+      providers: [],
+      updatedAt: new Date().toISOString(),
+    },
+    undefined,
+    send,
+  );
 }
 
 export function saveModelProviderSettings(payload: ModelProviderSettingsInput) {
@@ -201,10 +236,12 @@ export function runScenario(payload: ScenarioPlannerRequest) {
   );
 }
 
-export function getReorderPlan(horizonDays = 14) {
+export function getReorderPlan(horizonDays = 14, send?: ApiSend) {
   return safeJson<ReorderPlanResult>(
     `/api/reorder-plan?horizonDays=${horizonDays}`,
     fallbackReorderPlan,
+    undefined,
+    send,
   );
 }
 

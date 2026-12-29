@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { Button, Card, CardDescription, CardHeader, CardTitle } from "@ownerpilot/ui";
 import type { ImportConfirmResponse, ImportPreview } from "@ownerpilot/contracts";
 
-import { appEnv } from "@/lib/env";
+import { browserApi } from "@/lib/browser-api";
 import { fieldLabel } from "@/lib/format";
 
 export function ImportUploader() {
@@ -26,7 +26,7 @@ export function ImportUploader() {
     setIsSubmitting(true);
     setConfirmation(null);
     const formData = new FormData(event.currentTarget);
-    const response = await fetch(`${appEnv.apiBaseUrl}/api/import-jobs`, {
+    const response = await browserApi("/api/import-jobs", {
       method: "POST",
       body: formData,
     });
@@ -50,7 +50,7 @@ export function ImportUploader() {
     }
 
     setIsConfirming(true);
-    const response = await fetch(`${appEnv.apiBaseUrl}/api/import-jobs/${jobId}/confirm`, {
+    const response = await browserApi(`/api/import-jobs/${jobId}/confirm`, {
       method: "POST",
     });
 

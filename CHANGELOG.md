@@ -4,6 +4,16 @@ All notable changes to OwnerPilot are documented in this file.
 
 ## Unreleased
 
+### Security
+
+- Every business page and API route now requires a signed-in user, and each account
+  reads and writes only its own workspace. New accounts start empty.
+- `RFQ_AUTH_SECRET` is now required on the web server and API, and production refuses to
+  start sessions with a missing, short or development `AUTH_SECRET`.
+- The old shared demo workspace is no longer reachable from the app. To show the sample
+  business, run `pnpm demo:seed --email <account>` on an empty account.
+- Signing in or up now opens the dashboard, and the menu has a sign-out button.
+
 ### Added
 
 - Phase 3.2 coverage-aware planning, a closed four-line batch source tool, exact

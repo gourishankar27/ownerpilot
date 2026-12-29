@@ -2,12 +2,15 @@ import { Card, CardDescription, CardTitle } from "@ownerpilot/ui";
 
 import { ActionCenterManager } from "@/components/action-center-manager";
 import { draftAction, getActionCenter } from "@/lib/api";
+import { serverApi } from "@/lib/server-api";
+import { requireUser } from "@/lib/session";
 
 export default async function ActionsPage() {
-  const actionCenter = await getActionCenter();
+  const send = serverApi(await requireUser());
+  const actionCenter = await getActionCenter(send);
   const initialActionId = actionCenter.items[0]?.id;
   const initialDraft = initialActionId
-    ? await draftAction(initialActionId)
+    ? await draftAction(initialActionId, send)
     : null;
 
   return (

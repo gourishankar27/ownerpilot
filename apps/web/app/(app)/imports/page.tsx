@@ -3,9 +3,12 @@ import { Card, CardDescription, CardTitle } from "@ownerpilot/ui";
 import { ImportLedger } from "@/components/import-ledger";
 import { ImportUploader } from "@/components/import-uploader";
 import { getImportLedger } from "@/lib/api";
+import { serverApi } from "@/lib/server-api";
+import { requireUser } from "@/lib/session";
 
 export default async function ImportsPage() {
-  const ledger = await getImportLedger();
+  const send = serverApi(await requireUser());
+  const ledger = await getImportLedger(send);
 
   return (
     <div className="space-y-6">

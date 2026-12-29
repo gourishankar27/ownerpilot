@@ -10,7 +10,7 @@ import {
 } from "@ownerpilot/contracts";
 import { Button, Card, CardDescription, CardTitle } from "@ownerpilot/ui";
 
-import { appEnv } from "@/lib/env";
+import { browserApi } from "@/lib/browser-api";
 
 export function DocumentsWorkspace({
   initialDocuments,
@@ -33,7 +33,7 @@ export function DocumentsWorkspace({
     setIsUploading(true);
     setMessage(null);
 
-    const response = await fetch(`${appEnv.apiBaseUrl}/api/documents`, {
+    const response = await browserApi("/api/documents", {
       method: "POST",
       body: formData,
     });

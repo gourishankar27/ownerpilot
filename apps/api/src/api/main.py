@@ -2,12 +2,22 @@ from __future__ import annotations
 
 from datetime import date
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile, Request
+from fastapi import (
+    APIRouter,
+    Depends,
+    FastAPI,
+    File,
+    Form,
+    HTTPException,
+    Request,
+    UploadFile,
+)
 from fastapi.responses import JSONResponse
 import psycopg
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.config import get_settings
+from api.rfq.auth import require_user
 from api.rfq.routes import router as rfq_router
 from api.catalog.routes import router as catalog_router
 from api.procurement_agent.routes import router as procurement_agent_router
@@ -52,6 +62,7 @@ from api.services.demo_data import (
     build_reorder_plan,
     create_recurring_obligation,
     confirm_import_job,
+    current_user,
     draft_action,
     build_action_queue,
     build_import_ledger,
@@ -76,6 +87,16 @@ from api.services.demo_data import (
 settings = get_settings()
 
 app = FastAPI(title=settings.app_name, version="1.0.0")
+
+
+async def use_own_workspace(user: str = Depends(require_user)) -> None:
+    # Async on purpose: a value set in a threadpool dependency would be lost.
+    current_user.set(user)
+
+
+# Every business-data route belongs on this router, never directly on the app, so a
+# new route cannot be published without a signed-in user and that user's own data.
+operations = APIRouter(dependencies=[Depends(use_own_workspace)])
 
 app.include_router(rfq_router)
 app.include_router(catalog_router)
@@ -108,22 +129,22 @@ def healthcheck() -> HealthResponse:
     return HealthResponse()
 
 
-@app.get("/api/dashboard")
+@operations.get("/api/dashboard")
 def dashboard():
     return load_dashboard()
 
 
-@app.get("/api/import-records", response_model=ImportLedgerSnapshot)
+@operations.get("/api/import-records", response_model=ImportLedgerSnapshot)
 def import_records() -> ImportLedgerSnapshot:
     return build_import_ledger()
 
 
-@app.get("/api/documents", response_model=list[BusinessDocument])
+@operations.get("/api/documents", response_model=list[BusinessDocument])
 def documents() -> list[BusinessDocument]:
     return load_documents()
 
 
-@app.post("/api/documents", response_model=BusinessDocument)
+@operations.post("/api/documents", response_model=BusinessDocument)
 async def upload_document(kind: str = Form("document"), file: UploadFile = File(...)):
     content = await file.read()
     return store_document(
@@ -131,19 +152,19 @@ async def upload_document(kind: str = Form("document"), file: UploadFile = File(
     )
 
 
-@app.get("/api/recurring-obligations", response_model=list[RecurringObligation])
+@operations.get("/api/recurring-obligations", response_model=list[RecurringObligation])
 def recurring_obligations() -> list[RecurringObligation]:
     return load_recurring_obligations()
 
 
-@app.post("/api/recurring-obligations", response_model=RecurringObligation)
+@operations.post("/api/recurring-obligations", response_model=RecurringObligation)
 def create_obligation(
     payload: CreateRecurringObligationRequest,
 ) -> RecurringObligation:
     return create_recurring_obligation(payload)
 
 
-@app.post(
+@operations.post(
     "/api/recurring-obligations/{obligation_id}/mark-paid",
     response_model=RecurringObligation,
 )
@@ -157,7 +178,7 @@ def mark_obligation(
     return obligation
 
 
-@app.post("/api/import-jobs", response_model=ImportJobResponse)
+@operations.post("/api/import-jobs", response_model=ImportJobResponse)
 async def create_import_job(
     importType: str = Form(...),
     file: UploadFile = File(...),
@@ -168,81 +189,90 @@ async def create_import_job(
     return ImportJobResponse(jobId=job_id, preview=preview)
 
 
-@app.post("/api/import-jobs/{job_id}/confirm", response_model=ImportConfirmResponse)
+@operations.post(
+    "/api/import-jobs/{job_id}/confirm", response_model=ImportConfirmResponse
+)
 def confirm_job(job_id: str) -> ImportConfirmResponse:
     return confirm_import_job(job_id)
 
 
-@app.post("/api/investigations", response_model=InvestigationResult)
+@operations.post("/api/investigations", response_model=InvestigationResult)
 def investigate(payload: InvestigationRequest) -> InvestigationResult:
     return generate_investigation(payload.question)
 
 
-@app.post("/api/briefings/generate", response_model=BriefingResult)
+@operations.post("/api/briefings/generate", response_model=BriefingResult)
 def briefing(_: BriefingRequest) -> BriefingResult:
     return generate_briefing()
 
 
-@app.post("/api/forecasts/run", response_model=ForecastResult)
+@operations.post("/api/forecasts/run", response_model=ForecastResult)
 def forecast(payload: ForecastRequest) -> ForecastResult:
     return generate_forecast(payload.metric, payload.horizon)
 
 
-@app.post("/api/actions/{action_id}/draft", response_model=ActionDraft)
+@operations.post("/api/actions/{action_id}/draft", response_model=ActionDraft)
 def action_draft(action_id: str) -> ActionDraft:
     return draft_action(action_id)
 
 
-@app.post("/api/actions/{action_id}/status", response_model=ActionStatusUpdateResponse)
+@operations.post(
+    "/api/actions/{action_id}/status", response_model=ActionStatusUpdateResponse
+)
 def action_status_update(
     action_id: str, payload: ActionStatusUpdateRequest
 ) -> ActionStatusUpdateResponse:
     return update_action_status(action_id, payload)
 
 
-@app.get("/api/actions", response_model=ActionCenterSnapshot)
+@operations.get("/api/actions", response_model=ActionCenterSnapshot)
 def actions() -> ActionCenterSnapshot:
     return build_action_queue()
 
 
-@app.post("/api/quick-add/sales", response_model=SalesTransaction)
+@operations.post("/api/quick-add/sales", response_model=SalesTransaction)
 def quick_sale(payload: QuickAddSaleRequest) -> SalesTransaction:
     return quick_add_sale(payload)
 
 
-@app.post("/api/quick-add/purchases", response_model=PurchaseTransaction)
+@operations.post("/api/quick-add/purchases", response_model=PurchaseTransaction)
 def quick_purchase(payload: QuickAddPurchaseRequest) -> PurchaseTransaction:
     return quick_add_purchase(payload)
 
 
-@app.post("/api/quick-add/expenses", response_model=ExpenseEntry)
+@operations.post("/api/quick-add/expenses", response_model=ExpenseEntry)
 def quick_expense(payload: QuickAddExpenseRequest) -> ExpenseEntry:
     return quick_add_expense(payload)
 
 
-@app.post("/api/settings/model-providers", response_model=ModelProviderSettingsResponse)
+@operations.post(
+    "/api/settings/model-providers", response_model=ModelProviderSettingsResponse
+)
 def model_providers(payload: ModelProviderSettings) -> ModelProviderSettingsResponse:
     return save_model_profile(payload)
 
 
-@app.get("/api/settings/model-providers", response_model=ModelProfile)
+@operations.get("/api/settings/model-providers", response_model=ModelProfile)
 def get_model_providers() -> ModelProfile:
     return load_model_profile()
 
 
-@app.post("/api/scenarios/run", response_model=ScenarioPlannerResult)
+@operations.post("/api/scenarios/run", response_model=ScenarioPlannerResult)
 def run_scenario(payload: ScenarioPlannerRequest) -> ScenarioPlannerResult:
     return build_scenario_plan(payload)
 
 
-@app.get("/api/reorder-plan", response_model=ReorderPlanResult)
+@operations.get("/api/reorder-plan", response_model=ReorderPlanResult)
 def reorder_plan(horizonDays: int = 14) -> ReorderPlanResult:
     return build_reorder_plan(horizonDays)
 
 
-@app.post("/api/scheduler/run", response_model=SchedulerRunResult)
+@operations.post("/api/scheduler/run", response_model=SchedulerRunResult)
 def run_scheduler() -> SchedulerRunResult:
     return build_scheduler_run()
+
+
+app.include_router(operations)
 
 
 def main() -> None:

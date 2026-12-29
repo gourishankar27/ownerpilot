@@ -2,9 +2,12 @@ import { Card, CardDescription, CardTitle } from "@ownerpilot/ui";
 
 import { ReorderPlanWorkspace } from "@/components/reorder-plan-workspace";
 import { getReorderPlan } from "@/lib/api";
+import { serverApi } from "@/lib/server-api";
+import { requireUser } from "@/lib/session";
 
 export default async function ReorderPage() {
-  const plan = await getReorderPlan(14);
+  const send = serverApi(await requireUser());
+  const plan = await getReorderPlan(14, send);
 
   return (
     <div className="space-y-6">

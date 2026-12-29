@@ -2,9 +2,12 @@ import { Card, CardDescription, CardTitle } from "@ownerpilot/ui";
 
 import { DocumentsWorkspace } from "@/components/documents-workspace";
 import { getDocuments } from "@/lib/api";
+import { serverApi } from "@/lib/server-api";
+import { requireUser } from "@/lib/session";
 
 export default async function DocumentsPage() {
-  const documents = await getDocuments();
+  const send = serverApi(await requireUser());
+  const documents = await getDocuments(send);
 
   return (
     <div className="space-y-6">

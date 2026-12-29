@@ -37,6 +37,7 @@ uv run --project apps/api uvicorn api.main:app --host 0.0.0.0 --port $PORT
 - Required env vars:
   - `DATABASE_URL`
   - `CORS_ORIGINS` (set to your Vercel app URL)
+  - `RFQ_AUTH_SECRET` = strong random string, at least 32 characters
   - `DEMO_WORKSPACE_SLUG`
   - `DEMO_WORKSPACE_NAME`
   - Optional BYO keys: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`
@@ -50,11 +51,13 @@ uv run --project apps/api uvicorn api.main:app --host 0.0.0.0 --port $PORT
   - `NEXT_PUBLIC_API_BASE_URL` = Render API URL
   - `INTERNAL_API_BASE_URL` = same Render API URL
   - `DATABASE_URL` = Supabase DB URL
-  - `AUTH_SECRET` = strong random string
+  - `AUTH_SECRET` = a different strong random string, at least 32 characters
+  - `RFQ_AUTH_SECRET` = the same value as on Render
 
 ## Self-hosted mode (Windows-first)
 
-From repo root:
+From repo root, copy `.env.example` to `.env`, set `AUTH_SECRET` and `RFQ_AUTH_SECRET`
+to two different random values of at least 32 characters, then run:
 
 ```bash
 pnpm docker:up

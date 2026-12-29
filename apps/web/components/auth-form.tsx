@@ -49,10 +49,13 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     }
 
     setSuccess("Success. Redirecting to your workspace...");
+    // A full load, so pages cached while signed out are dropped.
+    window.location.assign("/dashboard");
   });
 
   return (
-    <form className="space-y-4" onSubmit={onSubmit}>
+    // POST keeps the password out of the address bar if scripts have not loaded yet.
+    <form className="space-y-4" method="post" onSubmit={onSubmit}>
       {mode === "sign-up" ? (
         <label className="block space-y-2">
           <span className="text-sm font-medium">Name</span>

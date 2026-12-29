@@ -3,9 +3,12 @@ import { Card, CardDescription, CardTitle } from "@ownerpilot/ui";
 import { InvestigationConsole } from "@/components/investigation-console";
 import { ModelProviderSettings } from "@/components/model-provider-settings";
 import { getModelProviderProfile } from "@/lib/api";
+import { serverApi } from "@/lib/server-api";
+import { requireUser } from "@/lib/session";
 
 export default async function AskPage() {
-  const profile = await getModelProviderProfile();
+  const send = serverApi(await requireUser());
+  const profile = await getModelProviderProfile(send);
 
   return (
     <div className="space-y-6">

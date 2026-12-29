@@ -8,6 +8,7 @@ import math
 import time
 import uuid
 from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -65,6 +66,10 @@ def repo_root() -> Path:
 
 
 DEMO_DIR = repo_root() / "data" / "demo"
+
+# The signed-in user whose business this request reads and writes. The API sets it
+# for every request. It is unset only for the demo data commands.
+current_user: ContextVar[str | None] = ContextVar("current_user", default=None)
 
 DATE_FIELDS = {"date", "occurred_on", "due_date", "expires_on"}
 
@@ -124,6 +129,17 @@ def ensure_operational_schema(cursor: psycopg.Cursor) -> None:
             base_currency varchar(8) not null default 'USD',
             created_at timestamptz not null default now(),
             updated_at timestamptz not null default now()
+        )
+        """
+    )
+    cursor.execute(
+        """
+        create table if not exists workspace_members (
+            id uuid primary key default gen_random_uuid(),
+            workspace_id uuid not null references business_workspaces(id) on delete cascade,
+            user_id text not null,
+            role varchar(32) not null,
+            created_at timestamptz not null default now()
         )
         """
     )
@@ -300,8 +316,56 @@ def ensure_operational_schema(cursor: psycopg.Cursor) -> None:
     )
 
 
+def ensure_user_workspace(cursor: psycopg.Cursor, user_id: str) -> dict[str, Any]:
+    """The first workspace this user owns, created empty when they have none."""
+
+    def owned() -> dict[str, Any] | None:
+        cursor.execute(
+            """
+            select w.id, w.name, w.slug
+            from business_workspaces w
+            join workspace_members m on m.workspace_id = w.id
+            where m.user_id = %s and m.role = 'owner'
+            order by m.created_at, w.id
+            limit 1
+            """,
+            (user_id,),
+        )
+        return cursor.fetchone()
+
+    workspace = owned()
+    if workspace is not None:
+        return workspace
+
+    # A new user's first page sends several requests at once: create only one.
+    cursor.execute("select pg_advisory_xact_lock(hashtextextended(%s, 0))", (user_id,))
+    workspace = owned()
+    if workspace is not None:
+        return workspace
+
+    cursor.execute(
+        """
+        insert into business_workspaces (id, name, slug, market, industry, base_currency)
+        values (%s, 'My business', %s, 'us', 'small_business', 'USD')
+        returning id, name, slug
+        """,
+        (str(uuid.uuid4()), f"business-{uuid.uuid4()}"),
+    )
+    workspace = cursor.fetchone()
+    if workspace is None:
+        raise RuntimeError("Unable to create a workspace.")
+    cursor.execute(
+        "insert into workspace_members (workspace_id, user_id, role) values (%s, %s, 'owner')",
+        (workspace["id"], user_id),
+    )
+    return workspace
+
+
 def ensure_workspace(cursor: psycopg.Cursor) -> dict[str, Any]:
     ensure_operational_schema(cursor)
+    user_id = current_user.get()
+    if user_id is not None:
+        return ensure_user_workspace(cursor, user_id)
     settings = get_settings()
     cursor.execute(
         """
@@ -659,6 +723,8 @@ def guarded_sql_insight(
 def ensure_demo_seeded() -> None:
     with db_cursor() as cursor:
         workspace = ensure_workspace(cursor)
+        if current_user.get() is not None:
+            return  # A real business starts empty and is never reset to sample data.
         workspace_id = workspace["id"]
         cursor.execute(
             "select count(*) as count from sales_transactions where workspace_id = %s",
@@ -1354,9 +1420,7 @@ def preview_upload(
     if missing_fields:
         warnings.append(
             "Missing canonical mappings: "
-            + ", ".join(
-                field.replace("_inr", "_usd") for field in missing_fields
-            )
+            + ", ".join(field.replace("_inr", "_usd") for field in missing_fields)
         )
 
     preview = ImportPreview(
@@ -2139,7 +2203,9 @@ def map_action_row(row: dict[str, Any]) -> ActionCenterItem:
 
 
 def seed_candidate_actions(
-    obligations: list[RecurringObligation], import_ledger: ImportLedgerSnapshot
+    obligations: list[RecurringObligation],
+    import_ledger: ImportLedgerSnapshot,
+    workspace_id: str,
 ) -> list[ActionCenterItem]:
     queue: list[ActionCenterItem] = []
     unpaid = [item for item in obligations if item.status != "paid"]
@@ -2201,7 +2267,8 @@ def seed_candidate_actions(
 
     return [
         ActionCenterItem(
-            id="watch-stock",
+            # Ids are unique across workspaces.
+            id=f"watch-stock-{workspace_id}",
             title="No urgent actions. Keep tracking slow-moving stock.",
             detail="Your current obligations look stable. Use quick-add entries to keep decisions up to date.",
             severity="info",
@@ -2243,6 +2310,7 @@ def sync_action_center(
                 action_type = excluded.action_type,
                 target_entity = excluded.target_entity,
                 updated_at = now()
+            where action_center_items.workspace_id = excluded.workspace_id
             """,
             (
                 item.id,
@@ -2313,7 +2381,7 @@ def build_action_queue() -> ActionCenterSnapshot:
             [map_recurring_row(row) for row in cursor.fetchall()]
         )
         import_ledger = build_import_ledger()
-        candidates = seed_candidate_actions(obligations, import_ledger)
+        candidates = seed_candidate_actions(obligations, import_ledger, workspace_id)
         queue = sync_action_center(cursor, workspace_id, candidates)
 
     headline = (
@@ -3134,7 +3202,9 @@ def build_reorder_plan(horizon_days: int = 14) -> ReorderPlanResult:
 
         priority = "defer"
         if recommended_qty > 0 and days_of_cover <= horizon_days:
-            priority = "critical" if days_of_cover <= max(3, horizon_days / 2) else "watch"
+            priority = (
+                "critical" if days_of_cover <= max(3, horizon_days / 2) else "watch"
+            )
         elif expiry_risk in {"high", "medium"}:
             priority = "watch"
 
@@ -3154,9 +3224,7 @@ def build_reorder_plan(horizon_days: int = 14) -> ReorderPlanResult:
                 "inside the planning window."
             )
         else:
-            rationale = (
-                f"Current stock covers the {horizon_days}-day planning window; keep monitoring velocity."
-            )
+            rationale = f"Current stock covers the {horizon_days}-day planning window; keep monitoring velocity."
 
         items.append(
             ReorderPlanItem(
@@ -3190,7 +3258,9 @@ def build_reorder_plan(horizon_days: int = 14) -> ReorderPlanResult:
 
     total_recommended_cost = sum(item.estimatedReorderCostInr for item in items)
     critical_items = [item for item in items if item.priority == "critical"]
-    expiry_watch_items = [item for item in items if item.expiryRisk in {"high", "medium"}]
+    expiry_watch_items = [
+        item for item in items if item.expiryRisk in {"high", "medium"}
+    ]
 
     recommendations: list[str] = []
     if critical_items:
