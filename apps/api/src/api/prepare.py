@@ -1,6 +1,6 @@
 """Creates or updates every table the API owns. Run it before each new version:
 
-    python -m api.prepare
+python -m api.prepare
 """
 
 from api.rfq.db import migrate as migrate_procurement
