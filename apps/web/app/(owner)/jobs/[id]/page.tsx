@@ -10,6 +10,7 @@ import {
 } from "@ownerpilot/contracts";
 
 import { ActionButton } from "@/components/owner/action-button";
+import { Checklist } from "@/components/owner/checklist";
 import { DeleteButton } from "@/components/owner/delete-button";
 import { OwnerNav } from "@/components/owner/nav";
 import { NextStep } from "@/components/owner/next-step";
@@ -120,6 +121,20 @@ export default async function JobPage({
           </Link>
         </section>
       ) : null}
+      {job.tasks.length ? (
+        <Checklist jobId={job.id} tasks={job.tasks} />
+      ) : job.stage === "done" || job.stage === "lost" ? null : (
+        <section className="op-card flex flex-col gap-1">
+          <h2 className="op-num text-xl">Checklist</h2>
+          <p>What to bring, do and not forget, all in one list.</p>
+          <Link
+            className="op-link self-start"
+            href={`/jobs/${job.id}/checklist`}
+          >
+            Add a checklist
+          </Link>
+        </section>
+      )}
       <section className="op-card flex flex-col gap-2">
         <div className="op-row">
           <h2 className="font-semibold">
@@ -203,7 +218,9 @@ export default async function JobPage({
       ) : null}
       <section className="op-card flex flex-col gap-3">
         <h2 className="op-num text-xl">Use it again</h2>
-        <p>Start a new job with these costs, hours and promises filled in.</p>
+        <p>
+          Start a new job with these costs, hours and the checklist filled in.
+        </p>
         <Link
           className="op-button op-button-plain"
           href={`/jobs/new?from=${job.id}`}

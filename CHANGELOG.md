@@ -55,6 +55,8 @@ All notable changes to OwnerPilot are documented in this file.
   paid and owes. People named on a job are added by themselves.
 - Repeat a job in two taps, filled in with what it really took last time, or save it as
   a ready-made job to start from.
+- A checklist on each job, with a few lines to start from for each kind of work. It
+  comes along when a job is repeated or saved as a ready-made job.
 - Payment reminders: a ready message to text or email from the person's own phone, and
   optional emails 1, 7 and 14 days after the due date that stop once it is paid. The
   emails need `SMTP_HOST` and `MAIL_FROM`, and an hourly run of

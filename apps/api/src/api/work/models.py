@@ -67,6 +67,27 @@ class JobInput(Model):
     is_sample: bool = False
     # What the quote will promise, when a job is repeated. Only used for a new job.
     includes: Lines = []
+    checklist: Lines = Field(default=[], exclude=True)
+
+
+class Task(Model):
+    id: UUID
+    label: str
+    done: bool
+
+
+class TaskInput(Model):
+    # The line it was before, or nothing for a new one.
+    id: UUID | None = None
+    label: text(200, required=True)
+
+
+class ChecklistInput(Model):
+    tasks: list[TaskInput] = Field(max_length=30)
+
+
+class TaskDone(Model):
+    done: bool
 
 
 class Profit(Model):
@@ -162,6 +183,7 @@ class TemplateInput(Model):
     minutes: Minutes
     price_cents: Cents
     includes: Lines = []
+    checklist: Lines = []
 
 
 class Template(TemplateInput):
@@ -186,6 +208,7 @@ class Customer(CustomerInput):
 class Job(JobInput):
     id: UUID
     customer_id: UUID | None
+    tasks: list[Task]
     stage: Stage
     created_at: datetime
     customer_email: str

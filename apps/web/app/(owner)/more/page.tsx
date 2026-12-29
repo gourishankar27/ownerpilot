@@ -35,7 +35,7 @@ const questions = [
   ],
   [
     "How do I repeat a job?",
-    "Open the job and tap “Do this job again”. For work you do often, tap “Save as a ready-made job”. It then waits under Jobs, with the costs, hours and quote filled in.",
+    "Open the job and tap “Do this job again”. For work you do often, tap “Save as a ready-made job”. It then waits under Jobs, with the costs, hours, quote and checklist filled in.",
   ],
   [
     "Does OwnerPilot take payments?",

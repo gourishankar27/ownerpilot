@@ -169,6 +169,7 @@ export function PriceForm({
           title: name,
           customerName: customer,
           includes: start?.includes,
+          checklist: start?.checklist,
         };
         const result = await saveWork<Job>(
           job ? `/jobs/${job.id}` : "/jobs",

@@ -12,6 +12,7 @@ TEMPLATE = {
     "minutes": 180,
     "priceCents": 40000,
     "includes": ["Parts and labor"],
+    "checklist": ["Pick up the pads"],
 }
 
 

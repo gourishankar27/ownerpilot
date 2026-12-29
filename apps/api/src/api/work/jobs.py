@@ -19,6 +19,9 @@ JOBS = """
         coalesce(
         (select jsonb_agg(to_jsonb(p) order by p.paid_on, p.created_at)
          from work.payments p where p.job_id = j.id), '[]'::jsonb) as payments,
+        coalesce(
+        (select jsonb_agg(to_jsonb(t) order by t.position)
+         from work.job_tasks t where t.job_id = j.id), '[]'::jsonb) as tasks,
         to_jsonb(q) as quote,
         to_jsonb(i) - 'details' || jsonb_build_object('last_reminder_at',
             (select max(r.sent_at) from work.reminders r where r.job_id = i.job_id))
@@ -190,6 +193,11 @@ def create_job(body: JobInput, me: Account = Depends(account)):
         body.includes,
     )
     save_costs(me, row["id"], body)
+    for position, label in enumerate(body.checklist):
+        me.conn.execute(
+            "insert into work.job_tasks(job_id, position, label) values (%s, %s, %s)",
+            (row["id"], position, label),
+        )
     link_customer(me, {**row, "customer_name": ""}, body.customer_name)
     return load_job(me, row["id"])
 

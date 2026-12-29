@@ -33,7 +33,14 @@ export type JobInput = {
   isSample: boolean;
   /** What the quote will promise. Only used for a new job. */
   includes?: string[];
+  /** The checklist to begin with. Only used for a new job. */
+  checklist?: string[];
 };
+
+export type Task = { id: string; label: string; done: boolean };
+
+/** A line of a checklist, with the id it had before if it is not new. */
+export type TaskInput = { id: string | null; label: string };
 
 /** A ready-made job to start new ones from. */
 export type TemplateInput = {
@@ -42,6 +49,7 @@ export type TemplateInput = {
   minutes: number;
   priceCents: number;
   includes: string[];
+  checklist: string[];
 };
 
 export type Template = TemplateInput & { id: string };
@@ -126,6 +134,7 @@ export type Customer = CustomerInput & {
 export type Job = JobInput & {
   id: string;
   customerId: string | null;
+  tasks: Task[];
   stage: JobStage;
   createdAt: string;
   customerEmail: string;

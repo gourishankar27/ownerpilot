@@ -9,5 +9,6 @@ export function startFromJob(job: Job, usualIncludes: string[]): TemplateInput {
     minutes,
     priceCents: job.priceCents,
     includes: job.quote || job.includes.length ? job.includes : usualIncludes,
+    checklist: job.tasks.map((task) => task.label),
   };
 }
