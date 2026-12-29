@@ -10,10 +10,8 @@ import { MoneyRows } from "@/components/owner/result-card";
 import { Screen } from "@/components/owner/screen";
 import { owedText } from "@/lib/owner/items";
 import { monthName } from "@/lib/owner/dates";
-import { hoursText, money } from "@/lib/owner/money";
+import { hoursText, money, wholeDollars } from "@/lib/owner/money";
 import { loadList, loadWork, requireProfile } from "@/lib/owner/server";
-
-const wholeDollars = (cents: number) => money(Math.round(cents / 100) * 100);
 
 function Question({
   title,
@@ -43,7 +41,15 @@ const Big = ({ children }: { children: React.ReactNode }) => (
   </p>
 );
 
-function Made({ totals, selling }: { totals: Totals; selling: boolean }) {
+function Made({
+  totals,
+  selling,
+  href,
+}: {
+  totals: Totals;
+  selling: boolean;
+  href?: string;
+}) {
   const { profit, jobs, sold } = totals;
   if (!jobs && !sold)
     return (
@@ -74,6 +80,11 @@ function Made({ totals, selling }: { totals: Totals; selling: boolean }) {
               ] as const)),
         ].map(([label, value]): [string, string] => [label, value])}
       />
+      {href ? (
+        <Link className="op-link self-start" href={href}>
+          See the whole month
+        </Link>
+      ) : null}
     </>
   );
 }
@@ -113,12 +124,16 @@ export default async function AskPage() {
           </div>
         ) : null}
         <Question open={!helper.on} title="What did I make this month?">
-          <Made selling={selling} totals={thisMonth} />
+          <Made href="/summary/month" selling={selling} totals={thisMonth} />
         </Question>
         <Question
           title={`What did I make in ${monthName(lastMonth.startsOn)}?`}
         >
-          <Made selling={selling} totals={lastMonth} />
+          <Made
+            href={`/summary/month/${lastMonth.startsOn}`}
+            selling={selling}
+            totals={lastMonth}
+          />
         </Question>
         <Question title="What did I make this year?">
           <Made selling={selling} totals={thisYear} />

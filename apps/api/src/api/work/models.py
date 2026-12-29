@@ -322,6 +322,40 @@ class Numbers(Model):
     best: list[Earner]
 
 
+Span = Literal["week", "month"]
+
+
+class Spent(Model):
+    """Costs with the same name together. Can be more than one cost may be."""
+
+    label: str
+    cents: int
+
+
+class Summary(Model):
+    """How a week or a month went."""
+
+    span: Span
+    starts_on: date
+    # The last day in it.
+    ends_on: date
+    # Whether today is in it.
+    is_now: bool
+    totals: Totals
+    # The one before, to compare with.
+    before: Totals
+    # Money that came in on these days: payments, tips and sales.
+    received_cents: int
+    # The real costs added up by name, the biggest first.
+    costs: list[Spent]
+    # What was finished or sold, the best paid for each hour first.
+    earners: list[Earner]
+    tenths: int
+    miles_cents: int
+    # The first day with anything to show, if there is one.
+    first_on: date | None
+
+
 class TaxPercent(Model):
     percent: Annotated[int, Field(ge=5, le=60)]
 

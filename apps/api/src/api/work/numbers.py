@@ -1,22 +1,27 @@
 """What the business really made, by month and year. Plain sums, before taxes."""
 
 from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import date, timedelta
+from typing import Literal
+from uuid import UUID
 
 from fastapi import APIRouter
 
 from .db import Account, Me
 from .jobs import list_jobs
-from .models import Earner, Job, Numbers, Product, Profit, Totals
+from .models import Cost, Earner, Job, Numbers, Product, Profit, Totals
 from .products import list_products
 from .profit import per_hour, work_out
 
 router = APIRouter(prefix="/api/work/numbers")
 
 SALES = """
-    select s.sold_on, s.quantity, s.income_cents, s.fee_cents, s.minutes,
-        (select coalesce(sum(c.cents), 0)::bigint from work.sale_costs c
-         where c.sale_id = s.id) as cost_cents
+    select p.id, p.name, s.sold_on, s.quantity, s.income_cents, s.fee_cents,
+        s.minutes, coalesce(
+        (select jsonb_agg(jsonb_build_object('label', c.label, 'cents', c.cents)
+                          order by c.position)
+         from work.sale_costs c where c.sale_id = s.id), '[]'::jsonb) as costs
     from work.sales s join work.products p on p.id = s.product_id
     where p.workspace_id = %s and not p.is_sample and s.sold_on >= %s
 """
@@ -40,38 +45,66 @@ def month_before(first: date) -> date:
     return (first - timedelta(days=1)).replace(day=1)
 
 
+@dataclass(frozen=True)
+class Entry:
+    """One finished job, or one batch of sales of a product."""
+
+    kind: Literal["job", "product"]
+    id: UUID
+    title: str
+    day: date
+    quantity: int
+    costs: list[Cost]
+    profit: Profit
+
+
+def to_entry(row: dict) -> Entry:
+    costs = [Cost(**cost) for cost in row["costs"]]
+    return Entry(
+        kind="product",
+        id=row["id"],
+        title=row["name"],
+        day=row["sold_on"],
+        quantity=row["quantity"],
+        costs=costs,
+        profit=work_out(
+            row["income_cents"],
+            sum(cost.cents for cost in costs),
+            row["minutes"],
+            row["fee_cents"],
+        ),
+    )
+
+
 class Made:
     """Finished jobs and added sales since a day. Samples are not real money."""
 
     def __init__(self, me: Account, jobs: list[Job], since: date) -> None:
-        self.jobs = [
-            (job.result.done_on, job.result.profit)
-            for job in jobs
-            if job.result and not job.is_sample
-        ]
-        self.sales = [
-            (
-                row["sold_on"],
-                row["quantity"],
-                work_out(
-                    row["income_cents"],
-                    row["cost_cents"],
-                    row["minutes"],
-                    row["fee_cents"],
-                ),
+        self.entries = [
+            Entry(
+                kind="job",
+                id=job.id,
+                title=job.title,
+                day=job.result.done_on,
+                quantity=1,
+                costs=job.result.costs,
+                profit=job.result.profit,
             )
-            for row in me.all(SALES, me.workspace, since)
-        ]
+            for job in jobs
+            if job.result and not job.is_sample and job.result.done_on >= since
+        ] + [to_entry(row) for row in me.all(SALES, me.workspace, since)]
+
+    def within(self, start: date, end: date) -> list[Entry]:
+        return [entry for entry in self.entries if start <= entry.day < end]
 
     def between(self, start: date, end: date) -> Totals:
         """From one day up to, but not including, another."""
-        done = [profit for day, profit in self.jobs if start <= day < end]
-        sold = [sale for sale in self.sales if start <= sale[0] < end]
+        found = self.within(start, end)
         return Totals(
             starts_on=start,
-            jobs=len(done),
-            sold=sum(quantity for _, quantity, _ in sold),
-            profit=add_up(done + [profit for *_, profit in sold]),
+            jobs=sum(entry.kind == "job" for entry in found),
+            sold=sum(entry.quantity for entry in found if entry.kind == "product"),
+            profit=add_up(entry.profit for entry in found),
         )
 
 

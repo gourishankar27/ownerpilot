@@ -6,6 +6,8 @@ import type {
   Job,
   PricedProduct,
   Profile,
+  Span,
+  Summary,
   Template,
   Trip,
 } from "@ownerpilot/contracts";
@@ -69,6 +71,12 @@ export async function requireProduct(id: string) {
 /** Lists are empty, not missing, when there is nothing yet. */
 export async function loadList<T>(path: string) {
   return (await loadWork<T[]>(path)) ?? [];
+}
+
+/** How the week or month with this day in it went. */
+export async function loadSummary(span: Span, day: string) {
+  const summary = await loadWork<Summary>(`/summary/${span}/${day}`);
+  return summary ?? notFound();
 }
 
 export async function loadJobTrips(jobId: string) {

@@ -15,6 +15,10 @@ export function money(cents: number) {
     : exact.format(cents / 100);
 }
 
+/** Rounded, for hourly pay: "$51". */
+export const wholeDollars = (cents: number) =>
+  money(Math.round(cents / 100) * 100);
+
 /** A share of an amount in whole dollars, such as what to keep for tax. */
 export function shareOf(cents: number, percent: number) {
   return Math.round((Math.max(cents, 0) * percent) / 10000) * 100;

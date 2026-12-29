@@ -63,6 +63,10 @@ const questions = [
     "In the US, driving for work can lower what you pay tax on. Write down each drive with the day, the miles and why. OwnerPilot adds them up for the year at the IRS rate.",
   ],
   [
+    "How do I see how my week or month went?",
+    "Open Home and tap “Your week”, or “How your week went” below. You see what you made, what each hour earned, what you spent and what came in. Tap Month for a whole month, and the arrows to look back.",
+  ],
+  [
     "How much should I keep for tax?",
     "Nobody takes tax out of what customers pay you, so a bill comes later. Open “Money to keep for tax” below. It suggests a share of what you made and keeps count of what you put aside. It is a suggestion, not tax advice.",
   ],
@@ -109,6 +113,13 @@ export default async function MorePage() {
         </Link>
         <Link className="op-row op-line min-h-[58px] font-bold" href="/miles">
           Miles you drove
+          <ChevronRight aria-hidden="true" size={20} />
+        </Link>
+        <Link
+          className="op-row op-line min-h-[58px] font-bold"
+          href="/summary/week"
+        >
+          How your week went
           <ChevronRight aria-hidden="true" size={20} />
         </Link>
         <Link className="op-row op-line min-h-[58px] font-bold" href="/tax">

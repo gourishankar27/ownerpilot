@@ -6,14 +6,17 @@ import { OwnerNav } from "@/components/owner/nav";
 import { NextStep } from "@/components/owner/next-step";
 import { SampleButton } from "@/components/owner/sample-button";
 import { Screen, Tip } from "@/components/owner/screen";
+import { WeekCard } from "@/components/owner/summary";
 import { WorkList } from "@/components/owner/work-list";
 import { OwedCard } from "@/components/owner/owed";
+import { todayIn } from "@/lib/owner/dates";
 import { jobItem, productItem, urgency } from "@/lib/owner/items";
-import { loadList, requireProfile } from "@/lib/owner/server";
+import { loadList, loadSummary, requireProfile } from "@/lib/owner/server";
 
 export default async function HomePage() {
   const profile = await requireProfile();
   const selling = profile.sells === "products";
+  const week = await loadSummary("week", todayIn(profile.timeZone));
   const jobs = selling
     ? []
     : (await loadList<Job>("/jobs")).filter(
@@ -33,6 +36,7 @@ export default async function HomePage() {
     >
       {next ? <NextStep job={next} showTitle /> : null}
       <OwedCard jobs={jobs} />
+      <WeekCard week={week} />
       <section className="op-card flex flex-col gap-3">
         {items.length ? null : (
           <p className="font-bold text-[var(--op-dark)]">Start here</p>
