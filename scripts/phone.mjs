@@ -18,6 +18,8 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const site = "http://localhost:3000";
 const appId = "app.ownerpilot.test";
 
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 function stop(message) {
   console.error(`\n${message}`);
   process.exit(1);
@@ -61,7 +63,7 @@ async function startOwnerPilot() {
   for (let tries = 0; tries < 60; tries++) {
     const page = await fetch(site).catch(() => null);
     if (page?.ok) return;
-    await new Promise((resolve) => setTimeout(resolve, 2000));
+    await wait(2000);
   }
   stop(`${site} does not answer. See why: docker ${compose.join(" ")} logs`);
 }
@@ -108,7 +110,7 @@ function findApp() {
     .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
 }
 
-function openOnPhones(adb, app) {
+async function openOnPhones(adb, app) {
   const phones = run(adb, ["devices"])
     .text.split("\n")
     .map((line) => line.trim().split(/\s+/))
@@ -155,13 +157,20 @@ function openOnPhones(adb, app) {
       "android.intent.category.LAUNCHER",
       "1",
     );
+    // Crashing takes a moment, and Android does not tell us about it.
+    await wait(4000);
+    if (!on("shell", "pidof", appId).text.trim())
+      stop(
+        `OwnerPilot Test closed by itself on ${phone}. See why:\n` +
+          `"${adb}" -s ${phone} logcat -d -b crash`,
+      );
     console.log(`3. OwnerPilot Test is open on ${phone}.`);
   }
 }
 
 makeSecrets();
 await startOwnerPilot();
-openOnPhones(findAdb(), findApp());
+await openOnPhones(findAdb(), findApp());
 console.log(
   "\nRun this again each time you connect the cable or restart the computer. To stop: " +
     "docker compose -f infra/docker-compose.phone.yml stop",
