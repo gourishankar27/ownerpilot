@@ -12,6 +12,7 @@ from .miles import router as miles_router
 from .models import Profile, ProfileInput
 from .nudges import router as nudges_router
 from .numbers import router as numbers_router
+from .outlook import router as outlook_router
 from .past import router as past_router
 from .payments import router as payments_router
 from .papers import router as papers_router
@@ -47,6 +48,7 @@ router.include_router(public_router)
 router.include_router(reviews_router)
 router.include_router(public_reviews_router)
 router.include_router(summary_router)
+router.include_router(outlook_router)
 router.include_router(tax_router)
 router.include_router(helper_router)
 router.include_router(speak_router)
