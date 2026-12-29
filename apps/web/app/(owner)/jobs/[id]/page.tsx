@@ -4,6 +4,7 @@ import { hourlyAt, sumCents } from "@ownerpilot/contracts";
 
 import { DeleteButton } from "@/components/owner/delete-button";
 import { OwnerNav } from "@/components/owner/nav";
+import { NextStep } from "@/components/owner/next-step";
 import { Screen } from "@/components/owner/screen";
 import { StepTracker } from "@/components/owner/step-tracker";
 import { SampleTag } from "@/components/owner/work-list";
@@ -28,7 +29,17 @@ export default async function JobPage({
       title={job.title}
       trade={profile.trade}
     >
-      <StepTracker at="price" sells="jobs" />
+      <StepTracker
+        at={
+          job.stage === "done"
+            ? "profit"
+            : job.stage === "working"
+              ? "work"
+              : "quote"
+        }
+        sells="jobs"
+      />
+      <NextStep job={job} />
       <section className="op-card flex flex-col gap-2">
         <div className="op-row">
           <h2 className="font-semibold">Your price</h2>
@@ -57,9 +68,18 @@ export default async function JobPage({
             an hour.
           </p>
         )}
-        <Link className="op-link self-start" href={`/jobs/${job.id}/price`}>
-          Change the price
-        </Link>
+        <div className="flex flex-wrap gap-x-6">
+          {job.invoice ? null : (
+            <Link className="op-link" href={`/jobs/${job.id}/price`}>
+              Change the price
+            </Link>
+          )}
+          {job.quote ? (
+            <Link className="op-link" href={`/jobs/${job.id}/quote`}>
+              See the quote
+            </Link>
+          ) : null}
+        </div>
       </section>
       <DeleteButton next="/jobs" path={`/jobs/${job.id}`} what="job" />
     </Screen>

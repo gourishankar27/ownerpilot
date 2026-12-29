@@ -39,6 +39,7 @@ export async function setUp(
     businessName: "Test Business",
     email: "",
     phone: "",
+    timeZone: "America/New_York",
     ...answers,
   });
 }

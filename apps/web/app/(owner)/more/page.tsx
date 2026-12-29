@@ -22,7 +22,7 @@ const questions = [
   ],
   [
     "Can customers see my costs?",
-    "No. Your costs, hours and hourly goal are only for you.",
+    "No. A quote or invoice shows what is included and the price. Your costs, hours and hourly goal are only for you.",
   ],
   [
     "Who can see my numbers?",

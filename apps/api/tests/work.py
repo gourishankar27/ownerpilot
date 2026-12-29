@@ -9,6 +9,7 @@ PROFILE = {
     "businessName": "Rosa's Garage",
     "email": "rosa@example.test",
     "phone": "555-0100",
+    "timeZone": "America/Chicago",
 }
 JOB = {
     "title": "Brakes",

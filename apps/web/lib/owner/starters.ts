@@ -4,6 +4,8 @@ type Starter = {
   /** Costs people in this work usually have. The last one is always their own. */
   costs: string[];
   minutes: number;
+  /** What a quote usually promises. Customers see these. */
+  includes: string[];
   /** An example name for a job or product, shown as a hint. */
   example: string;
   sample: {
@@ -18,6 +20,7 @@ export const starters: Record<TradeKey, Starter> = {
   chef: {
     costs: ["Ingredients", "Helper", "Rentals and supplies", "Travel"],
     minutes: 480,
+    includes: ["Menu, cooking and serving", "Clean-up included"],
     example: "Birthday dinner for 25",
     sample: {
       title: "Birthday dinner for 25",
@@ -33,6 +36,7 @@ export const starters: Record<TradeKey, Starter> = {
   bar: {
     costs: ["Mixers, ice and fruit", "Glass rental", "Helper", "Travel"],
     minutes: 360,
+    includes: ["Bar set-up and service", "Mixers, ice and garnish"],
     example: "Wedding bar for 60",
     sample: {
       title: "Wedding bar for 60",
@@ -48,6 +52,7 @@ export const starters: Record<TradeKey, Starter> = {
   mech: {
     costs: ["Parts", "Shop supplies", "Travel"],
     minutes: 180,
+    includes: ["Parts and labor", "Test drive after the repair"],
     example: "Front brake replacement",
     sample: {
       title: "Front brake replacement",
@@ -63,6 +68,7 @@ export const starters: Record<TradeKey, Starter> = {
   dev: {
     costs: ["Hosting and tools", "Images and fonts", "Outside help"],
     minutes: 1200,
+    includes: ["Design and build", "Two rounds of changes", "30 days of fixes"],
     example: "Booking page for a gym",
     sample: {
       title: "Booking page for a gym",
@@ -83,6 +89,7 @@ export const starters: Record<TradeKey, Starter> = {
       "Ads for each sale",
     ],
     minutes: 10,
+    includes: [],
     example: "Soy candle, 8 oz",
     sample: {
       title: "Soy candle, 8 oz",
@@ -99,6 +106,7 @@ export const starters: Record<TradeKey, Starter> = {
   clean: {
     costs: ["Supplies", "Helper", "Travel"],
     minutes: 240,
+    includes: ["Kitchen, bathrooms and floors", "Supplies included"],
     example: "Move-out clean, 2 bedrooms",
     sample: {
       title: "Move-out clean, 2 bedrooms",
@@ -114,6 +122,7 @@ export const starters: Record<TradeKey, Starter> = {
   photo: {
     costs: ["Prints", "Location or permit", "Assistant", "Travel"],
     minutes: 300,
+    includes: ["One-hour session", "20 edited photos"],
     example: "Family portraits",
     sample: {
       title: "Family portraits",
@@ -129,6 +138,7 @@ export const starters: Record<TradeKey, Starter> = {
   other: {
     costs: ["Supplies", "Helper", "Travel"],
     minutes: 240,
+    includes: ["All labor", "Supplies included"],
     example: "What a customer asked you to do",
     sample: {
       title: "My first job",

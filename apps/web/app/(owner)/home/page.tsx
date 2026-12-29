@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Job, PricedProduct } from "@ownerpilot/contracts";
 
 import { OwnerNav } from "@/components/owner/nav";
+import { NextStep } from "@/components/owner/next-step";
 import { SampleButton } from "@/components/owner/sample-button";
 import { Screen, Tip } from "@/components/owner/screen";
 import { WorkList } from "@/components/owner/work-list";
@@ -12,11 +13,14 @@ import { loadList, requireProfile } from "@/lib/owner/server";
 export default async function HomePage() {
   const profile = await requireProfile();
   const selling = profile.sells === "products";
+  const jobs = selling
+    ? []
+    : (await loadList<Job>("/jobs")).filter(
+        (job) => job.stage !== "done" && job.stage !== "lost",
+      );
   const items = selling
     ? (await loadList<PricedProduct>("/products")).map(productItem)
-    : (await loadList<Job>("/jobs"))
-        .filter((job) => job.stage !== "done")
-        .map(jobItem);
+    : jobs.map(jobItem);
   const thing = selling ? "product" : "job";
   return (
     <Screen
@@ -25,10 +29,11 @@ export default async function HomePage() {
       title="Hi there! Here’s what’s next."
       trade={profile.trade}
     >
+      {jobs[0] ? <NextStep job={jobs[0]} showTitle /> : null}
       <section className="op-card flex flex-col gap-3">
-        <p className="font-bold text-[var(--op-dark)]">
-          {items.length ? "Do this next" : "Start here"}
-        </p>
+        {items.length ? null : (
+          <p className="font-bold text-[var(--op-dark)]">Start here</p>
+        )}
         <h2 className="op-num text-[26px] leading-[1.1]">Price a {thing}</h2>
         <p>
           {selling
@@ -36,7 +41,7 @@ export default async function HomePage() {
             : "A customer asked what you charge? Work it out in a minute."}
         </p>
         <Link
-          className="op-button"
+          className={`op-button ${jobs.length ? "op-button-plain" : ""}`}
           href={selling ? "/products/new" : "/jobs/new"}
         >
           Price a new {thing}

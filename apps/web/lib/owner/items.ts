@@ -8,6 +8,7 @@ export const stageText: Record<JobStage, string> = {
   quoted: "Quote sent",
   working: "In progress",
   done: "Finished",
+  lost: "Not going ahead",
 };
 
 export function jobItem(job: Job): WorkItem {

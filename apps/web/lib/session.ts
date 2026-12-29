@@ -4,14 +4,13 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 
-export const getSession = cache(async () => {
-  const requestHeaders = await headers();
-  try {
-    return await auth.api.getSession({ headers: requestHeaders });
-  } catch {
-    return null;
-  }
-});
+/**
+ * Null when signed out. A failure to look it up is thrown, not treated as
+ * signed out, so people see "could not load" and not a sign-in page.
+ */
+export const getSession = cache(async () =>
+  auth.api.getSession({ headers: await headers() }),
+);
 
 /**
  * Send signed-out visitors to the sign-in page. Call this in every page that
