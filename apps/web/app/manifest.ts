@@ -4,11 +4,11 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "OwnerPilot",
     short_name: "OwnerPilot",
-    description: "Decision intelligence for smaller businesses.",
-    start_url: "/",
+    description: "Know what to charge, and what you really made.",
+    start_url: "/home",
     display: "standalone",
-    background_color: "#06101b",
-    theme_color: "#0891b2",
+    background_color: "#def4ec",
+    theme_color: "#0b6b5d",
     icons: [
       {
         src: "/favicon.ico",

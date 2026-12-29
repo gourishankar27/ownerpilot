@@ -21,6 +21,7 @@ from api.rfq.auth import require_user
 from api.rfq.routes import router as rfq_router
 from api.catalog.routes import router as catalog_router
 from api.procurement_agent.routes import router as procurement_agent_router
+from api.work.routes import router as work_router
 from api.procurement_agent.middleware import ProcurementBodyLimit
 from api.rfq.middleware import RfqBodyLimit
 from api.models import (
@@ -101,6 +102,7 @@ operations = APIRouter(dependencies=[Depends(use_own_workspace)])
 app.include_router(rfq_router)
 app.include_router(catalog_router)
 app.include_router(procurement_agent_router)
+app.include_router(work_router)
 app.add_middleware(RfqBodyLimit)
 app.add_middleware(ProcurementBodyLimit)
 

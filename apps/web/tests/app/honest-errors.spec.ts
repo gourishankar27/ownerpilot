@@ -24,6 +24,6 @@ test("a failed save says so, and a working save is kept", async ({ page }) => {
 test("Ask is hidden until the helper is ready", async ({ page }) => {
   await signUp(page);
   await page.goto("/ask");
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/start$/);
   await expect(page.getByRole("link", { name: /ask/i })).toHaveCount(0);
 });

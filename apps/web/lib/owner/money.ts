@@ -1,0 +1,30 @@
+const whole = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+const exact = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+
+/** "$45" for whole dollars, "$27.99" when there are cents. */
+export function money(cents: number) {
+  return cents % 100 === 0
+    ? whole.format(cents / 100)
+    : exact.format(cents / 100);
+}
+
+/** What someone typed, such as "1,250.50" or "$45", in cents. Null if it is not an amount. */
+export function toCents(text: string) {
+  const clean = text.replace(/[$,\s]/g, "");
+  if (clean === "") return 0;
+  if (!/^\d*\.?\d{0,2}$/.test(clean) || clean === ".") return null;
+  return Math.round(Number(clean) * 100);
+}
+
+/** Cents as text for an input: empty for zero. */
+export function fromCents(cents: number) {
+  if (cents === 0) return "";
+  return cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2);
+}

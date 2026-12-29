@@ -1,0 +1,66 @@
+import Link from "next/link";
+import { ChevronRight, Plus } from "lucide-react";
+
+import { OwnerNav } from "@/components/owner/nav";
+import { Screen } from "@/components/owner/screen";
+import { SignOut } from "@/components/owner/sign-out";
+import { requireProfile } from "@/lib/owner/server";
+import { requireUser } from "@/lib/session";
+
+const questions = [
+  [
+    "What does OwnerPilot do?",
+    "It helps you know what to charge, and what you really made after every cost. It keeps track of money. It never takes or moves it.",
+  ],
+  [
+    "Can customers see my costs?",
+    "No. Your costs, hours and hourly goal are only for you.",
+  ],
+  [
+    "Who can see my numbers?",
+    "Only you, when you are signed in with your own account.",
+  ],
+];
+
+export default async function MorePage() {
+  const [user, profile] = await Promise.all([requireUser(), requireProfile()]);
+  return (
+    <Screen
+      footer={<OwnerNav sells={profile.sells} />}
+      label={profile.businessName}
+      text="Short answers in plain words."
+      title="How it works"
+      trade={profile.trade}
+    >
+      <div className="op-card py-1">
+        {questions.map(([question, answer]) => (
+          <details key={question} className="op-line group last:border-0">
+            <summary className="op-row min-h-[62px] cursor-pointer list-none font-bold">
+              {question}
+              <span className="grid size-8 flex-none place-items-center rounded-full bg-[var(--op-tint)] group-open:rotate-45 group-open:bg-[var(--op-accent)]">
+                <Plus aria-hidden="true" size={18} strokeWidth={3} />
+              </span>
+            </summary>
+            <p className="pb-4">{answer}</p>
+          </details>
+        ))}
+      </div>
+      <div className="op-card py-1">
+        <Link className="op-row op-line min-h-[58px] font-bold" href="/start">
+          Your work, hourly goal and name
+          <ChevronRight aria-hidden="true" size={20} />
+        </Link>
+        <Link className="op-row min-h-[58px] font-bold" href="/dashboard">
+          Older shop tools (best on a computer)
+          <ChevronRight aria-hidden="true" size={20} />
+        </Link>
+      </div>
+      <div className="op-card flex flex-col gap-3">
+        <p>
+          Signed in as <b className="break-all">{user.email}</b>
+        </p>
+        <SignOut />
+      </div>
+    </Screen>
+  );
+}
