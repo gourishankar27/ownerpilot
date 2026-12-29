@@ -31,6 +31,8 @@ All notable changes to OwnerPilot are documented in this file.
 - An AI helper answers other questions from the saved numbers, with a monthly limit. It is
   off until the server has an AI key, and an answer with a number that was never saved is
   not shown.
+- A job can be said out loud. It fills in the price for the person to check, and saves
+  nothing by itself.
 - “Should I take this job?” checks a price the customer named against the hourly goal.
 
 ### Fixed

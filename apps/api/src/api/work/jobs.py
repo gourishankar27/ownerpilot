@@ -183,8 +183,8 @@ def create_job(body: JobInput, me: Me):
         """
         insert into work.jobs
             (workspace_id, title, customer_name, minutes, hourly_cents, price_cents,
-             is_sample, includes)
-        values (%s, %s, %s, %s, %s, %s, %s, %s) returning id, customer_id, is_sample
+             is_sample, includes, work_date)
+        values (%s, %s, %s, %s, %s, %s, %s, %s, %s) returning id, customer_id, is_sample
         """,
         me.workspace,
         body.title,
@@ -194,6 +194,7 @@ def create_job(body: JobInput, me: Me):
         body.price_cents,
         body.is_sample,
         body.includes,
+        body.work_date,
     )
     save_costs(me, row["id"], body)
     for position, label in enumerate(body.checklist):

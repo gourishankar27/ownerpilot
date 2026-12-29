@@ -48,8 +48,9 @@ const parts: { title: string; lines: string[] }[] = [
     lines: [
       "Only when you tap Ask, your question goes to Anthropic, the company whose AI writes the answer. Your saved numbers go with it: jobs, products, amounts, dates, miles, your business name and your customers’ names.",
       "Never your customers’ emails or phone numbers, your notes or your photos.",
-      "We do not keep your questions. We only count them.",
-      "If you never ask, nothing is sent.",
+      "When you say a job out loud, your phone or browser turns your voice into words. Some send the sound to their maker, such as Google, to do that. We never get the sound. The words go to Anthropic when you tap “Fill in the price for me”.",
+      "We do not keep your questions or what you said. We only count them.",
+      "If you never use it, nothing is sent.",
     ],
   },
   {

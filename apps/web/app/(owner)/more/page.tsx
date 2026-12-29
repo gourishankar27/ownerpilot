@@ -10,9 +10,15 @@ import { appEnv } from "@/lib/env";
 import { loadWork, requireProfile } from "@/lib/owner/server";
 import { requireUser } from "@/lib/session";
 
-const helperQuestion = [
-  "How does the helper answer me?",
-  "Open Ask and type a question about your own work. An AI reads your saved numbers and writes a short answer. If your numbers do not hold the answer, it says so. You have a set number of questions each month. The quick answers never use them up. AI can be wrong, so check anything important.",
+const helperQuestions = [
+  [
+    "How does the helper answer me?",
+    "Open Ask and type a question about your own work. An AI reads your saved numbers and writes a short answer. If your numbers do not hold the answer, it says so. You have a set number of questions each month. The quick answers never use them up. AI can be wrong, so check anything important.",
+  ],
+  [
+    "Can I say a job instead of typing it?",
+    "Yes. Tap “Price a new job”, then “Say it instead of typing”. Say what the job is, who it is for, what you will spend and how long it takes. The price is filled in for you to check. Nothing is saved or sent until you say so. Each spoken job counts as one question.",
+  ],
 ];
 
 const questions = [
@@ -78,7 +84,7 @@ export default async function MorePage() {
       trade={profile.trade}
     >
       <div className="op-card py-1">
-        {[...questions, ...(helper?.on ? [helperQuestion] : [])].map(
+        {[...questions, ...(helper?.on ? helperQuestions : [])].map(
           ([question, answer]) => (
             <details key={question} className="op-line group last:border-0">
               <summary className="op-row min-h-[62px] cursor-pointer list-none font-bold">

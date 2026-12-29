@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ChevronRight, Mic } from "lucide-react";
 
 import {
   feeCents,
@@ -28,6 +29,7 @@ import { ActionBar, Problem, Screen } from "@/components/owner/screen";
 import { StepTracker } from "@/components/owner/step-tracker";
 import { TimeField } from "@/components/owner/time-field";
 import { errorText, saveWork } from "@/lib/owner/client";
+import { longDate } from "@/lib/owner/dates";
 import { fromCents, money, toCents } from "@/lib/owner/money";
 import { marketplaces, starters } from "@/lib/owner/starters";
 
@@ -40,8 +42,11 @@ export function PriceForm({
   customerName = "",
   customerId,
   start,
+  workDate,
+  heard,
   intro = "Change any number and the price updates.",
   templates = [],
+  canSpeak = false,
 }: {
   profile: Profile;
   /** Names to pick from, and the one a new job is for. */
@@ -50,9 +55,14 @@ export function PriceForm({
   customerId?: string;
   /** What a new job is filled in with. */
   start?: TemplateInput;
+  workDate?: string | null;
+  /** The person's own words, when the job was spoken. */
+  heard?: string;
   intro?: string;
   /** Ready-made jobs to start from instead. */
   templates?: Template[];
+  /** Whether to offer filling this in by speaking. */
+  canSpeak?: boolean;
   job?: Job;
   product?: PricedProduct;
 }) {
@@ -170,6 +180,7 @@ export function PriceForm({
           customerName: customer,
           includes: start?.includes,
           checklist: start?.checklist,
+          workDate,
         };
         const result = await saveWork<Job>(
           job ? `/jobs/${job.id}` : "/jobs",
@@ -209,6 +220,38 @@ export function PriceForm({
       >
         <StepTracker at="price" sells={selling ? "products" : "jobs"} />
 
+        {heard ? (
+          <section className="op-card flex flex-col gap-2">
+            <h2 className="font-semibold">You said</h2>
+            <p className="break-words">“{heard}”</p>
+            {workDate ? (
+              <p>
+                Day of the work: <b>{longDate(workDate)}</b>. You can change it
+                on the quote.
+              </p>
+            ) : null}
+            {minutes ? null : (
+              <p className="font-bold">
+                I did not hear how long it takes. Put in your time below.
+              </p>
+            )}
+          </section>
+        ) : null}
+
+        {canSpeak ? (
+          <Link
+            className="op-card op-row min-h-[70px] py-2.5 font-bold text-[var(--op-dark)]"
+            href="/jobs/speak"
+          >
+            <span className="flex items-center gap-3">
+              <span className="grid size-11 flex-none place-items-center rounded-full bg-[var(--op-accent)] text-[#17181c]">
+                <Mic aria-hidden="true" size={22} strokeWidth={2.4} />
+              </span>
+              Say it instead of typing
+            </span>
+            <ChevronRight aria-hidden="true" className="flex-none" size={20} />
+          </Link>
+        ) : null}
         {templates.length ? (
           <section className="op-card flex flex-col gap-2">
             <h2 className="font-semibold">Start from a ready-made job</h2>

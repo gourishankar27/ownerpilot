@@ -1,9 +1,10 @@
-import type { Customer, Template } from "@ownerpilot/contracts";
+import type { Customer, Helper, Template } from "@ownerpilot/contracts";
 
 import { PriceForm } from "@/components/owner/price-form";
 import { startFromJob } from "@/lib/owner/repeat";
 import {
   loadList,
+  loadWork,
   requireJob,
   requireProfile,
   requireTemplate,
@@ -22,9 +23,10 @@ export default async function NewJobPage({
 }) {
   const profile = await requireProfile();
   const { customer, from, template } = await searchParams;
-  const [customers, templates, last] = await Promise.all([
+  const [customers, templates, helper, last] = await Promise.all([
     loadList<Customer>("/customers"),
     loadList<Template>("/templates"),
+    loadWork<Helper>("/helper"),
     from ? requireJob(from) : null,
   ]);
   const start = last
@@ -49,6 +51,7 @@ export default async function NewJobPage({
           : undefined
       }
       profile={{ ...profile, sells: "jobs" }}
+      canSpeak={!start && helper?.on}
       start={start}
       templates={start ? [] : templates}
     />
