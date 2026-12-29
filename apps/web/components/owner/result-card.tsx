@@ -1,8 +1,6 @@
 import type { Profit } from "@ownerpilot/contracts";
 
-import { money } from "@/lib/owner/money";
-
-const wholeDollars = (cents: number) => money(Math.round(cents / 100) * 100);
+import { money, wholeDollars } from "@/lib/owner/money";
 
 /** What was really made, and how each hour compares with the goal. */
 export function ResultCard({

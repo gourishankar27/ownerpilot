@@ -16,6 +16,7 @@ from .photos import router as photos_router
 from .products import router as products_router
 from .sales import router as sales_router
 from .speak import router as speak_router
+from .summary import router as summary_router
 from .tasks import router as tasks_router
 from .tax import router as tax_router
 from .templates import router as templates_router
@@ -33,6 +34,7 @@ router.include_router(photos_router)
 router.include_router(miles_router)
 router.include_router(templates_router)
 router.include_router(numbers_router)
+router.include_router(summary_router)
 router.include_router(tax_router)
 router.include_router(helper_router)
 router.include_router(speak_router)

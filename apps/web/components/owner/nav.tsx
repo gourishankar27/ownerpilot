@@ -14,7 +14,7 @@ import {
 import type { Profile } from "@ownerpilot/contracts";
 
 /** Screens that are reached from Home. */
-const homeTools = ["/tax"];
+const homeTools = ["/summary", "/tax"];
 
 /** Screens that are reached from Jobs, or from More without jobs. */
 const jobTools = ["/customers", "/templates", "/miles"];

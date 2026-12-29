@@ -234,17 +234,44 @@ export type Totals = {
   profit: Profit;
 };
 
+export type Earner = {
+  kind: "job" | "product";
+  id: string;
+  title: string;
+  profit: Profit;
+};
+
 export type Numbers = {
   thisMonth: Totals;
   lastMonth: Totals;
   thisYear: Totals;
   /** What paid the most for each hour, up to three. */
-  best: {
-    kind: "job" | "product";
-    id: string;
-    title: string;
-    profit: Profit;
-  }[];
+  best: Earner[];
+};
+
+export type Span = "week" | "month";
+
+/** How a week or a month went. */
+export type Summary = {
+  span: Span;
+  startsOn: string;
+  /** The last day in it. */
+  endsOn: string;
+  /** Whether today is in it. */
+  isNow: boolean;
+  totals: Totals;
+  /** The one before, to compare with. */
+  before: Totals;
+  /** Money that came in on these days: payments, tips and sales. */
+  receivedCents: number;
+  /** The real costs added up by name, the biggest first. */
+  costs: Cost[];
+  /** What was finished or sold, the best paid for each hour first. */
+  earners: Earner[];
+  tenths: number;
+  milesCents: number;
+  /** The first day with anything to show. */
+  firstOn: string | null;
 };
 
 /** What to keep for one year's tax. A suggestion, not a tax estimate. */
