@@ -11,6 +11,8 @@ export type ProfileInput = {
   businessName: string;
   email: string;
   phone: string;
+  /** Decides what "today" and "overdue" mean, such as "America/Chicago". */
+  timeZone: string;
 };
 
 export type Profile = ProfileInput & { sells: "jobs" | "products" };
@@ -27,9 +29,45 @@ export type JobInput = {
   isSample: boolean;
 };
 
-export type JobStage = "priced" | "quoted" | "working" | "done";
+export type JobStage = "priced" | "quoted" | "working" | "done" | "lost";
 
-export type Job = JobInput & { id: string; stage: JobStage; createdAt: string };
+/** Dates are "YYYY-MM-DD", times are full timestamps. */
+export type QuoteInput = {
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  workDate: string | null;
+  includes: string[];
+  depositCents: number;
+  validUntil: string;
+};
+
+export type Quote = {
+  number: string;
+  depositCents: number;
+  validUntil: string;
+  sentAt: string | null;
+};
+
+export type Invoice = {
+  number: string;
+  issuedOn: string;
+  dueOn: string;
+  totalCents: number;
+  sentAt: string | null;
+};
+
+export type Job = JobInput & {
+  id: string;
+  stage: JobStage;
+  createdAt: string;
+  customerEmail: string;
+  customerPhone: string;
+  workDate: string | null;
+  includes: string[];
+  quote: Quote | null;
+  invoice: Invoice | null;
+};
 
 export type MarketplaceKey =
   "etsy" | "amazon" | "ebay" | "site" | "person" | "other";

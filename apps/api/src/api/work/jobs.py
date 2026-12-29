@@ -5,7 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 
 from .db import Account, account
-from .models import Done, Job, JobInput
+from .models import Done, Job, JobInput, StageInput
 
 router = APIRouter(prefix="/api/work/jobs")
 
@@ -13,17 +13,28 @@ JOBS = """
     select j.*, coalesce(
         (select jsonb_agg(jsonb_build_object('label', c.label, 'cents', c.guess_cents)
                           order by c.position)
-         from work.job_costs c where c.job_id = j.id), '[]'::jsonb) as costs
+         from work.job_costs c where c.job_id = j.id), '[]'::jsonb) as costs,
+        to_jsonb(q) as quote, to_jsonb(i) - 'details' as invoice
     from work.jobs j
+    left join work.quotes q on q.job_id = j.id
+    left join work.invoices i on i.job_id = j.id
     where j.workspace_id = %s
 """
+
+
+def to_job(row: dict) -> Job:
+    for key, letters in (("quote", "Q"), ("invoice", "INV")):
+        if row[key]:
+            number = "SAMPLE" if row["is_sample"] else row[key]["number"]
+            row[key]["number"] = f"{letters}-{number}"
+    return Job(**row)
 
 
 def load_job(me: Account, job_id: UUID) -> Job:
     row = me.one(JOBS + " and j.id = %s", me.workspace, job_id)
     if row is None:
         raise HTTPException(404, "That job was not found.")
-    return Job(**row)
+    return to_job(row)
 
 
 def lock_job(me: Account, job_id: UUID) -> dict:
@@ -50,7 +61,8 @@ def save_costs(me: Account, job_id: UUID, body: JobInput) -> None:
 @router.get("", response_model=list[Job])
 def list_jobs(me: Account = Depends(account)):
     return [
-        Job(**row) for row in me.all(JOBS + " order by j.created_at desc", me.workspace)
+        to_job(row)
+        for row in me.all(JOBS + " order by j.created_at desc", me.workspace)
     ]
 
 
@@ -81,7 +93,13 @@ def read_job(job_id: UUID, me: Account = Depends(account)):
 
 @router.post("/{job_id}", response_model=Job)
 def update_job(job_id: UUID, body: JobInput, me: Account = Depends(account)):
-    lock_job(me, job_id)
+    job = lock_job(me, job_id)
+    if job["price_cents"] != body.price_cents and me.one(
+        "select 1 as found from work.invoices where job_id = %s", job_id
+    ):
+        raise HTTPException(
+            409, "This job already has an invoice. Cancel the invoice to change it."
+        )
     me.conn.execute(
         """
         update work.jobs set title = %s, customer_name = %s, minutes = %s,
@@ -98,6 +116,20 @@ def update_job(job_id: UUID, body: JobInput, me: Account = Depends(account)):
         ),
     )
     save_costs(me, job_id, body)
+    return load_job(me, job_id)
+
+
+@router.post("/{job_id}/stage", response_model=Job)
+def move_job(job_id: UUID, body: StageInput, me: Account = Depends(account)):
+    lock_job(me, job_id)
+    if body.stage != "working" and me.one(
+        "select 1 as found from work.invoices where job_id = %s", job_id
+    ):
+        raise HTTPException(409, "This job already has an invoice.")
+    me.conn.execute(
+        "update work.jobs set stage = %s, updated_at = now() where id = %s",
+        (body.stage, job_id),
+    )
     return load_job(me, job_id)
 
 

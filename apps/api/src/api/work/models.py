@@ -1,8 +1,9 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
+from zoneinfo import available_timezones
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from pydantic.alias_generators import to_camel
 
 Trade = Literal["chef", "bar", "mech", "dev", "sell", "clean", "photo", "other"]
@@ -28,6 +29,13 @@ class ProfileInput(Model):
     business_name: text(160, required=True)
     email: text(200) = ""
     phone: text(40) = ""
+    # The person's own time zone decides what "today" and "overdue" mean.
+    time_zone: text(64) = "America/New_York"
+
+    @field_validator("time_zone")
+    @classmethod
+    def known_time_zone(cls, value: str) -> str:
+        return value if value in available_timezones() else "America/New_York"
 
 
 class Profile(ProfileInput):
@@ -54,10 +62,52 @@ class JobInput(Model):
     is_sample: bool = False
 
 
+Stage = Literal["priced", "quoted", "working", "done", "lost"]
+
+
+class QuoteInput(Model):
+    customer_name: text(160) = ""
+    customer_email: text(200) = ""
+    customer_phone: text(40) = ""
+    work_date: date | None = None
+    includes: list[text(200, required=True)] = Field(max_length=30)
+    deposit_cents: Cents = 0
+    valid_until: date
+
+
+class Quote(Model):
+    number: str
+    deposit_cents: Cents
+    valid_until: date
+    sent_at: datetime | None
+
+
+class InvoiceInput(Model):
+    due_on: date | None = None
+
+
+class Invoice(Model):
+    number: str
+    issued_on: date
+    due_on: date
+    total_cents: Cents
+    sent_at: datetime | None
+
+
 class Job(JobInput):
     id: UUID
-    stage: Literal["priced", "quoted", "working", "done"]
+    stage: Stage
     created_at: datetime
+    customer_email: str
+    customer_phone: str
+    work_date: date | None
+    includes: list[str]
+    quote: Quote | None
+    invoice: Invoice | None
+
+
+class StageInput(Model):
+    stage: Literal["quoted", "working", "lost"]
 
 
 class ProductInput(Model):

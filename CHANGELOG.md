@@ -35,6 +35,9 @@ All notable changes to OwnerPilot are documented in this file.
 - Price a job or an online product. The suggested price covers costs, time at the
   person's hourly goal, a 10% cushion and any marketplace fee, and "Why this price?"
   shows each part. Every kind of work has a starter list of costs and a sample.
+- Turn a priced job into a quote with the business name and colors on it, share the PDF
+  from the phone, record a yes or no, then turn it into an invoice in one tap. Costs and
+  hours never appear on either.
 - Checks that run on every pull request: packages with known problems, lint, types,
   build, API tests and phone-size app tests (`pnpm --filter @ownerpilot/web test:app`).
 - Phase 3.2 coverage-aware planning, a closed four-line batch source tool, exact

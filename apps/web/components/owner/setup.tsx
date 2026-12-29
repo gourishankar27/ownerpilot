@@ -25,6 +25,7 @@ export function Setup({ profile }: { profile: Profile | null }) {
       businessName: "",
       email: "",
       phone: "",
+      timeZone: "",
     },
   );
   const [picked, setPicked] = useState(profile !== null);
@@ -50,7 +51,10 @@ export function Setup({ profile }: { profile: Profile | null }) {
     setSaving(true);
     setProblem(null);
     try {
-      await saveWork<Profile>("/profile", answers);
+      await saveWork<Profile>("/profile", {
+        ...answers,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      } satisfies ProfileInput);
       // A full load, so every screen picks up the new colors and name.
       window.location.assign("/home");
     } catch (error) {

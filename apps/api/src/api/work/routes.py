@@ -3,11 +3,13 @@ from fastapi import APIRouter, Depends, HTTPException
 from .db import Account, account
 from .jobs import router as jobs_router
 from .models import Profile, ProfileInput
+from .papers import router as papers_router
 from .products import router as products_router
 
 router = APIRouter()
 router.include_router(jobs_router)
 router.include_router(products_router)
+router.include_router(papers_router)
 
 NOT_SET_UP = HTTPException(404, "Finish setting up your business first.")
 
@@ -30,12 +32,13 @@ def save_profile(body: ProfileInput, me: Account = Depends(account)):
     me.one(
         """
         insert into work.profiles
-            (workspace_id, trade, trade_label, sells, hourly_cents, email, phone)
-        values (%s, %s, %s, %s, %s, %s, %s)
+            (workspace_id, trade, trade_label, sells, hourly_cents, email, phone, time_zone)
+        values (%s, %s, %s, %s, %s, %s, %s, %s)
         on conflict (workspace_id) do update set
             trade = excluded.trade, trade_label = excluded.trade_label,
             sells = excluded.sells, hourly_cents = excluded.hourly_cents,
-            email = excluded.email, phone = excluded.phone, updated_at = now()
+            email = excluded.email, phone = excluded.phone,
+            time_zone = excluded.time_zone, updated_at = now()
         returning workspace_id
         """,
         me.workspace,
@@ -45,6 +48,7 @@ def save_profile(body: ProfileInput, me: Account = Depends(account)):
         body.hourly_cents,
         body.email,
         body.phone,
+        body.time_zone,
     )
     me.one(
         "update public.business_workspaces set name = %s, updated_at = now() where id = %s returning id",

@@ -2,9 +2,11 @@
 
 from collections.abc import Iterator
 from dataclasses import dataclass
+from datetime import date, datetime
 import hashlib
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from fastapi import Depends
 import psycopg
@@ -50,6 +52,15 @@ class Account:
     conn: psycopg.Connection[dict[str, Any]]
     workspace: str
     business_name: str
+
+    def today(self) -> date:
+        """Today where the person is, not where the server is."""
+        row = self.one(
+            "select time_zone from work.profiles where workspace_id = %s",
+            self.workspace,
+        )
+        zone = row["time_zone"] if row else "America/New_York"
+        return datetime.now(ZoneInfo(zone)).date()
 
     def one(self, sql: str, *params: Any) -> dict[str, Any] | None:
         return self.conn.execute(sql, params).fetchone()
