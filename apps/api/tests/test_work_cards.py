@@ -44,7 +44,11 @@ def test_visitors_see_only_what_was_typed_for_the_page(ann, visitor):
     slug = ann.post("/card", CARD)["slug"]
     ann.post("/card/share", {"shared": True})
     # Exactly these, so a new field cannot slip out unnoticed.
-    assert visitor.get(f"/public/cards/{slug}") == {**CARD, "trade": "mech"}
+    assert visitor.get(f"/public/cards/{slug}") == {
+        **CARD,
+        "trade": "mech",
+        "reviews": [],
+    }
     text = visitor.send("GET", f"/public/cards/{slug}").text
     for private in (PROFILE["email"], PROFILE["phone"], "Secret", "Sam"):
         assert private not in text

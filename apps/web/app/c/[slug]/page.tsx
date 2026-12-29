@@ -51,7 +51,7 @@ export default async function SharedCardPage({ params }: Props) {
           </footer>
         }
       >
-        <CardView card={card} />
+        <CardView card={card} reviews={card.reviews} />
       </Screen>
     </OwnerFrame>
   );

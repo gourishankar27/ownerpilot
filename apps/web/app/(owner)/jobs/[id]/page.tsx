@@ -16,13 +16,19 @@ import { OwnerNav } from "@/components/owner/nav";
 import { NextStep } from "@/components/owner/next-step";
 import { PhotosCard } from "@/components/owner/photos";
 import { MoneyRows, ResultCard } from "@/components/owner/result-card";
+import { ReviewCard } from "@/components/owner/reviews";
 import { Screen, Tip } from "@/components/owner/screen";
 import { StepTracker } from "@/components/owner/step-tracker";
 import { SampleTag } from "@/components/owner/work-list";
 import { shortDate } from "@/lib/owner/dates";
 import { milesText, sumTrips } from "@/lib/owner/miles";
 import { money, shareOf } from "@/lib/owner/money";
-import { loadJobTrips, requireJob, requireProfile } from "@/lib/owner/server";
+import {
+  loadJobReview,
+  loadJobTrips,
+  requireJob,
+  requireProfile,
+} from "@/lib/owner/server";
 
 function JobResult({
   job,
@@ -110,6 +116,7 @@ export default async function JobPage({
   const trips = await loadJobTrips(job.id);
   const driven = sumTrips(trips);
   const { result } = job;
+  const review = result ? await loadJobReview(job.id) : undefined;
   const costs = sumCents(job.costs);
   const hourly = hourlyAt(job.priceCents, { costs, minutes: job.minutes });
   return (
@@ -135,6 +142,9 @@ export default async function JobPage({
         <JobResult job={job} result={result} taxPercent={profile.taxPercent} />
       ) : null}
       <NextStep job={job} />
+      {result && !job.isSample ? (
+        <ReviewCard jobId={job.id} review={review} />
+      ) : null}
       {job.stage === "working" && (job.owed || !job.invoice) ? (
         <section className="op-card flex flex-col gap-1">
           <h2 className="op-num text-xl">Is the work done?</h2>
@@ -281,7 +291,16 @@ export default async function JobPage({
           Save as a ready-made job
         </Link>
       </section>
-      <DeleteButton next="/jobs" path={`/jobs/${job.id}`} what="job" />
+      <DeleteButton
+        next="/jobs"
+        path={`/jobs/${job.id}`}
+        question={
+          review?.stars
+            ? "Delete this job, its review and everything else in it? This cannot be undone."
+            : undefined
+        }
+        what="job"
+      />
     </Screen>
   );
 }
