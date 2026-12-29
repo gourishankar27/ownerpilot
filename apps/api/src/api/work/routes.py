@@ -10,7 +10,9 @@ from .jobs import router as jobs_router
 from .finish import router as finish_router
 from .miles import router as miles_router
 from .models import Profile, ProfileInput
+from .nudges import router as nudges_router
 from .numbers import router as numbers_router
+from .past import router as past_router
 from .payments import router as payments_router
 from .papers import router as papers_router
 from .photos import router as photos_router
@@ -25,7 +27,10 @@ from .tax import router as tax_router
 from .templates import router as templates_router
 
 router = APIRouter()
+# Before the jobs, so that "past" is not read as a job's id.
+router.include_router(past_router)
 router.include_router(jobs_router)
+router.include_router(nudges_router)
 router.include_router(customers_router)
 router.include_router(products_router)
 router.include_router(papers_router)

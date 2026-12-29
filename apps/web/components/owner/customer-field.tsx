@@ -3,10 +3,12 @@ export function CustomerField({
   names,
   value,
   onChange,
+  label = "Who is it for?",
 }: {
   names: string[];
   value: string;
   onChange: (name: string) => void;
+  label?: string;
 }) {
   const typed = value.trim().toLowerCase();
   const known = names.some((name) => name.toLowerCase() === typed);
@@ -17,8 +19,7 @@ export function CustomerField({
     <div className="flex flex-col gap-2">
       <label className="flex flex-col gap-2 font-semibold">
         <span>
-          Who is it for?{" "}
-          <span className="op-quiet font-normal">(optional)</span>
+          {label} <span className="op-quiet font-normal">(optional)</span>
         </span>
         <input
           autoComplete="off"

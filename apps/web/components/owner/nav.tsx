@@ -17,7 +17,7 @@ import type { Profile } from "@ownerpilot/contracts";
 const homeTools = ["/summary", "/tax"];
 
 /** Screens that are reached from Jobs, or from More without jobs. */
-const jobTools = ["/customers", "/templates", "/miles"];
+const jobTools = ["/customers", "/templates", "/miles", "/nudges"];
 
 type NavLink = { href: string; label: string; Icon: typeof House };
 

@@ -51,6 +51,14 @@ const questions = [
     "Open Jobs and tap “Customers”. Anyone you name on a job is added for you. Keep notes there for next time. Only you see them.",
   ],
   [
+    "Can I add jobs from before OwnerPilot?",
+    "Yes. Open Jobs and tap “Add a job you did before”. The name, the day, the price and your best guess of the costs and hours are enough. The more you add, the sooner the app can spot patterns.",
+  ],
+  [
+    "How do I get people to book again?",
+    "Open Jobs, “Customers”, then “Who could book again?”. It lists people who booked around this time last year, or who have been quiet for a while, with a message to change and send. Nothing is ever sent for you.",
+  ],
+  [
     "How do I repeat a job?",
     "Open the job and tap “Do this job again”. For work you do often, tap “Save as a ready-made job”. It then waits under Jobs, with the costs, hours, quote and checklist filled in.",
   ],

@@ -148,6 +148,34 @@ export type Customer = CustomerInput & {
   owedCents: number;
 };
 
+/** A job from before the app, with only what someone still remembers. */
+export type PastJobInput = {
+  title: string;
+  customerName: string;
+  doneOn: string;
+  priceCents: number;
+  costCents: number;
+  minutes: number;
+  paid: boolean;
+};
+
+/** A past customer to write to, and why now. */
+export type Nudge = {
+  customerId: string;
+  name: string;
+  phone: string;
+  email: string;
+  /** "year": around this time last year. "quiet": it has been a while. */
+  kind: "year" | "quiet";
+  /** The job the reason is about. */
+  jobId: string;
+  jobTitle: string;
+  doneOn: string;
+  /** Since their last job, and how often they usually book if that is known. */
+  daysSince: number;
+  usualDays: number | null;
+};
+
 export type TripInput = {
   jobId: string | null;
   drivenOn: string;

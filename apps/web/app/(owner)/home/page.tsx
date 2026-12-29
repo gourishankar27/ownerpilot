@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
-import type { Job, PricedProduct, Review } from "@ownerpilot/contracts";
+import type { Job, Nudge, PricedProduct, Review } from "@ownerpilot/contracts";
 
 import { OwnerNav } from "@/components/owner/nav";
 import { NextStep } from "@/components/owner/next-step";
+import { NudgeCard } from "@/components/owner/nudges";
 import { SampleButton } from "@/components/owner/sample-button";
 import { Screen, Tip } from "@/components/owner/screen";
 import { WeekCard } from "@/components/owner/summary";
@@ -26,6 +27,7 @@ export default async function HomePage() {
     : (await loadList<Job>("/jobs")).filter(
         (job) => job.owed || (job.stage !== "done" && job.stage !== "lost"),
       );
+  const nudges = selling ? [] : await loadList<Nudge>("/nudges");
   const next = [...jobs].sort((a, b) => urgency(b) - urgency(a))[0];
   const items = selling
     ? (await loadList<PricedProduct>("/products")).map(productItem)
@@ -55,6 +57,7 @@ export default async function HomePage() {
       ) : null}
       <OwedCard jobs={jobs} />
       <WeekCard week={week} />
+      <NudgeCard nudges={nudges} />
       <section className="op-card flex flex-col gap-3">
         {items.length ? null : (
           <p className="font-bold text-[var(--op-dark)]">Start here</p>
