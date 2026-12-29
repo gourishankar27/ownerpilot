@@ -220,6 +220,22 @@ class Customer(CustomerInput):
     owed_cents: int
 
 
+class TripInput(Model):
+    job_id: UUID | None = None
+    driven_on: date
+    # Tenths of a mile, there and back.
+    tenths: Annotated[int, Field(gt=0, le=100_000)]
+    label: text(200) = ""
+
+
+class Trip(TripInput):
+    id: UUID
+    job_title: str | None
+    # The IRS rate that day in tenths of a cent, and what the drive is worth at it.
+    rate: int
+    value_cents: int
+
+
 class Job(JobInput):
     id: UUID
     customer_id: UUID | None

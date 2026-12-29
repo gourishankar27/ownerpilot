@@ -6,8 +6,8 @@ import { Briefcase, CircleHelp, HandCoins, House, Package } from "lucide-react";
 
 import type { Profile } from "@ownerpilot/contracts";
 
-/** Screens that are reached from Jobs. */
-const jobTools = ["/customers", "/templates"];
+/** Screens that are reached from Jobs, or from More without jobs. */
+const jobTools = ["/customers", "/templates", "/miles"];
 
 type NavLink = { href: string; label: string; Icon: typeof House };
 
@@ -29,7 +29,12 @@ export function OwnerNav({ sells }: { sells: Profile["sells"] }) {
       className="sticky bottom-0 z-10 flex gap-1 rounded-t-3xl bg-white px-2 pt-2 pb-[max(14px,env(safe-area-inset-bottom))]"
     >
       {links.map(({ href, label, Icon }) => {
-        const current = [href, ...(href === "/jobs" ? jobTools : [])].some(
+        const current = [
+          href,
+          ...(href === (sells === "products" ? "/more" : "/jobs")
+            ? jobTools
+            : []),
+        ].some(
           (start) => pathname === start || pathname.startsWith(`${start}/`),
         );
         return (

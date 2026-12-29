@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 
 import { FinishForm } from "@/components/owner/finish-form";
 import { todayIn } from "@/lib/owner/dates";
-import { requireJob, requireProfile } from "@/lib/owner/server";
+import { sumTrips } from "@/lib/owner/miles";
+import { loadJobTrips, requireJob, requireProfile } from "@/lib/owner/server";
 
 export default async function FinishPage({
   params,
@@ -13,6 +14,11 @@ export default async function FinishPage({
   const job = await requireJob((await params).id);
   if (job.stage === "lost") redirect(`/jobs/${job.id}`);
   return (
-    <FinishForm job={job} profile={profile} today={todayIn(profile.timeZone)} />
+    <FinishForm
+      driven={sumTrips(await loadJobTrips(job.id))}
+      job={job}
+      profile={profile}
+      today={todayIn(profile.timeZone)}
+    />
   );
 }

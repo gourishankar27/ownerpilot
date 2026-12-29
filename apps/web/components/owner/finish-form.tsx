@@ -15,7 +15,8 @@ import { ActionBar, Problem, Screen } from "@/components/owner/screen";
 import { StepTracker } from "@/components/owner/step-tracker";
 import { TimeField } from "@/components/owner/time-field";
 import { errorText, saveWork } from "@/lib/owner/client";
-import { fromCents, toCents } from "@/lib/owner/money";
+import { milesText } from "@/lib/owner/miles";
+import { fromCents, money, toCents } from "@/lib/owner/money";
 import { costsWithReceipts, receiptsOf } from "@/lib/owner/photos";
 
 /** The planned costs, ready to be changed to what they really were. */
@@ -30,11 +31,15 @@ export function FinishForm({
   profile,
   job,
   today,
+  driven,
 }: {
   profile: Profile;
   job: Job;
   today: string;
+  /** What was driven for this job, in tenths of a mile and at the IRS rate. */
+  driven: { tenths: number; cents: number };
 }) {
+  const driving = `Driving, ${milesText(driven.tenths)}`;
   const router = useRouter();
   const [rows, setRows] = useState(() => startingRows(job));
   const [minutes, setMinutes] = useState(job.result?.minutes ?? job.minutes);
@@ -97,6 +102,34 @@ export function FinishForm({
           rows={rows}
           title="What you spent"
         />
+        {driven.tenths && !rows.some((row) => row.label === driving) ? (
+          <section className="op-card flex flex-col gap-1">
+            <h2 className="font-semibold">
+              You drove {milesText(driven.tenths)}
+            </h2>
+            <p>
+              At the IRS rate that costs about <b>{money(driven.cents)}</b>. Did
+              you already put in gas or travel? Then skip this.
+            </p>
+            <button
+              className="op-link self-start"
+              disabled={rows.length >= 40}
+              onClick={() =>
+                setRows([
+                  ...rows,
+                  {
+                    id: Math.max(-1, ...rows.map((row) => row.id)) + 1,
+                    label: driving,
+                    amount: fromCents(driven.cents),
+                  },
+                ])
+              }
+              type="button"
+            >
+              Add it to what you spent
+            </button>
+          </section>
+        ) : null}
         <TimeField
           label="Hours you worked"
           minutes={minutes}
