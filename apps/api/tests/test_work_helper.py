@@ -222,3 +222,45 @@ def test_a_deleted_account_leaves_only_a_count(ann, ai, api):
     assert api[0].delete(path, headers=headers).status_code == 200
     assert len(uses()) == before
     assert uses()[0]["workspace_id"] is None
+
+
+REPORT = {
+    "reason": "wrong",
+    "question": ASK["question"],
+    "answer": "You made $1 on Brakes.",
+    "note": "It was more.",
+}
+
+
+def test_a_bad_answer_is_reported(ann, monkeypatch):
+    from api.config import Settings
+    from api.rfq.db import connection
+    from api.work import helper
+
+    sent = []
+    settings = Settings(
+        smtp_host="mail.example.test",
+        mail_from="a@example.test",
+        support_email="help@example.test",
+    )
+    monkeypatch.setattr(helper, "get_settings", lambda: settings)
+    monkeypatch.setattr(helper, "deliver", lambda mail, _: sent.append(mail))
+    ann.post("/helper/report", REPORT)
+    assert sent[0]["To"] == "help@example.test"
+    assert "You made $1 on Brakes." in sent[0].get_content()
+    with connection() as conn:
+        row = conn.execute(
+            "select * from work.ai_reports order by created_at desc"
+        ).fetchone()
+    assert (row["reason"], row["note"]) == ("wrong", "It was more.")
+
+    # The report is kept when the letter cannot go out, and nobody can flood us.
+    def broken(*_):
+        raise OSError
+
+    monkeypatch.setattr(helper, "deliver", broken)
+    for _ in range(helper.REPORTS_A_DAY - 1):
+        ann.post("/helper/report", REPORT)
+    assert ann.send("POST", "/helper/report", REPORT).status_code == 409
+    wrong = {**REPORT, "reason": "boring"}
+    assert ann.send("POST", "/helper/report", wrong).status_code == 422

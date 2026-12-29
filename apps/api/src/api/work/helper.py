@@ -1,13 +1,20 @@
 """Questions about the person's own business, answered from their saved numbers."""
 
-from fastapi import APIRouter
+from email.message import EmailMessage
+import logging
+
+from fastapi import APIRouter, BackgroundTasks, HTTPException
 from pydantic import BaseModel, Field
+
+from api.config import Settings, get_settings
+from api.mail import deliver
 
 from .ai import NoAnswer, helper_status, one_use
 from .db import Me
-from .models import Answer, Helper, Question
+from .models import Answer, AnswerReport, Done, Helper, Question
 from .records import only_known_numbers, write_records
 
+log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/work/helper")
 
 RULES = """\
@@ -74,3 +81,50 @@ def ask(body: Question, me: Me):
         sources=list({source.id: source for source in sources}.values())[:3],
         helper=helper_status(me),
     )
+
+
+REPORTS_A_DAY = 10
+WHY = {"wrong": "It is wrong", "harmful": "It is harmful or rude", "other": "Other"}
+
+
+@router.post("/report", response_model=Done)
+def report(body: AnswerReport, me: Me, after: BackgroundTasks):
+    """Keeps an answer someone reported, and tells the people who run the app."""
+    me.one("select pg_advisory_xact_lock(hashtext(%s))", f"report {me.workspace}")
+    today = me.one(
+        "select count(*) as sent from work.ai_reports "
+        "where workspace_id = %s and created_at > now() - interval '1 day'",
+        me.workspace,
+    )
+    if today["sent"] >= REPORTS_A_DAY:
+        raise HTTPException(
+            409, "You sent many reports today. Please send more tomorrow."
+        )
+    me.one(
+        "insert into work.ai_reports(workspace_id, reason, question, answer, note) "
+        "values (%s, %s, %s, %s, %s) returning id",
+        me.workspace,
+        body.reason,
+        body.question,
+        body.answer,
+        body.note,
+    )
+    settings = get_settings()
+    if settings.can_email and settings.support_email:
+        mail = EmailMessage()
+        mail["Subject"] = "Someone reported an answer of the AI helper"
+        mail["From"] = settings.mail_from
+        mail["To"] = settings.support_email
+        mail.set_content(
+            f"Why: {WHY[body.reason]}\n\nQuestion:\n{body.question}\n\n"
+            f"Answer:\n{body.answer}\n\nTheir words:\n{body.note or '-'}\n"
+        )
+        after.add_task(tell, mail, settings)
+    return Done()
+
+
+def tell(mail: EmailMessage, settings: Settings) -> None:
+    try:
+        deliver(mail, settings)
+    except OSError as error:  # Includes every smtplib error. The report is saved.
+        log.error("The letter about a report was not sent: %s", type(error).__name__)

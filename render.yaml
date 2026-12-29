@@ -80,6 +80,9 @@ services:
         sync: false
       - key: MAIL_FROM
         sync: false
+      # Gets a letter when someone reports an answer of the AI helper.
+      - key: SUPPORT_EMAIL
+        fromService: { name: ownerpilot, type: web, envVarKey: SUPPORT_EMAIL }
       # From your Stripe account. Leave them empty to have no paid plans.
       - key: STRIPE_SECRET_KEY
         sync: false

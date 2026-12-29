@@ -31,7 +31,7 @@ const parts: { title: string; lines: string[] }[] = [
     title: "What we use it for",
     lines: [
       "To show you your prices, quotes, invoices, payments and profit.",
-      "To email you when you ask for a new password.",
+      "To email you when you create your account or ask for a new password.",
       "To email a reminder to your customer, only for an invoice where you turned reminders on.",
     ],
   },
@@ -52,7 +52,7 @@ const parts: { title: string; lines: string[] }[] = [
       "Only when you tap Ask, your question goes to Anthropic, the company whose AI writes the answer. Your saved numbers go with it: jobs, products, amounts, dates, miles, your business name and your customers’ names.",
       "Never your customers’ emails or phone numbers, your notes or your photos.",
       "When you say a job out loud, your phone or browser turns your voice into words. Some send the sound to their maker, such as Google, to do that. We never get the sound. The words go to Anthropic when you tap “Fill in the price for me”.",
-      "We do not keep your questions or what you said. We only count them.",
+      "We do not keep your questions or what you said. We only count them. If you report an answer, we keep that question, the answer and your note, and read them to make the helper better.",
       "If you never use it, nothing is sent.",
     ],
   },
@@ -66,7 +66,7 @@ const parts: { title: string; lines: string[] }[] = [
   {
     title: "Good to know",
     lines: [
-      "We use one kind of cookie, to keep you signed in.",
+      "We use cookies only to keep you signed in, and to know when you use the Android app.",
       "OwnerPilot is for people running a business. It is not for children under 13.",
       "If this page changes in a way that matters, we tell you in the app first.",
     ],

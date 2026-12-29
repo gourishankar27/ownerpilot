@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     smtp_username: str = ""
     smtp_password: str = ""
     mail_from: str = ""
+    # Gets a letter when someone reports an answer of the AI helper.
+    support_email: str = ""
 
     # The address people open, for coming back from Stripe.
     app_url: str = "http://localhost:3000"

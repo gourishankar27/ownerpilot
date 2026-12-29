@@ -6,6 +6,7 @@ import { ChevronRight } from "lucide-react";
 
 import type { Answer, Helper } from "@ownerpilot/contracts";
 
+import { ReportAnswer } from "@/components/owner/report-answer";
 import { Problem } from "@/components/owner/screen";
 import { errorText, saveWork } from "@/lib/owner/client";
 import { longDate } from "@/lib/owner/dates";
@@ -153,6 +154,11 @@ export function AskForm({
               Written by AI from your saved numbers. It can be wrong, so check
               what matters.
             </p>
+            <ReportAnswer
+              key={answer.answer}
+              answer={answer.answer}
+              question={asked}
+            />
           </article>
         ) : null}
       </div>

@@ -641,5 +641,12 @@ class SpokenJob(Model):
     includes: Lines
 
 
+class AnswerReport(Model):
+    reason: Literal["wrong", "harmful", "other"]
+    question: text(300, required=True)
+    answer: text(1000, required=True)
+    note: text(500) = ""
+
+
 class Done(Model):
     ok: bool = True
