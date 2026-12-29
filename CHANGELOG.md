@@ -6,6 +6,9 @@ All notable changes to OwnerPilot are documented in this file.
 
 ### Security
 
+- A failed session lookup no longer looks like being signed out.
+- Sessions are checked in the database on every request. A signed copy in the cookie
+  used to keep working for up to five minutes after signing out.
 - Every business page and API route now requires a signed-in user, and each account
   reads and writes only its own workspace. New accounts start empty.
 - `RFQ_AUTH_SECRET` is now required on the web server and API, and production refuses to
@@ -32,6 +35,10 @@ All notable changes to OwnerPilot are documented in this file.
 
 ### Added
 
+- Choose a new password with a link by email (needs `SMTP_HOST` and `MAIL_FROM`).
+- Delete an account with everything in it, from More.
+- A privacy page at `/privacy`.
+- `render.yaml` and a step-by-step guide to put the app online for testers.
 - Price a job or an online product. The suggested price covers costs, time at the
   person's hourly goal, a 10% cushion and any marketplace fee, and "Why this price?"
   shows each part. Every kind of work has a starter list of costs and a sample.

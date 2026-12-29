@@ -56,6 +56,9 @@ export default function WelcomePage() {
             </li>
           ))}
         </ul>
+        <Link className="op-link self-center" href="/privacy">
+          Privacy
+        </Link>
       </main>
     </OwnerFrame>
   );

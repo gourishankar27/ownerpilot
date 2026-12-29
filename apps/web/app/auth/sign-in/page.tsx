@@ -18,6 +18,11 @@ export default function SignInPage() {
           <AuthForm mode="sign-in" />
         </div>
         <p className="px-1">
+          <Link className="op-link" href="/auth/forgot">
+            Forgot your password?
+          </Link>
+        </p>
+        <p className="px-1">
           New here?{" "}
           <Link className="op-link" href="/auth/sign-up">
             Create an account

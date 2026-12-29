@@ -18,6 +18,13 @@ export default function SignUpPage() {
           <AuthForm mode="sign-up" />
         </div>
         <p className="px-1">
+          Read{" "}
+          <Link className="op-link" href="/privacy">
+            how we handle your data
+          </Link>
+          .
+        </p>
+        <p className="px-1">
           Already have an account?{" "}
           <Link className="op-link" href="/auth/sign-in">
             Sign in

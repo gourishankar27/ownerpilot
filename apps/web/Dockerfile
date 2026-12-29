@@ -21,4 +21,5 @@ RUN pnpm --filter @ownerpilot/web build
 WORKDIR /app/apps/web
 EXPOSE 3000
 
-CMD ["pnpm", "start", "--port", "3000", "--hostname", "0.0.0.0"]
+ENV NODE_ENV=production
+CMD ["node_modules/.bin/next", "start", "--port", "3000", "--hostname", "0.0.0.0"]

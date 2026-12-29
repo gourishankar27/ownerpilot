@@ -7,10 +7,15 @@ import { defineConfig, devices } from "@playwright/test";
 const webPort = process.env.APP_TEST_WEB_PORT ?? "3100";
 const apiPort = process.env.APP_TEST_API_PORT ?? "8100";
 const webUrl = `http://localhost:${webPort}`;
+const mailPort = process.env.APP_TEST_MAIL_PORT ?? "2526";
 const env = {
   ...(process.env as Record<string, string>),
   NEXT_PUBLIC_APP_URL: webUrl,
   INTERNAL_API_BASE_URL: `http://127.0.0.1:${apiPort}`,
+  // The tests listen here themselves, so no real email is sent.
+  SMTP_HOST: "127.0.0.1",
+  SMTP_PORT: mailPort,
+  MAIL_FROM: "OwnerPilot <hello@example.test>",
 };
 
 export default defineConfig({

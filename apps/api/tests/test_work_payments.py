@@ -254,7 +254,7 @@ def test_deliver_uses_encryption(monkeypatch):
     from email.message import EmailMessage
 
     from api.config import Settings
-    from api.work.reminders import deliver
+    from api.mail import deliver
 
     calls = []
 
