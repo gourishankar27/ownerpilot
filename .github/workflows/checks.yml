@@ -89,3 +89,6 @@ jobs:
           uv run --frozen --project apps/api api-rfq-migrate
       - run: pnpm --filter @ownerpilot/web build
       - run: pnpm --filter @ownerpilot/web test:app
+      - name: Show what was on the screen when a test failed
+        if: failure()
+        run: cat apps/web/test-results/*/error-context.md
