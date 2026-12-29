@@ -65,6 +65,10 @@ else works without it.
    shows every answer.
 4. Ask a few questions whose answers you know. Look at the cost in the console after a day.
 
+People can report an answer under it. Reports are kept in the table `work.ai_reports` and
+emailed to `SUPPORT_EMAIL`. Read them: they show what the helper's rules must do better, and
+Google Play asks apps with AI answers to act on them.
+
 `AI_QUESTIONS_A_MONTH` is the limit for one account. `AI_QUESTIONS_FOR_EVERYONE` is the
 limit for all accounts together in a calendar month, a second guard next to the spend limit.
 

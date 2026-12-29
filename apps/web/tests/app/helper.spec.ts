@@ -39,6 +39,14 @@ test("the helper answers from saved numbers, until the questions run out", async
   await expect(card.getByText("4 questions left this month")).toBeVisible();
   expect(ai.sent.at(-1)).toContain("Front brakes");
 
+  await answer.getByRole("button", { name: "Report this answer" }).click();
+  await answer.getByRole("button", { name: "Send report" }).click();
+  await expect(answer.getByText("Pick what is wrong first.")).toBeVisible();
+  await answer.getByLabel("It is wrong").check();
+  await answer.getByLabel(/Anything to add/).fill("It was $450.");
+  await answer.getByRole("button", { name: "Send report" }).click();
+  await expect(answer.getByText("Thank you.")).toBeVisible();
+
   // A failure is said plainly and does not use up a question.
   ai.reply = null;
   await card.getByLabel("Ask your own question").fill("And now?");
