@@ -2,10 +2,12 @@
 
 Goal: the person can ask about their own business and add a job by speaking.
 
-| Step                | Build                                                                                     | Done when                                                        | Needed from the owner                   | Status      |
-| ------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------- | ----------- |
-| 3.1 AI helper       | Answers from the person's own numbers, monthly question limits, "Should I take this job?" | It says "I don't know" when data is missing, and the limits hold | A paid AI account with a spending limit | Not started |
-| 3.2 Voice job entry | A spoken job becomes a draft quote                                                        | Nothing is sent before the person checks it                      | Review                                  | Not started |
+| Step                | Build                                                                                     | Done when                                                        | Needed from the owner                   |
+| ------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------- |
+| 3.1 AI helper       | Answers from the person's own numbers, monthly question limits, "Should I take this job?" | It says "I don't know" when data is missing, and the limits hold | A paid AI account with a spending limit |
+| 3.2 Voice job entry | A spoken job becomes a draft quote                                                        | Nothing is sent before the person checks it                      | Review                                  |
+
+Status for each step is in [backlog.md](backlog.md).
 
 ## Notes
 

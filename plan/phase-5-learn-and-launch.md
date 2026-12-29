@@ -2,12 +2,14 @@
 
 Goal: the app spots patterns in past work, and the first version reaches Google Play.
 
-| Step                           | Build                                                     | Done when                                                       | Needed from the owner                                      | Status      |
-| ------------------------------ | --------------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------- | ----------- |
-| 5.1 Nudges and alerts          | Repeat-client nudges, slow-month alerts, adding past jobs | They work on sample history and explain an empty screen         | Review                                                     | Not started |
-| 5.2 Planner and year in review | Busy-season planner, shareable yearly card                | They work on a sample year, and earnings stay hidden by default | Review                                                     | Not started |
-| 5.3 Plans                      | Plan limits and subscription billing                      | A test subscription starts, renews and cancels                  | Final decisions, kept outside this repository              | Not started |
-| 5.4 Google Play                | Android app, store page, closed test                      | Google approves the app                                         | A Google Play developer account and 12 testers for 14 days | Not started |
+| Step                           | Build                                                     | Done when                                                       | Needed from the owner                                      |
+| ------------------------------ | --------------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------- |
+| 5.1 Nudges and alerts          | Repeat-client nudges, slow-month alerts, adding past jobs | They work on sample history and explain an empty screen         | Review                                                     |
+| 5.2 Planner and year in review | Busy-season planner, shareable yearly card                | They work on a sample year, and earnings stay hidden by default | Review                                                     |
+| 5.3 Plans                      | Plan limits and subscription billing                      | A test subscription starts, renews and cancels                  | Final decisions, kept outside this repository              |
+| 5.4 Google Play                | Android app, store page, closed test                      | Google approves the app                                         | A Google Play developer account and 12 testers for 14 days |
+
+Status for each step is in [backlog.md](backlog.md).
 
 ## Features that need history
 
