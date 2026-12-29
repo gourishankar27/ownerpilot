@@ -107,3 +107,23 @@ test("the arrows look back, but not before the first day", async ({ page }) => {
     ).toHaveCount(0);
   }
 });
+
+test("a year has its months and a PDF to share", async ({ page }) => {
+  await signUp(page);
+  await setUp(page, { trade: "photo", hourlyCents: 5000 });
+  await finished(page, "Portraits", 32000, "2025-02-10");
+  await page.goto("/summary/year/2025-06-01");
+  await expect(
+    page.getByRole("heading", { name: "You made $300 in 2025" }),
+  ).toBeVisible();
+  const months = page.getByRole("region", { name: "Month by month" });
+  await expect(months.getByRole("link")).toHaveCount(12);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Share the PDF" }).click();
+  expect((await download).suggestedFilename()).toBe("Year-2025.pdf");
+  await expect(page.getByText("The PDF is in your downloads.")).toBeVisible();
+  await months.getByRole("link", { name: /February/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "You made $300 in February" }),
+  ).toBeVisible();
+});

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import type { Earner, Span, Summary } from "@ownerpilot/contracts";
+import type { Earner, Span, Summary, Totals } from "@ownerpilot/contracts";
 
-import { addDays } from "@/lib/owner/dates";
+import { addDays, monthName } from "@/lib/owner/dates";
 import { money, wholeDollars } from "@/lib/owner/money";
 import { spanDates, spans } from "@/lib/owner/spans";
 
@@ -37,7 +37,7 @@ export function WeekCard({ week }: { week: Summary }) {
 const arrow =
   "grid size-11 flex-none place-items-center rounded-full bg-[var(--op-tint)] text-[var(--op-dark)]";
 
-/** Week or month, and the arrows to the one before and after. */
+/** Week, month or year, and the arrows to the one before and after. */
 export function SpanPicker({
   summary,
   today,
@@ -163,6 +163,50 @@ export function HourlyBars({
           And {shown.length - MOST_BARS} more that earned less.
         </p>
       ) : null}
+    </section>
+  );
+}
+
+/** What was made in each month of a year. */
+export function MonthBars({ months }: { months: Totals[] }) {
+  const most = Math.max(...months.map((month) => month.profit.profitCents), 1);
+  return (
+    <section
+      aria-label="Month by month"
+      className="op-card flex flex-col gap-2"
+    >
+      <h2 className="font-bold">Month by month</h2>
+      <ul>
+        {months.map(({ startsOn, profit }) => (
+          <li key={startsOn}>
+            <Link
+              className="grid min-h-11 grid-cols-[44px_1fr_auto] items-center gap-2.5"
+              href={`/summary/month/${startsOn}`}
+            >
+              <span>
+                <span aria-hidden="true">
+                  {monthName(startsOn).slice(0, 3)}
+                </span>
+                <span className="sr-only">{monthName(startsOn)}</span>
+              </span>
+              <span
+                aria-hidden="true"
+                className="h-5 rounded-md bg-[var(--op-tint)]"
+              >
+                <span
+                  className="block h-full rounded-md bg-[var(--op-main)]"
+                  style={{
+                    width: `${(Math.max(0, profit.profitCents) / most) * 100}%`,
+                  }}
+                />
+              </span>
+              <b className="min-w-14 text-right">
+                {wholeDollars(profit.profitCents)}
+              </b>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

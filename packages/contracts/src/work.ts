@@ -249,9 +249,9 @@ export type Numbers = {
   best: Earner[];
 };
 
-export type Span = "week" | "month";
+export type Span = "week" | "month" | "year";
 
-/** How a week or a month went. */
+/** How a week, a month or a year went. */
 export type Summary = {
   span: Span;
   startsOn: string;
@@ -270,6 +270,8 @@ export type Summary = {
   earners: Earner[];
   tenths: number;
   milesCents: number;
+  /** Each month of a year so far, the oldest first. Empty for a week or a month. */
+  months: Totals[];
   /** The first day with anything to show. */
   firstOn: string | null;
 };

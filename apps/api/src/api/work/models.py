@@ -322,7 +322,7 @@ class Numbers(Model):
     best: list[Earner]
 
 
-Span = Literal["week", "month"]
+Span = Literal["week", "month", "year"]
 
 
 class Spent(Model):
@@ -333,7 +333,7 @@ class Spent(Model):
 
 
 class Summary(Model):
-    """How a week or a month went."""
+    """How a week, a month or a year went."""
 
     span: Span
     starts_on: date
@@ -352,6 +352,8 @@ class Summary(Model):
     earners: list[Earner]
     tenths: int
     miles_cents: int
+    # Each month of a year so far, the oldest first. Empty for a week or a month.
+    months: list[Totals]
     # The first day with anything to show, if there is one.
     first_on: date | None
 

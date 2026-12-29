@@ -5,11 +5,12 @@ import { addDays, monthName, shortDate } from "@/lib/owner/dates";
 export const spans: { span: Span; label: string }[] = [
   { span: "week", label: "Week" },
   { span: "month", label: "Month" },
+  { span: "year", label: "Year" },
 ];
 
 const year = (day: string) => day.slice(0, 4);
 
-/** "Dec 21 to Dec 27", "December" or "December 2025" when it is another year. */
+/** "Dec 21 to Dec 27", "December", "December 2025" or "2025". */
 export function spanDates(
   { span, startsOn, endsOn, isNow }: Summary,
   today: string,
@@ -20,6 +21,7 @@ export function spanDates(
       ? range
       : `${range}, ${year(endsOn)}`;
   }
+  if (span === "year") return year(startsOn);
   return year(startsOn) === year(today)
     ? monthName(startsOn)
     : `${monthName(startsOn)} ${year(startsOn)}`;
@@ -28,7 +30,8 @@ export function spanDates(
 /** Fits after "You made $100": "this week", "that week" or "in December". */
 export function spanWords({ span, startsOn, isNow }: Summary) {
   if (isNow) return `this ${span}`;
-  return span === "week" ? "that week" : `in ${monthName(startsOn)}`;
+  if (span === "week") return "that week";
+  return `in ${span === "month" ? monthName(startsOn) : year(startsOn)}`;
 }
 
 /** A real day the summary can show, or null. */

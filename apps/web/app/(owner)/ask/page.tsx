@@ -82,7 +82,7 @@ function Made({
       />
       {href ? (
         <Link className="op-link self-start" href={href}>
-          See the whole month
+          See more about it
         </Link>
       ) : null}
     </>
@@ -136,7 +136,7 @@ export default async function AskPage() {
           />
         </Question>
         <Question title="What did I make this year?">
-          <Made selling={selling} totals={thisYear} />
+          <Made href="/summary/year" selling={selling} totals={thisYear} />
         </Question>
         {selling && !jobs.length ? null : (
           <Question title="Who owes me?">
