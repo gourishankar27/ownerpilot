@@ -5,6 +5,7 @@ import { signupSynthetic } from "./rfq-account";
 test("explicit UI fixture: quality filters and OCR association evidence remain distinct", async ({
   page,
 }) => {
+  await signupSynthetic(page, "quality-fixture");
   const evidence = {
     document_id: "synthetic-doc",
     fingerprint: "0".repeat(64),
