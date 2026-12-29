@@ -223,6 +223,15 @@ export default async function SummaryPage({
           <ShareYear year={summary.startsOn.slice(0, 4)} />
         </section>
       ) : null}
+      {span === "year" && any ? (
+        <Link
+          className="op-card op-row min-h-[58px] py-2 font-bold"
+          href={`/year/${summary.startsOn.slice(0, 4)}`}
+        >
+          Your year as a picture to share
+          <ChevronRight aria-hidden="true" className="flex-none" size={20} />
+        </Link>
+      ) : null}
       {thisWeek ? <ComingUp jobs={jobs} today={today} /> : null}
       <p className="op-quiet px-1 text-[15px]">
         {selling

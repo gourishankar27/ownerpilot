@@ -26,6 +26,7 @@ from .summary import router as summary_router
 from .tasks import router as tasks_router
 from .tax import router as tax_router
 from .templates import router as templates_router
+from .year_card import router as year_card_router
 
 router = APIRouter()
 # Before the jobs, so that "past" is not read as a job's id.
@@ -49,6 +50,7 @@ router.include_router(reviews_router)
 router.include_router(public_reviews_router)
 router.include_router(summary_router)
 router.include_router(outlook_router)
+router.include_router(year_card_router)
 router.include_router(tax_router)
 router.include_router(helper_router)
 router.include_router(speak_router)
