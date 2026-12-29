@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 
 import { browserApi } from "@/lib/browser-api";
 
-/** A PDF to send with the phone's own share sheet, or to download without one. */
-export function useSharedPdf(path: string, fileName: string, message: string) {
+/** A PDF or picture to send with the phone's own share sheet, or to download without one. */
+export function useSharedFile(path: string, fileName: string, message: string) {
   const [file, setFile] = useState<File | null>(null);
   const [failed, setFailed] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
@@ -11,11 +11,11 @@ export function useSharedPdf(path: string, fileName: string, message: string) {
   // Ready before the tap: phones only open the share sheet right after one.
   useEffect(() => {
     let gone = false;
-    void browserApi(`/api/work${path}`).then(async (response) => {
+    void browserApi(path).then(async (response) => {
       const blob = response.ok ? await response.blob() : null;
       if (gone) return;
       if (blob) {
-        setFile(new File([blob], fileName, { type: "application/pdf" }));
+        setFile(new File([blob], fileName, { type: blob.type }));
       } else setFailed(true);
     });
     return () => {
@@ -50,5 +50,5 @@ export function useSharedPdf(path: string, fileName: string, message: string) {
     }
   }
 
-  return { ready: file !== null, failed, downloaded, share };
+  return { file, ready: file !== null, failed, downloaded, share };
 }

@@ -337,6 +337,23 @@ export type Outlook = {
   ahead: MonthAhead[];
 };
 
+/** A year in counts. Nobody and nothing is named. */
+export type YearCard = {
+  year: number;
+  /** Whether most of the year is there. */
+  ready: boolean;
+  jobs: number;
+  sold: number;
+  minutes: number;
+  customers: number;
+  busiestMonth: string | null;
+  /** Only reviews the owner shows on their page. */
+  reviews: number;
+  starTenths: number;
+  /** Shown on the picture only when the person asks for it. */
+  madeCents: number;
+};
+
 /** What to keep for one year's tax. A suggestion, not a tax estimate. */
 export type TaxYear = {
   year: number;

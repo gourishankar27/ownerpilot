@@ -79,6 +79,10 @@ const questions = [
     "Open “Your months ahead” below. After 3 months the app warns you when a month looks slow. After a year it shows your busy and slow months before they come. Add jobs you did before to get there sooner.",
   ],
   [
+    "Can I show people what I did this year?",
+    "Yes. Open your year, then “Your year as a picture to share”. It is ready from December. It shows counts such as jobs and customers, and names nobody. What you made is left off unless you turn it on.",
+  ],
+  [
     "How much should I keep for tax?",
     "Nobody takes tax out of what customers pay you, so a bill comes later. Open “Money to keep for tax” below. It suggests a share of what you made and keeps count of what you put aside. It is a suggestion, not tax advice.",
   ],

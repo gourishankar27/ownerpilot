@@ -7,12 +7,12 @@ import type { Job } from "@ownerpilot/contracts";
 
 import { Problem } from "@/components/owner/screen";
 import { errorText, saveWork } from "@/lib/owner/client";
-import { useSharedPdf } from "@/lib/owner/share";
+import { useSharedFile } from "@/lib/owner/share";
 
 /** The year as a PDF, for the person or their tax pro. */
 export function ShareYear({ year }: { year: string }) {
-  const { ready, failed, downloaded, share } = useSharedPdf(
-    `/summary/year/${year}/pdf`,
+  const { ready, failed, downloaded, share } = useSharedFile(
+    `/api/work/summary/year/${year}/pdf`,
     `Year-${year}.pdf`,
     `My ${year} summary`,
   );
@@ -56,8 +56,8 @@ export function SharePaper({
   sent: boolean;
 }) {
   const router = useRouter();
-  const { ready, failed, downloaded, share } = useSharedPdf(
-    `/jobs/${jobId}/${kind}/pdf`,
+  const { ready, failed, downloaded, share } = useSharedFile(
+    `/api/work/jobs/${jobId}/${kind}/pdf`,
     fileName,
     message,
   );

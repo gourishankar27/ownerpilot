@@ -422,6 +422,24 @@ class Outlook(Model):
     ahead: list[MonthAhead]
 
 
+class YearCard(Model):
+    """A year in counts. Nobody and nothing is named."""
+
+    year: int
+    # Whether most of the year is there.
+    ready: bool
+    jobs: int
+    sold: int
+    minutes: int
+    customers: int
+    busiest_month: date | None
+    # Only reviews the owner shows on their page.
+    reviews: int
+    star_tenths: int
+    # Shown on the picture only when the person asks for it.
+    made_cents: int
+
+
 class TaxPercent(Model):
     percent: Annotated[int, Field(ge=5, le=60)]
 
