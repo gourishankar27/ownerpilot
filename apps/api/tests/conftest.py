@@ -106,3 +106,18 @@ def bob(api):
     person = Person(api[0], f"user-{uuid4()}")
     person.post("/profile", PROFILE)
     return person
+
+
+@pytest.fixture
+def ai(database, monkeypatch):
+    """The AI helper turned on, with a stand-in for the AI service."""
+    from api.config import get_settings
+    from api.work import ai
+    from fake_ai import FakeAI
+
+    fake = FakeAI()
+    settings = get_settings()
+    monkeypatch.setattr(settings, "anthropic_api_key", "test-key")
+    monkeypatch.setattr(settings, "ai_questions_a_month", 3)
+    monkeypatch.setattr(ai, "client", fake.client)
+    return fake

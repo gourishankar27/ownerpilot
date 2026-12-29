@@ -28,6 +28,9 @@ All notable changes to OwnerPilot are documented in this file.
   numbers that looked real. A save that fails, including while offline, now says that
   nothing was saved.
 - Ask answers common questions, such as what was made this month, from the saved numbers.
+- An AI helper answers other questions from the saved numbers, with a monthly limit. It is
+  off until the server has an AI key, and an answer with a number that was never saved is
+  not shown.
 - “Should I take this job?” checks a price the customer named against the hourly goal.
 
 ### Fixed

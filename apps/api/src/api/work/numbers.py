@@ -40,28 +40,33 @@ def month_before(first: date) -> date:
     return (first - timedelta(days=1)).replace(day=1)
 
 
-def work_out_numbers(me: Account, jobs: list[Job], products: list[Product]) -> Numbers:
-    """Sums of finished jobs and added sales. Samples are not real money."""
-    today = me.today()
-    month = today.replace(day=1)
-    year = today.replace(month=1, day=1)
-    before = month_before(month)
-    results = [job.result for job in jobs if job.result and not job.is_sample]
-    # Last month can be in the year before.
-    sales = [
-        (
-            row["sold_on"],
-            row["quantity"],
-            work_out(
-                row["income_cents"], row["cost_cents"], row["minutes"], row["fee_cents"]
-            ),
-        )
-        for row in me.all(SALES, me.workspace, min(year, before))
-    ]
+class Made:
+    """Finished jobs and added sales since a day. Samples are not real money."""
 
-    def between(start: date, end: date) -> Totals:
-        done = [r.profit for r in results if start <= r.done_on < end]
-        sold = [sale for sale in sales if start <= sale[0] < end]
+    def __init__(self, me: Account, jobs: list[Job], since: date) -> None:
+        self.jobs = [
+            (job.result.done_on, job.result.profit)
+            for job in jobs
+            if job.result and not job.is_sample
+        ]
+        self.sales = [
+            (
+                row["sold_on"],
+                row["quantity"],
+                work_out(
+                    row["income_cents"],
+                    row["cost_cents"],
+                    row["minutes"],
+                    row["fee_cents"],
+                ),
+            )
+            for row in me.all(SALES, me.workspace, since)
+        ]
+
+    def between(self, start: date, end: date) -> Totals:
+        """From one day up to, but not including, another."""
+        done = [profit for day, profit in self.jobs if start <= day < end]
+        sold = [sale for sale in self.sales if start <= sale[0] < end]
         return Totals(
             starts_on=start,
             jobs=len(done),
@@ -69,7 +74,25 @@ def work_out_numbers(me: Account, jobs: list[Job], products: list[Product]) -> N
             profit=add_up(done + [profit for *_, profit in sold]),
         )
 
+
+def by_month(me: Account, jobs: list[Job], months: int) -> list[Totals]:
+    """This month and the ones before it, newest first."""
+    starts = [me.today().replace(day=1)]
+    while len(starts) < months:
+        starts.append(month_before(starts[-1]))
+    made = Made(me, jobs, starts[-1])
+    ends = [me.today() + timedelta(days=1), *starts]
+    return [made.between(start, end) for start, end in zip(starts, ends)]
+
+
+def work_out_numbers(me: Account, jobs: list[Job], products: list[Product]) -> Numbers:
+    today = me.today()
+    month = today.replace(day=1)
+    year = today.replace(month=1, day=1)
+    before = month_before(month)
     tomorrow = today + timedelta(days=1)
+    # Last month can be in the year before.
+    made = Made(me, jobs, min(year, before))
     earners = [
         Earner(kind="job", id=job.id, title=job.title, profit=job.result.profit)
         for job in jobs
@@ -80,9 +103,9 @@ def work_out_numbers(me: Account, jobs: list[Job], products: list[Product]) -> N
         if item.profit and not item.is_sample
     ]
     return Numbers(
-        this_month=between(month, tomorrow),
-        last_month=between(before, month),
-        this_year=between(year, tomorrow),
+        this_month=made.between(month, tomorrow),
+        last_month=made.between(before, month),
+        this_year=made.between(year, tomorrow),
         best=sorted(
             (earner for earner in earners if earner.profit.hourly_cents is not None),
             key=lambda earner: earner.profit.hourly_cents or 0,

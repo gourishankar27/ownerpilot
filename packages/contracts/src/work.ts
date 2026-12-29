@@ -242,3 +242,20 @@ export type Numbers = {
     profit: Profit;
   }[];
 };
+
+/** Whether the AI helper is on, and how many questions are left this month. */
+export type Helper = {
+  on: boolean;
+  limit: number;
+  left: number;
+  renewsOn: string;
+};
+
+export type Answer = {
+  /** False when the saved numbers do not hold the answer. */
+  known: boolean;
+  answer: string;
+  /** What the answer is about, so the person can check it. */
+  sources: { kind: "job" | "product"; id: string; title: string }[];
+  helper: Helper;
+};

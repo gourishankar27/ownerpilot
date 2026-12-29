@@ -319,5 +319,33 @@ class Numbers(Model):
     best: list[Earner]
 
 
+class Helper(Model):
+    """Whether the AI helper is on, and how many questions are left this month."""
+
+    on: bool
+    limit: int
+    left: int
+    renews_on: date
+
+
+class Question(Model):
+    question: text(300, required=True)
+
+
+class Source(Model):
+    kind: Literal["job", "product"]
+    id: UUID
+    title: str
+
+
+class Answer(Model):
+    # False when the saved numbers do not hold the answer.
+    known: bool
+    answer: str
+    # What the answer is about, so the person can check it.
+    sources: list[Source]
+    helper: Helper
+
+
 class Done(Model):
     ok: bool = True

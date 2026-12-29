@@ -15,6 +15,11 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     gemini_api_key: str = ""
     openrouter_api_key: str = ""
+    # The helper and spoken jobs are off until there is an Anthropic key.
+    ai_model: str = "claude-haiku-5-5"
+    ai_questions_a_month: int = 5
+    # All accounts together, so a rush of sign-ups cannot run up a bill.
+    ai_questions_for_everyone: int = 5000
     router_timeout_seconds: float = 8.0
     # Reminder emails are off until a mail server and a sender address are set.
     smtp_host: str = ""
@@ -32,6 +37,10 @@ class Settings(BaseSettings):
     @property
     def can_email(self) -> bool:
         return bool(self.smtp_host and self.mail_from)
+
+    @property
+    def can_ask(self) -> bool:
+        return bool(self.anthropic_api_key)
 
     @property
     def origin_list(self) -> list[str]:

@@ -1,12 +1,19 @@
 import Link from "next/link";
 import { ChevronRight, Plus } from "lucide-react";
 
+import type { Helper } from "@ownerpilot/contracts";
+
 import { OwnerNav } from "@/components/owner/nav";
 import { Screen } from "@/components/owner/screen";
 import { SignOut } from "@/components/owner/sign-out";
 import { appEnv } from "@/lib/env";
-import { requireProfile } from "@/lib/owner/server";
+import { loadWork, requireProfile } from "@/lib/owner/server";
 import { requireUser } from "@/lib/session";
+
+const helperQuestion = [
+  "How does the helper answer me?",
+  "Open Ask and type a question about your own work. An AI reads your saved numbers and writes a short answer. If your numbers do not hold the answer, it says so. You have a set number of questions each month. The quick answers never use them up. AI can be wrong, so check anything important.",
+];
 
 const questions = [
   [
@@ -61,6 +68,7 @@ const questions = [
 
 export default async function MorePage() {
   const [user, profile] = await Promise.all([requireUser(), requireProfile()]);
+  const helper = await loadWork<Helper>("/helper");
   return (
     <Screen
       footer={<OwnerNav sells={profile.sells} />}
@@ -70,17 +78,19 @@ export default async function MorePage() {
       trade={profile.trade}
     >
       <div className="op-card py-1">
-        {questions.map(([question, answer]) => (
-          <details key={question} className="op-line group last:border-0">
-            <summary className="op-row min-h-[62px] cursor-pointer list-none font-bold">
-              {question}
-              <span className="grid size-8 flex-none place-items-center rounded-full bg-[var(--op-tint)] group-open:rotate-45 group-open:bg-[var(--op-accent)]">
-                <Plus aria-hidden="true" size={18} strokeWidth={3} />
-              </span>
-            </summary>
-            <p className="pb-4">{answer}</p>
-          </details>
-        ))}
+        {[...questions, ...(helper?.on ? [helperQuestion] : [])].map(
+          ([question, answer]) => (
+            <details key={question} className="op-line group last:border-0">
+              <summary className="op-row min-h-[62px] cursor-pointer list-none font-bold">
+                {question}
+                <span className="grid size-8 flex-none place-items-center rounded-full bg-[var(--op-tint)] group-open:rotate-45 group-open:bg-[var(--op-accent)]">
+                  <Plus aria-hidden="true" size={18} strokeWidth={3} />
+                </span>
+              </summary>
+              <p className="pb-4">{answer}</p>
+            </details>
+          ),
+        )}
       </div>
       <div className="op-card py-1">
         <Link className="op-row op-line min-h-[58px] font-bold" href="/start">
