@@ -37,6 +37,19 @@ export type JobInput = {
   checklist?: string[];
 };
 
+export type PhotoInput = {
+  /** What a receipt was for, and how much. */
+  label: string;
+  cents: number;
+};
+
+export type Photo = PhotoInput & {
+  id: string;
+  kind: "receipt" | "before" | "after";
+  width: number;
+  height: number;
+};
+
 export type Task = { id: string; label: string; done: boolean };
 
 /** A line of a checklist, with the id it had before if it is not new. */
@@ -135,6 +148,7 @@ export type Job = JobInput & {
   id: string;
   customerId: string | null;
   tasks: Task[];
+  photos: Photo[];
   stage: JobStage;
   createdAt: string;
   customerEmail: string;

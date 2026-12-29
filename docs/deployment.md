@@ -31,7 +31,8 @@ against Render's documentation, but not run there yet.
 4. Add your domain to the `ownerpilot` service, and set its `NEXT_PUBLIC_APP_URL` to the
    full address, such as `https://app.example.com`. Without it the app only accepts
    sign-ins on its `onrender.com` address.
-5. Turn on backups for the database and check how long they are kept.
+5. Turn on backups for the database and check how long they are kept. Photos are kept in
+   the database too, usually well under 1 MB each, so watch its size.
 
 ### Check before you invite anyone
 

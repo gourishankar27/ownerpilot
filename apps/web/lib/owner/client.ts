@@ -2,16 +2,18 @@ import { browserApi } from "@/lib/browser-api";
 
 export class SaveError extends Error {}
 
-/** Saves something, or throws a SaveError whose message can be shown as it is. */
+/** Saves something, as JSON or as a form with a file, or throws a SaveError whose message can be shown as it is. */
 export async function saveWork<T>(
   path: string,
   body: unknown,
   method: "POST" | "DELETE" = "POST",
 ): Promise<T> {
+  const isForm = body instanceof FormData;
   const response = await browserApi(`/api/work${path}`, {
     method,
-    headers: { "Content-Type": "application/json" },
-    body: method === "DELETE" ? undefined : JSON.stringify(body),
+    headers: isForm ? undefined : { "Content-Type": "application/json" },
+    body:
+      method === "DELETE" ? undefined : isForm ? body : JSON.stringify(body),
   });
   if (response.ok) return (await response.json()) as T;
   const answer = (await response.json().catch(() => null)) as {

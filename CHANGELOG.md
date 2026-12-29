@@ -57,6 +57,9 @@ All notable changes to OwnerPilot are documented in this file.
   a ready-made job to start from.
 - A checklist on each job, with a few lines to start from for each kind of work. It
   comes along when a job is repeated or saved as a ready-made job.
+- Receipt photos and before-and-after photos on each job. Receipt amounts fill in the
+  real costs when the job is finished. Photos are made smaller, lose hidden details such
+  as the place, and open only for their signed-in owner.
 - Payment reminders: a ready message to text or email from the person's own phone, and
   optional emails 1, 7 and 14 days after the due date that stop once it is paid. The
   emails need `SMTP_HOST` and `MAIL_FROM`, and an hourly run of

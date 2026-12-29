@@ -38,6 +38,10 @@ const questions = [
     "Open the job and tap “Do this job again”. For work you do often, tap “Save as a ready-made job”. It then waits under Jobs, with the costs, hours, quote and checklist filled in.",
   ],
   [
+    "What are the photos for?",
+    "Open a job and tap “Add photos”. Snap a receipt and type the amount, and it is filled in when you finish the job. Before-and-after photos show your work if anyone asks. Only you can open them.",
+  ],
+  [
     "Does OwnerPilot take payments?",
     "No. Your customer pays you the way you agree on. You tap “They paid” here, so you always know who still owes you.",
   ],

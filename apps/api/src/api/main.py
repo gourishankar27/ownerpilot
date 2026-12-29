@@ -22,6 +22,7 @@ from api.rfq.routes import router as rfq_router
 from api.catalog.routes import router as catalog_router
 from api.procurement_agent.routes import router as procurement_agent_router
 from api.account import router as account_router
+from api.work.photos import WorkBodyLimit
 from api.work.routes import router as work_router
 from api.procurement_agent.middleware import ProcurementBodyLimit
 from api.rfq.middleware import RfqBodyLimit
@@ -107,6 +108,7 @@ app.include_router(work_router)
 app.include_router(account_router)
 app.add_middleware(RfqBodyLimit)
 app.add_middleware(ProcurementBodyLimit)
+app.add_middleware(WorkBodyLimit)
 
 
 @app.exception_handler(psycopg.Error)
