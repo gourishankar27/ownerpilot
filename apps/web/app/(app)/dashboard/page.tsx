@@ -46,7 +46,7 @@ export default async function DashboardPage() {
             </CardTitle>
             <CardDescription className="leading-7">
               Auth is live. You can create a fresh business workspace or keep
-              using the seeded pharmacy demo while the rest of the platform
+              using the seeded bakery demo while the rest of the platform
               comes online.
             </CardDescription>
           </Card>

@@ -9,7 +9,7 @@
 
 OwnerPilot is an open-source decision intelligence platform for SMB owners. It helps small businesses import historical records, track recurring obligations, investigate margin and cash shifts, and execute evidence-backed actions.
 
-The first public product story is an India-first pharmacy and medical-store demo, while the domain model remains reusable for other SMB segments.
+The demo business is a fictional US bakery and catering shop, while the domain model remains reusable for other small businesses.
 
 This repository is the current public implementation of a longer-running project concept and continues to evolve through visible milestones.
 

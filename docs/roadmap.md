@@ -29,7 +29,7 @@ This roadmap tracks the public evolution of OwnerPilot and highlights where cont
 ### v1.2 candidate
 - import mapping presets by common SMB tooling formats
 - supplier lead-time settings for replenishment recommendations
-- expanded localization scaffolding (INR-first, multilingual-ready labels)
+- expanded localization scaffolding (USD-first, multilingual-ready labels)
 - improved observability for model mode routing and scheduler runs
 
 ## Module boundaries

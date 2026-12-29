@@ -62,7 +62,7 @@ export function AppShell({
             <div>
               <p className="text-base font-semibold">{userLabel}</p>
               <p className="text-sm opacity-80">
-                India-first pharmacy demo workspace
+                US bakery and catering demo workspace
               </p>
             </div>
             <Link href="/auth/sign-in">

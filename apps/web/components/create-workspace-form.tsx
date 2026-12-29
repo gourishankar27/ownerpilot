@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@ownerpilot/ui";
 
 export function CreateWorkspaceForm() {
-  const [name, setName] = useState("Swasthya Care Pharmacy");
+  const [name, setName] = useState("Maple Street Bakery");
   const [message, setMessage] = useState<string | null>(null);
 
   async function handleCreate() {
