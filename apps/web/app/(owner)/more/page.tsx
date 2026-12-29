@@ -22,6 +22,10 @@ const questions = [
     "Put in your best guess. You can change it any time.",
   ],
   [
+    "Should I take a job at their price?",
+    "Open Jobs and tap “Should I take this job?”. Put in the offer, your costs and your time. You see what an hour would earn, and what to ask for if it is too low.",
+  ],
+  [
     "Can customers see my costs?",
     "No. A quote or invoice shows what is included and the price. Your costs, hours and hourly goal are only for you.",
   ],

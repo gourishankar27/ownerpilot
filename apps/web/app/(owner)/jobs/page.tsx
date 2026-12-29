@@ -26,6 +26,9 @@ export default async function JobsPage() {
       <Link className="op-button" href="/jobs/new">
         Price a new job
       </Link>
+      <Link className="op-button op-button-plain" href="/jobs/check">
+        Should I take this job?
+      </Link>
       {jobs.length ? null : <SampleButton profile={profile} />}
     </Screen>
   );

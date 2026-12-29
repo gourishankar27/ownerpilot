@@ -59,6 +59,22 @@ export function owedText({ owed, invoice }: Job) {
   return invoice?.sentAt ? due : `${due}, not sent yet`;
 }
 
+/** What an hour really made over all finished jobs, or null without any. */
+export function realHourly(jobs: Job[]) {
+  const done = jobs.flatMap((job) =>
+    job.result && job.result.minutes > 0 && !job.isSample
+      ? [job.result.profit]
+      : [],
+  );
+  if (!done.length) return null;
+  const sum = (key: "profitCents" | "minutes") =>
+    done.reduce((total, profit) => total + profit[key], 0);
+  return {
+    hourlyCents: Math.round((sum("profitCents") * 60) / sum("minutes")),
+    jobs: done.length,
+  };
+}
+
 export function productItem(product: PricedProduct): WorkItem {
   return {
     href: `/products/${product.id}`,
