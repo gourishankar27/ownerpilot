@@ -24,7 +24,7 @@ export default function MarketingPage() {
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link href="/dashboard">
-              <Button>Open the demo workspace</Button>
+              <Button>Sign in</Button>
             </Link>
             <Link href="/auth/sign-up">
               <Button variant="secondary">Create your account</Button>

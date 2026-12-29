@@ -11,13 +11,15 @@ import { MarginChart } from "@/components/margin-chart";
 import { QuickAddEntries } from "@/components/quick-add-entries";
 import { RecurringObligationsManager } from "@/components/recurring-obligations-manager";
 import { getDashboardSnapshot, getMorningBrief } from "@/lib/api";
-import { getSession } from "@/lib/session";
+import { serverApi } from "@/lib/server-api";
+import { requireUser } from "@/lib/session";
 
 export default async function DashboardPage() {
-  const [dashboard, brief, session] = await Promise.all([
-    getDashboardSnapshot(),
-    getMorningBrief(),
-    getSession(),
+  const user = await requireUser();
+  const send = serverApi(user);
+  const [dashboard, brief] = await Promise.all([
+    getDashboardSnapshot(send),
+    getMorningBrief(send),
   ]);
 
   return (
@@ -39,10 +41,10 @@ export default async function DashboardPage() {
           </CardHeader>
         </Card>
 
-        {session?.user ? (
+        <div className="space-y-5">
           <Card className="space-y-4">
             <CardTitle className="text-2xl">
-              Signed in as {session.user.email}
+              Signed in as {user.email}
             </CardTitle>
             <CardDescription className="leading-7">
               Auth is live. You can create a fresh business workspace or keep
@@ -50,9 +52,8 @@ export default async function DashboardPage() {
               comes online.
             </CardDescription>
           </Card>
-        ) : (
           <CreateWorkspaceForm />
-        )}
+        </div>
       </section>
 
       <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">

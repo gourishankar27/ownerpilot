@@ -3,6 +3,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from conftest import authorization
+
 pytestmark = pytest.mark.integration
 
 
@@ -40,6 +42,11 @@ def test_legacy_api(database, method, path, payload):
     from api.main import app
 
     with TestClient(app) as client:
-        response = client.request(method, path, json=payload)
+        response = client.request(
+            method,
+            path,
+            json=payload,
+            headers=authorization(method, path, None, "test-user"),
+        )
     assert response.status_code == 200, response.text
     assert isinstance(response.json(), (dict, list))

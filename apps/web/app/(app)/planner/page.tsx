@@ -1,8 +1,11 @@
 import { Card, CardDescription, CardTitle } from "@ownerpilot/ui";
 
 import { ForecastLab } from "@/components/forecast-lab";
+import { requireUser } from "@/lib/session";
 
-export default function PlannerPage() {
+export default async function PlannerPage() {
+  await requireUser();
+
   return (
     <div className="space-y-6">
       <Card className="space-y-3">

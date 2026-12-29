@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button, Card, CardDescription, CardTitle } from "@ownerpilot/ui";
 import type { InvestigationResult } from "@ownerpilot/contracts";
 
-import { appEnv } from "@/lib/env";
+import { browserApi } from "@/lib/browser-api";
 import { fallbackInvestigation } from "@/lib/fallback-data";
 
 export function InvestigationConsole() {
@@ -19,7 +19,7 @@ export function InvestigationConsole() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${appEnv.apiBaseUrl}/api/investigations`, {
+      const response = await browserApi("/api/investigations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question }),

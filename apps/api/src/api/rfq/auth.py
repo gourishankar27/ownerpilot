@@ -29,12 +29,13 @@ class Identity:
             )
 
 
-def authenticate(request: Request, authorization: str = Header(default="")) -> Identity:
+def verified_claims(request: Request, authorization: str) -> dict:
+    """Check the short-lived token the web server signs for one method and path."""
     secret = settings().auth_secret
     if len(secret) < 32:
         raise HTTPException(
             503,
-            "RFQ authentication is not configured. Set RFQ_AUTH_SECRET on web and API.",
+            "API authentication is not configured. Set RFQ_AUTH_SECRET on web and API.",
         )
     try:
         scheme, token = authorization.split(" ", 1)
@@ -57,11 +58,25 @@ def authenticate(request: Request, authorization: str = Header(default="")) -> I
         if claims["method"] != request.method or claims["path"] != request.url.path:
             raise ValueError
         user = claims["sub"]
-        workspace = str(UUID(claims["workspace"]))
         if not isinstance(user, str) or not user or len(user) > 200:
             raise ValueError
     except (ValueError, KeyError, TypeError, AttributeError):
-        raise HTTPException(401, "Valid authenticated RFQ session required.") from None
+        raise HTTPException(401, "Valid authenticated session required.") from None
+    return claims
+
+
+def require_user(request: Request, authorization: str = Header(default="")) -> str:
+    """Require a signed-in user, for routes that do not name a workspace."""
+    return verified_claims(request, authorization)["sub"]
+
+
+def authenticate(request: Request, authorization: str = Header(default="")) -> Identity:
+    claims = verified_claims(request, authorization)
+    user = claims["sub"]
+    try:
+        workspace = str(UUID(claims["workspace"]))
+    except (ValueError, KeyError, TypeError, AttributeError):
+        raise HTTPException(401, "Valid authenticated session required.") from None
     with connection() as conn:
         membership = conn.execute(
             "select role from public.workspace_members where workspace_id=%s and user_id=%s",
