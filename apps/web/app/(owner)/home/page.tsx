@@ -1,19 +1,31 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
-import type { Job, Nudge, PricedProduct, Review } from "@ownerpilot/contracts";
+import type {
+  Job,
+  Nudge,
+  Outlook,
+  PricedProduct,
+  Review,
+} from "@ownerpilot/contracts";
 
 import { OwnerNav } from "@/components/owner/nav";
 import { NextStep } from "@/components/owner/next-step";
 import { NudgeCard } from "@/components/owner/nudges";
 import { SampleButton } from "@/components/owner/sample-button";
+import { SlowCard } from "@/components/owner/outlook";
 import { Screen, Tip } from "@/components/owner/screen";
 import { WeekCard } from "@/components/owner/summary";
 import { WorkList } from "@/components/owner/work-list";
 import { OwedCard } from "@/components/owner/owed";
 import { todayIn } from "@/lib/owner/dates";
 import { jobItem, productItem, urgency } from "@/lib/owner/items";
-import { loadList, loadSummary, requireProfile } from "@/lib/owner/server";
+import {
+  loadList,
+  loadSummary,
+  loadWork,
+  requireProfile,
+} from "@/lib/owner/server";
 
 export default async function HomePage() {
   const profile = await requireProfile();
@@ -27,6 +39,7 @@ export default async function HomePage() {
     : (await loadList<Job>("/jobs")).filter(
         (job) => job.owed || (job.stage !== "done" && job.stage !== "lost"),
       );
+  const outlook = await loadWork<Outlook>("/outlook");
   const nudges = selling ? [] : await loadList<Nudge>("/nudges");
   const next = [...jobs].sort((a, b) => urgency(b) - urgency(a))[0];
   const items = selling
@@ -56,6 +69,7 @@ export default async function HomePage() {
         </Link>
       ) : null}
       <OwedCard jobs={jobs} />
+      {outlook ? <SlowCard outlook={outlook} /> : null}
       <WeekCard week={week} />
       <NudgeCard nudges={nudges} />
       <section className="op-card flex flex-col gap-3">

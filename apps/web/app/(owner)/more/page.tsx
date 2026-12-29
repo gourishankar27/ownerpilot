@@ -75,6 +75,10 @@ const questions = [
     "Open Home and tap “Your week”, or “How your week went” below. You see what you made, what each hour earned, what you spent and what came in. Tap Month or Year for more, and the arrows to look back. The year has a PDF for your tax pro.",
   ],
   [
+    "Which months are busy or slow for me?",
+    "Open “Your months ahead” below. After 3 months the app warns you when a month looks slow. After a year it shows your busy and slow months before they come. Add jobs you did before to get there sooner.",
+  ],
+  [
     "How much should I keep for tax?",
     "Nobody takes tax out of what customers pay you, so a bill comes later. Open “Money to keep for tax” below. It suggests a share of what you made and keeps count of what you put aside. It is a suggestion, not tax advice.",
   ],
@@ -140,6 +144,10 @@ export default async function MorePage() {
           href="/summary/week"
         >
           How your week went
+          <ChevronRight aria-hidden="true" size={20} />
+        </Link>
+        <Link className="op-row op-line min-h-[58px] font-bold" href="/months">
+          Your months ahead
           <ChevronRight aria-hidden="true" size={20} />
         </Link>
         <Link className="op-row op-line min-h-[58px] font-bold" href="/tax">

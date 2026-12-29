@@ -304,6 +304,39 @@ export type Summary = {
   firstOn: string | null;
 };
 
+/** This month so far, next to what is usual by this day. */
+export type Pace = {
+  startsOn: string;
+  madeCents: number;
+  /** Work customers said yes to for the rest of the month. */
+  bookedJobs: number;
+  bookedCents: number;
+  usualCents: number;
+  slow: boolean;
+};
+
+export type MonthAhead = {
+  startsOn: string;
+  /** The same month the last time it was over. */
+  lastYear: Totals;
+  level: "busy" | "usual" | "slow";
+  /** The biggest costs of that month. */
+  spent: Cost[];
+  bookedJobs: number;
+  bookedCents: number;
+};
+
+export type Outlook = {
+  /** Months before this one since the first work, and how many each part needs. */
+  monthsKnown: number;
+  forAlerts: number;
+  forPlanner: number;
+  thisMonth: Pace;
+  nextIsSlow: boolean;
+  /** The next twelve months. Empty until there is a year to go by. */
+  ahead: MonthAhead[];
+};
+
 /** What to keep for one year's tax. A suggestion, not a tax estimate. */
 export type TaxYear = {
   year: number;

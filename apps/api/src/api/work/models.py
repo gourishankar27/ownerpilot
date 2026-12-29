@@ -388,6 +388,40 @@ class Summary(Model):
     first_on: date | None
 
 
+class Pace(Model):
+    """This month so far, next to what is usual by this day."""
+
+    starts_on: date
+    made_cents: int
+    # Work customers said yes to for the rest of the month.
+    booked_jobs: int
+    booked_cents: int
+    usual_cents: int
+    slow: bool
+
+
+class MonthAhead(Model):
+    starts_on: date
+    # The same month the last time it was over.
+    last_year: Totals
+    level: Literal["busy", "usual", "slow"]
+    # The biggest costs of that month.
+    spent: list[Spent]
+    booked_jobs: int
+    booked_cents: int
+
+
+class Outlook(Model):
+    # Months before this one since the first work, and how many each part needs.
+    months_known: int
+    for_alerts: int
+    for_planner: int
+    this_month: Pace
+    next_is_slow: bool
+    # The next twelve months. Empty until there is a year to go by.
+    ahead: list[MonthAhead]
+
+
 class TaxPercent(Model):
     percent: Annotated[int, Field(ge=5, le=60)]
 
