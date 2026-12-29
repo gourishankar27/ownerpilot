@@ -44,11 +44,11 @@ const dayOf = (time: string, timeZone: string) =>
 function PaidCard({
   plan,
   timeZone,
-  canChange,
+  inApp,
 }: {
   plan: Plan;
   timeZone: string;
-  canChange: boolean;
+  inApp: boolean;
 }) {
   const day = plan.until ? dayOf(plan.until, timeZone) : null;
   return (
@@ -65,14 +65,14 @@ function PaidCard({
             ? `You canceled. Everything works until ${day}. After that you are on the free plan, and nothing you saved is deleted.`
             : `Your plan is paid by the ${plan.every}. It renews on ${day}.`}
       </p>
-      {canChange ? (
+      <div className={inApp ? "op-only-browser" : undefined}>
         <PayButton
           look={plan.cardFailed ? "main" : "plain"}
           path="/plan/change"
         >
           {plan.cardFailed ? "Check my card" : "Change or cancel"}
         </PayButton>
-      ) : null}
+      </div>
     </section>
   );
 }
@@ -108,12 +108,16 @@ function FreeCard({ plan }: { plan: Plan }) {
   );
 }
 
-function Offer({ plan }: { plan: Plan }) {
+/** Hidden inside the Android app: Google Play has its own rules for selling there. */
+function Offer({ plan, inApp }: { plan: Plan; inApp: boolean }) {
   const month = plan.prices.find((price) => price.every === "month");
   const year = plan.prices.find((price) => price.every === "year");
   const saved = month && year ? month.cents * 12 - year.cents : 0;
   return (
-    <section aria-label="The paid plan" className="op-card flex flex-col gap-3">
+    <section
+      aria-label="The paid plan"
+      className={`op-card flex flex-col gap-3 ${inApp ? "op-only-browser" : ""}`}
+    >
       <h2 className="op-num text-[26px] leading-tight">Get everything</h2>
       <Points
         points={[
@@ -180,15 +184,11 @@ export default async function PlanPage({
       ) : null}
       {paid && !plan.paid ? <WaitForPlan /> : null}
       {plan.paid ? (
-        <PaidCard
-          canChange={!android}
-          plan={plan}
-          timeZone={profile.timeZone}
-        />
+        <PaidCard inApp={android} plan={plan} timeZone={profile.timeZone} />
       ) : (
         <FreeCard plan={plan} />
       )}
-      {plan.paid || paid || android ? null : <Offer plan={plan} />}
+      {plan.paid || paid ? null : <Offer inApp={android} plan={plan} />}
       <Tip>
         What you saved is always yours. On any plan you can open, share and
         delete it.

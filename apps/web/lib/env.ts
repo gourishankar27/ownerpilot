@@ -27,5 +27,11 @@ export const appEnv = {
   /** Whether new people must open a link in an email first. Needs a server that can email. */
   confirmEmail: env.CONFIRM_EMAIL === "true",
   supportEmail: env.SUPPORT_EMAIL ?? "",
+  androidPackage: env.ANDROID_PACKAGE ?? "app.ownerpilot",
+  /** SHA-256 fingerprints of the keys the Android app is signed with. */
+  androidCertificates: (env.ANDROID_CERTIFICATES ?? "")
+    .split(",")
+    .map((print) => print.trim())
+    .filter(Boolean),
   showOlderTools: env.SHOW_OLDER_TOOLS !== "false",
 };

@@ -24,6 +24,7 @@ const env = {
   ANTHROPIC_BASE_URL: `http://127.0.0.1:${aiPort}`,
   // And one for Stripe. No limits here: the API tests cover them.
   APP_URL: webUrl,
+  ANDROID_CERTIFICATES: "AA:BB, CC:DD",
   STRIPE_SECRET_KEY: "sk_test_only",
   STRIPE_WEBHOOK_SECRET: "whsec_test",
   STRIPE_PRICE_MONTH: "price_month",

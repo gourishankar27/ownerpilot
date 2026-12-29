@@ -1,0 +1,33 @@
+name: Android
+
+on:
+  pull_request:
+    paths: ["apps/android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-version:
+    name: Android test version
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew lintDebug assembleDebug
+      # Unsigned and with a made-up address: only proves that a release still builds.
+      - run: ./gradlew assembleRelease -Pownerpilot.address=https://app.example.com
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ownerpilot-test-version
+          path: apps/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
