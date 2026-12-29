@@ -16,9 +16,11 @@ function reminder(job: Job, profile: Profile) {
   const ask =
     owed.kind === "deposit"
       ? `To book ${job.title}, could you send the ${amount} deposit?`
-      : owed.daysLate
-        ? `A friendly reminder that ${amount} for ${job.title} was due on ${longDate(owed.dueOn!)}. Could you send it this week? If you already did, thank you!`
-        : `A friendly reminder that ${amount} for ${job.title} is due on ${longDate(owed.dueOn!)}.`;
+      : owed.kind === "job"
+        ? `Thank you for having me for ${job.title}! The total left to pay is ${amount}.`
+        : owed.daysLate
+          ? `A friendly reminder that ${amount} for ${job.title} was due on ${longDate(owed.dueOn!)}. Could you send it this week? If you already did, thank you!`
+          : `A friendly reminder that ${amount} for ${job.title} is due on ${longDate(owed.dueOn!)}.`;
   return `${hello} ${ask}\n\nThank you,\n${profile.businessName}`;
 }
 
@@ -38,7 +40,9 @@ export default async function RemindPage({
       title={
         job.owed.kind === "deposit"
           ? "Ask for the deposit"
-          : "Send a friendly reminder"
+          : job.owed.kind === "job"
+            ? "Ask to be paid"
+            : "Send a friendly reminder"
       }
       trade={profile.trade}
     >

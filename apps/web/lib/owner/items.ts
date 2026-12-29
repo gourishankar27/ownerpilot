@@ -17,7 +17,9 @@ export function jobItem(job: Job): WorkItem {
     href: `/jobs/${job.id}`,
     title: job.title,
     detail: [
-      stageText[job.stage],
+      job.result
+        ? `Finished, you made ${money(job.result.profit.profitCents)}`
+        : stageText[job.stage],
       job.customerName && `for ${job.customerName}`,
     ]
       .filter(Boolean)
@@ -31,6 +33,7 @@ export function jobItem(job: Job): WorkItem {
 export function urgency(job: Job) {
   if (job.owed?.daysLate) return 1000 + job.owed.daysLate;
   if (job.invoice && !job.invoice.sentAt && job.owed) return 4;
+  if (job.owed?.kind === "job") return 4;
   if (job.owed?.kind === "deposit") return 3;
   if (job.stage === "priced") return 2;
   return job.owed ? 0 : 1;
@@ -44,6 +47,7 @@ export function byDue(a: Job, b: Job) {
 export function owedText({ owed, invoice }: Job) {
   if (!owed) return "";
   if (owed.kind === "deposit") return "Deposit to book";
+  if (owed.kind === "job") return "Finished, no invoice yet";
   if (owed.daysLate)
     return `${owed.daysLate} ${owed.daysLate === 1 ? "day" : "days"} late`;
   const due = `Due ${shortDate(owed.dueOn!)}`;
@@ -54,7 +58,9 @@ export function productItem(product: PricedProduct): WorkItem {
   return {
     href: `/products/${product.id}`,
     title: product.name,
-    detail: "Price for each one",
+    detail: product.profit
+      ? `${product.sold} sold, you made ${money(product.profit.profitCents)}`
+      : "Price for each one",
     amount: money(product.priceCents),
     sample: product.isSample,
   };

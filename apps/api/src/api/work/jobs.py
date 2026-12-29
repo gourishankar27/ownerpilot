@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from .db import Account, account
 from .models import Done, Job, JobInput, Owed, StageInput
+from .profit import work_out
 
 router = APIRouter(prefix="/api/work/jobs")
 
@@ -21,16 +22,22 @@ JOBS = """
         to_jsonb(q) as quote,
         to_jsonb(i) - 'details' || jsonb_build_object('last_reminder_at',
             (select max(r.sent_at) from work.reminders r where r.job_id = i.job_id))
-            as invoice
+            as invoice,
+        to_jsonb(d) || jsonb_build_object('costs', coalesce(
+            (select jsonb_agg(jsonb_build_object('label', c.label, 'cents', c.cents)
+                              order by c.position)
+             from work.job_real_costs c where c.job_id = d.job_id), '[]'::jsonb))
+            as result
     from work.jobs j
     left join work.quotes q on q.job_id = j.id
     left join work.invoices i on i.job_id = j.id
+    left join work.job_results d on d.job_id = j.id
     where j.workspace_id = %s
 """
 
 
 def what_is_owed(row: dict, paid: int, today: date) -> Owed | None:
-    """The unpaid part of the invoice, or the agreed deposit."""
+    """The unpaid part of the invoice or finished job, or the agreed deposit."""
     invoice, quote = row["invoice"], row["quote"]
     if invoice:
         left = invoice["total_cents"] - paid
@@ -38,6 +45,10 @@ def what_is_owed(row: dict, paid: int, today: date) -> Owed | None:
         if left > 0:
             late = max(0, (today - due).days)
             return Owed(kind="invoice", cents=left, due_on=due, days_late=late)
+    elif row["stage"] == "done":
+        left = row["price_cents"] - paid
+        if left > 0:
+            return Owed(kind="job", cents=left, due_on=None, days_late=0)
     elif quote and row["stage"] == "working":
         left = quote["deposit_cents"] - paid
         if left > 0:
@@ -52,6 +63,15 @@ def to_job(row: dict, today: date) -> Job:
         if row[key]:
             number = "SAMPLE" if row["is_sample"] else row[key]["number"]
             row[key]["number"] = f"{letters}-{number}"
+    if result := row["result"]:
+        charged = (
+            row["invoice"]["total_cents"] if row["invoice"] else row["price_cents"]
+        )
+        result["profit"] = work_out(
+            income=charged + result["extra_cents"],
+            costs=sum(cost["cents"] for cost in result["costs"]),
+            minutes=result["minutes"],
+        )
     return Job(**row, paid_cents=paid, owed=owed)
 
 
@@ -157,7 +177,9 @@ def update_job(job_id: UUID, body: JobInput, me: Account = Depends(account)):
 
 @router.post("/{job_id}/stage", response_model=Job)
 def move_job(job_id: UUID, body: StageInput, me: Account = Depends(account)):
-    lock_job(me, job_id)
+    job = lock_job(me, job_id)
+    if job["stage"] == "done":
+        raise HTTPException(409, "This job is finished. Open it again first.")
     if body.stage != "working" and me.one(
         "select 1 as found from work.invoices where job_id = %s", job_id
     ):
