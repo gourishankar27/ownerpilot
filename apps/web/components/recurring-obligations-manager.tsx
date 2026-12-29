@@ -74,7 +74,7 @@ export function RecurringObligationsManager({
     });
 
     if (!response.ok) {
-      setMessage("Unable to save that recurring obligation right now.");
+      setMessage("That bill was not saved. Please try again.");
       setIsSubmitting(false);
       return;
     }
@@ -106,7 +106,7 @@ export function RecurringObligationsManager({
     );
 
     if (!response.ok) {
-      setMessage("Unable to update that bill status right now.");
+      setMessage("That bill was not marked as paid. Please try again.");
       return;
     }
 

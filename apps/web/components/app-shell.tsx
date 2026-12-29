@@ -17,7 +17,6 @@ export function AppShell({
     { href: "/planner", label: "Forecast Lab" },
     { href: "/reorder", label: "Reorder Plan" },
     { href: "/actions", label: "Action Center" },
-    { href: "/ask", label: "Ask OwnerPilot" },
   ];
 
   return (

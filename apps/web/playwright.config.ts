@@ -2,6 +2,8 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
+  // The app tests start their own servers: see playwright.app.config.ts.
+  testIgnore: "app/**",
   timeout: 90000,
   workers: 1,
   use: {

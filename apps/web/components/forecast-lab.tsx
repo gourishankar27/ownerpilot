@@ -31,30 +31,52 @@ export function ForecastLab() {
   const [loading, setLoading] = useState<
     "forecast" | "scenario" | "scheduler" | null
   >(null);
+  const [failed, setFailed] = useState(false);
 
   async function handleForecast() {
     setLoading("forecast");
-    const result = await runForecast(metric, horizon);
-    setForecast(result);
+    setFailed(false);
+    try {
+      setForecast(await runForecast(metric, horizon));
+    } catch {
+      setFailed(true);
+    }
     setLoading(null);
   }
 
   async function handleScenario() {
     setLoading("scenario");
-    const result = await runScenario(scenarioInput);
-    setScenario(result);
+    setFailed(false);
+    try {
+      setScenario(await runScenario(scenarioInput));
+    } catch {
+      setFailed(true);
+    }
     setLoading(null);
   }
 
   async function handleScheduler() {
     setLoading("scheduler");
-    const result = await runScheduler();
-    setSchedulerRun(result);
+    setFailed(false);
+    try {
+      setSchedulerRun(await runScheduler());
+    } catch {
+      setFailed(true);
+    }
     setLoading(null);
   }
 
   return (
     <div className="space-y-5">
+      {failed ? (
+        <p
+          className="rounded-2xl bg-rose-100 px-4 py-3 text-sm text-rose-700"
+          role="alert"
+        >
+          That did not run. Any result below is from an earlier run. Please try
+          again.
+        </p>
+      ) : null}
       <div className="grid gap-5 xl:grid-cols-2">
         <Card className="space-y-4">
           <CardTitle>Forecast studio</CardTitle>

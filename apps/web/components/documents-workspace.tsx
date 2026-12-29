@@ -39,7 +39,7 @@ export function DocumentsWorkspace({
     });
 
     if (!response.ok) {
-      setMessage("Unable to store that document right now.");
+      setMessage("That document was not saved. Please try again.");
       setIsUploading(false);
       return;
     }

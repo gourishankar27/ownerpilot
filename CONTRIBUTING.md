@@ -6,7 +6,7 @@ Thanks for contributing. This project is being built in public and is organized 
 
 - Do not commit raw private business data.
 - Prefer additive, well-scoped changes over broad rewrites.
-- Keep the India-first pharmacy demo authentic, but keep the underlying domain model reusable for other SMBs.
+- Keep the US demo business believable, and keep the underlying model reusable for any kind of work.
 - For new features, update docs and sample data expectations alongside the code.
 
 ## Getting started

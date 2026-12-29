@@ -55,7 +55,7 @@ export function ImportUploader() {
     });
 
     if (!response.ok) {
-      setMessage("Unable to confirm this import right now.");
+      setMessage("That import was not saved. Please try again.");
       setIsConfirming(false);
       return;
     }

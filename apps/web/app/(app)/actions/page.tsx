@@ -10,7 +10,7 @@ export default async function ActionsPage() {
   const actionCenter = await getActionCenter(send);
   const initialActionId = actionCenter.items[0]?.id;
   const initialDraft = initialActionId
-    ? await draftAction(initialActionId, send)
+    ? await draftAction(initialActionId, send).catch(() => null)
     : null;
 
   return (
