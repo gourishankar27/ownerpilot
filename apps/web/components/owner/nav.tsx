@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, CircleHelp, HandCoins, House, Package } from "lucide-react";
+import {
+  Briefcase,
+  CircleHelp,
+  HandCoins,
+  House,
+  MessageCircle,
+  Package,
+} from "lucide-react";
 
 import type { Profile } from "@ownerpilot/contracts";
 
@@ -21,6 +28,7 @@ export function OwnerNav({ sells }: { sells: Profile["sells"] }) {
           { href: "/jobs", label: "Jobs", Icon: Briefcase },
           { href: "/owed", label: "Owed", Icon: HandCoins },
         ]),
+    { href: "/ask", label: "Ask", Icon: MessageCircle },
     { href: "/more", label: "More", Icon: CircleHelp },
   ];
   return (

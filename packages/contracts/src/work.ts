@@ -221,3 +221,24 @@ export type Sale = {
   costs: Cost[];
   profit: Profit;
 };
+
+/** Everything finished or sold in a stretch of days, together. */
+export type Totals = {
+  startsOn: string;
+  jobs: number;
+  sold: number;
+  profit: Profit;
+};
+
+export type Numbers = {
+  thisMonth: Totals;
+  lastMonth: Totals;
+  thisYear: Totals;
+  /** What paid the most for each hour, up to three. */
+  best: {
+    kind: "job" | "product";
+    id: string;
+    title: string;
+    profit: Profit;
+  }[];
+};

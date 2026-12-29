@@ -27,7 +27,8 @@ All notable changes to OwnerPilot are documented in this file.
 - A page that cannot load now says so and offers to try again. It used to show sample
   numbers that looked real. A save that fails, including while offline, now says that
   nothing was saved.
-- Ask OwnerPilot is out of the menu until it is ready, and `/ask` opens the dashboard.
+- Ask answers common questions, such as what was made this month, from the saved numbers.
+- “Should I take this job?” checks a price the customer named against the hourly goal.
 
 ### Fixed
 

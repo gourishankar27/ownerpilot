@@ -8,6 +8,7 @@ from .jobs import router as jobs_router
 from .finish import router as finish_router
 from .miles import router as miles_router
 from .models import Profile, ProfileInput
+from .numbers import router as numbers_router
 from .payments import router as payments_router
 from .papers import router as papers_router
 from .photos import router as photos_router
@@ -28,6 +29,7 @@ router.include_router(tasks_router)
 router.include_router(photos_router)
 router.include_router(miles_router)
 router.include_router(templates_router)
+router.include_router(numbers_router)
 
 NOT_SET_UP = HTTPException(404, "Finish setting up your business first.")
 
