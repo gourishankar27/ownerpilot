@@ -66,6 +66,8 @@ def repo_root() -> Path:
 
 DEMO_DIR = repo_root() / "data" / "demo"
 
+DATE_FIELDS = {"date", "occurred_on", "due_date", "expires_on"}
+
 REQUIRED_FIELDS: dict[str, set[str]] = {
     "sales": {"date", "sku", "amount_inr"},
     "purchases": {"date", "supplier_name", "sku", "amount_inr"},
@@ -117,9 +119,9 @@ def ensure_operational_schema(cursor: psycopg.Cursor) -> None:
             id uuid primary key default gen_random_uuid(),
             name varchar(160) not null,
             slug varchar(160) not null unique,
-            market varchar(64) not null default 'india',
-            industry varchar(64) not null default 'pharmacy',
-            base_currency varchar(8) not null default 'INR',
+            market varchar(64) not null default 'us',
+            industry varchar(64) not null default 'small_business',
+            base_currency varchar(8) not null default 'USD',
             created_at timestamptz not null default now(),
             updated_at timestamptz not null default now()
         )
@@ -318,7 +320,7 @@ def ensure_workspace(cursor: psycopg.Cursor) -> dict[str, Any]:
     cursor.execute(
         """
         insert into business_workspaces (id, name, slug, market, industry, base_currency)
-        values (%s, %s, %s, 'india', 'pharmacy', 'INR')
+        values (%s, %s, %s, 'us', 'bakery', 'USD')
         on conflict (slug) do nothing
         returning id, name, slug
         """,
@@ -345,12 +347,12 @@ def parse_iso_date(value: str) -> date:
     return datetime.strptime(value, "%Y-%m-%d").date()
 
 
-def format_inr_short(amount: float) -> str:
-    if amount >= 100000:
-        return f"₹{amount / 100000:.2f}L"
+def format_usd_short(amount: float) -> str:
+    if amount >= 1_000_000:
+        return f"${amount / 1_000_000:.2f}M"
     if amount >= 1000:
-        return f"₹{amount / 1000:.1f}K"
-    return f"₹{amount:,.0f}"
+        return f"${amount / 1000:.1f}K"
+    return f"${amount:,.0f}"
 
 
 def normalize_status(value: str | None) -> str:
@@ -385,7 +387,8 @@ def to_float(value: Any, default: float = 0) -> float:
     if isinstance(value, (float, int)):
         return float(value)
     if isinstance(value, str):
-        stripped = value.strip()
+        # US spreadsheets commonly export amounts as "$1,234.50".
+        stripped = value.strip().replace("$", "").replace(",", "")
         if not stripped:
             return default
         try:
@@ -405,7 +408,7 @@ def to_int(value: Any, default: int = 0) -> int:
     if isinstance(value, float):
         return int(round(value))
     if isinstance(value, str):
-        stripped = value.strip()
+        stripped = value.strip().replace(",", "")
         if not stripped:
             return default
         try:
@@ -622,7 +625,7 @@ def guarded_sql_insight(
         if not rows:
             return "No sales rows are available yet for a top-product summary."
         summary = ", ".join(
-            f"{row['sku']} ({format_inr_short(to_float(row['revenue']))})"
+            f"{row['sku']} ({format_usd_short(to_float(row['revenue']))})"
             for row in rows
         )
         return f"Top selling SKUs by revenue are {summary}."
@@ -645,7 +648,7 @@ def guarded_sql_insight(
         if not rows:
             return "No expense rows are available yet for category analysis."
         summary = ", ".join(
-            f"{row['category']} ({format_inr_short(to_float(row['expense_total']))})"
+            f"{row['category']} ({format_usd_short(to_float(row['expense_total']))})"
             for row in rows
         )
         return f"Highest expense categories right now are {summary}."
@@ -728,7 +731,7 @@ def seed_demo_workspace_data(
             "delete from scheduler_runs where workspace_id = %s", (workspace_id,)
         )
 
-    products_path = DEMO_DIR / "pharmacy-products.csv"
+    products_path = DEMO_DIR / "bakery-products.csv"
     with products_path.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
         for row in reader:
@@ -747,7 +750,7 @@ def seed_demo_workspace_data(
                 (
                     row["name"],
                     row["category"],
-                    to_float(row["unit_price_inr"]),
+                    to_float(row["unit_price_usd"]),
                     to_int(row["quantity_on_hand"]),
                     row.get("expires_on") or None,
                     workspace_id,
@@ -777,13 +780,13 @@ def seed_demo_workspace_data(
                     row["sku"],
                     row["name"],
                     row["category"],
-                    to_float(row["unit_price_inr"]),
+                    to_float(row["unit_price_usd"]),
                     to_int(row["quantity_on_hand"]),
                     row.get("expires_on") or None,
                 ),
             )
 
-    sales_path = DEMO_DIR / "pharmacy-sales.csv"
+    sales_path = DEMO_DIR / "bakery-sales.csv"
     with sales_path.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
         for row in reader:
@@ -798,7 +801,7 @@ def seed_demo_workspace_data(
                     workspace_id,
                     row["date"],
                     row["sku"],
-                    to_float(row["revenue_inr"]),
+                    to_float(row["revenue_usd"]),
                 ),
             )
             if cursor.fetchone() is not None:
@@ -826,12 +829,12 @@ def seed_demo_workspace_data(
                     row.get("product_name"),
                     row.get("category"),
                     to_int(row.get("qty"), 1),
-                    to_float(row.get("revenue_inr")),
+                    to_float(row.get("revenue_usd")),
                     to_float(row.get("margin_pct"), 0),
                 ),
             )
 
-    purchases_path = DEMO_DIR / "pharmacy-purchases.csv"
+    purchases_path = DEMO_DIR / "bakery-purchases.csv"
     with purchases_path.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
         for row in reader:
@@ -846,7 +849,7 @@ def seed_demo_workspace_data(
                     workspace_id,
                     row["date"],
                     row["sku"],
-                    to_float(row["amount_inr"]),
+                    to_float(row["amount_usd"]),
                 ),
             )
             if cursor.fetchone() is not None:
@@ -871,11 +874,11 @@ def seed_demo_workspace_data(
                     row["supplier"],
                     row["sku"],
                     to_int(row["quantity"]),
-                    to_float(row["amount_inr"]),
+                    to_float(row["amount_usd"]),
                 ),
             )
 
-    expenses_path = DEMO_DIR / "pharmacy-expenses.csv"
+    expenses_path = DEMO_DIR / "bakery-expenses.csv"
     with expenses_path.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
         for row in reader:
@@ -890,7 +893,7 @@ def seed_demo_workspace_data(
                     workspace_id,
                     row["date"],
                     row["label"],
-                    to_float(row["amount_inr"]),
+                    to_float(row["amount_usd"]),
                 ),
             )
             if cursor.fetchone() is not None:
@@ -912,12 +915,12 @@ def seed_demo_workspace_data(
                     workspace_id,
                     row["label"],
                     row["category"],
-                    to_float(row["amount_inr"]),
+                    to_float(row["amount_usd"]),
                     row["date"],
                 ),
             )
 
-    recurring_path = DEMO_DIR / "pharmacy-recurring-obligations.csv"
+    recurring_path = DEMO_DIR / "bakery-recurring-obligations.csv"
     with recurring_path.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
         for row in reader:
@@ -955,14 +958,14 @@ def seed_demo_workspace_data(
                     workspace_id,
                     row["label"],
                     row["category"],
-                    to_float(row["amount_inr"]),
+                    to_float(row["amount_usd"]),
                     row["due_date"],
                     normalize_recurrence(row["recurrence"]),
                     normalize_status(row.get("status")),
                 ),
             )
 
-    for document in load_json("pharmacy-documents.json"):
+    for document in load_json("bakery-documents.json"):
         cursor.execute(
             """
             select id
@@ -1229,6 +1232,9 @@ def infer_mappings(import_type: str, columns: list[str]) -> dict[str, str]:
             "product_name": "name",
             "category": "category",
             "qty": "quantity",
+            "revenue_usd": "amount_inr",
+            "revenue": "amount_inr",
+            "amount": "amount_inr",
             "revenue_inr": "amount_inr",
             "margin_pct": "margin_pct",
         },
@@ -1237,12 +1243,17 @@ def infer_mappings(import_type: str, columns: list[str]) -> dict[str, str]:
             "supplier": "supplier_name",
             "sku": "sku",
             "quantity": "quantity",
+            "amount_usd": "amount_inr",
+            "amount": "amount_inr",
             "amount_inr": "amount_inr",
         },
         "products": {
             "sku": "sku",
             "name": "name",
             "category": "category",
+            "unit_price_usd": "unit_price_inr",
+            "unit_price": "unit_price_inr",
+            "price": "unit_price_inr",
             "unit_price_inr": "unit_price_inr",
             "quantity_on_hand": "quantity_on_hand",
             "expires_on": "expires_on",
@@ -1251,11 +1262,15 @@ def infer_mappings(import_type: str, columns: list[str]) -> dict[str, str]:
             "date": "occurred_on",
             "label": "label",
             "category": "category",
+            "amount_usd": "amount_inr",
+            "amount": "amount_inr",
             "amount_inr": "amount_inr",
         },
         "recurring_obligations": {
             "label": "label",
             "category": "category",
+            "amount_usd": "amount_inr",
+            "amount": "amount_inr",
             "amount_inr": "amount_inr",
             "due_date": "due_date",
             "recurrence": "recurrence",
@@ -1270,6 +1285,16 @@ def infer_mappings(import_type: str, columns: list[str]) -> dict[str, str]:
         source: mapping.get(alias, "review_manually")
         for source, alias in normalized.items()
     }
+
+
+def normalize_date_text(value: str) -> str:
+    """Store US-style dates (M/D/YYYY) as ISO; leave anything else unchanged."""
+    for pattern in ("%Y-%m-%d", "%m/%d/%Y", "%m/%d/%y"):
+        try:
+            return datetime.strptime(value.strip(), pattern).date().isoformat()
+        except ValueError:
+            continue
+    return value
 
 
 def coerce_json_value(value: Any) -> Any:
@@ -1301,6 +1326,8 @@ def normalize_rows(
             coerced = coerce_json_value(raw_value)
             if coerced is None or coerced == "":
                 continue
+            if target in DATE_FIELDS and isinstance(coerced, str):
+                coerced = normalize_date_text(coerced)
             normalized[target] = coerced
         if normalized:
             records.append(normalized)
@@ -1325,7 +1352,12 @@ def preview_upload(
     required_fields = REQUIRED_FIELDS.get(import_type, set())
     missing_fields = sorted(required_fields.difference(inferred.values()))
     if missing_fields:
-        warnings.append("Missing canonical mappings: " + ", ".join(missing_fields))
+        warnings.append(
+            "Missing canonical mappings: "
+            + ", ".join(
+                field.replace("_inr", "_usd") for field in missing_fields
+            )
+        )
 
     preview = ImportPreview(
         importType=import_type,
@@ -2087,7 +2119,7 @@ def due_days(item: RecurringObligation) -> int:
 
 
 def format_action_amount(amount: float) -> str:
-    return f"₹{amount:,.0f}"
+    return f"${amount:,.0f}"
 
 
 def map_action_row(row: dict[str, Any]) -> ActionCenterItem:
@@ -2504,7 +2536,7 @@ def load_dashboard() -> dict[str, Any]:
         "stats": [
             {
                 "label": "Monthly revenue",
-                "value": format_inr_short(total_revenue),
+                "value": format_usd_short(total_revenue),
                 "delta": "Computed from imported and quick-added sales rows",
                 "tone": "positive" if total_revenue > 0 else "neutral",
             },
@@ -2516,13 +2548,13 @@ def load_dashboard() -> dict[str, Any]:
             },
             {
                 "label": "Bills due in 10 days",
-                "value": format_inr_short(total_due_soon),
+                "value": format_usd_short(total_due_soon),
                 "delta": due_labels,
                 "tone": "critical" if total_due_soon else "neutral",
             },
             {
                 "label": "Near-expiry inventory",
-                "value": format_inr_short(near_expiry_exposure),
+                "value": format_usd_short(near_expiry_exposure),
                 "delta": f"{near_expiry_count} lots inside 45-day watch window",
                 "tone": "warning" if near_expiry_count else "neutral",
             },
@@ -2536,9 +2568,9 @@ def load_dashboard() -> dict[str, Any]:
 
 def load_duckdb() -> duckdb.DuckDBPyConnection:
     conn = duckdb.connect()
-    expenses_path = (DEMO_DIR / "pharmacy-expenses.csv").as_posix()
-    recurring_path = (DEMO_DIR / "pharmacy-recurring-obligations.csv").as_posix()
-    products_path = (DEMO_DIR / "pharmacy-products.csv").as_posix()
+    expenses_path = (DEMO_DIR / "bakery-expenses.csv").as_posix()
+    recurring_path = (DEMO_DIR / "bakery-recurring-obligations.csv").as_posix()
+    products_path = (DEMO_DIR / "bakery-products.csv").as_posix()
     conn.execute(
         f"create or replace temp view expenses as select * from read_csv_auto('{expenses_path}')"
     )
@@ -2555,7 +2587,7 @@ def generate_briefing() -> BriefingResult:
     dashboard = load_dashboard()
     obligations = load_recurring_obligations()
     due_today = [
-        f"{item.label} — ₹{item.amountInr:,.0f}"
+        f"{item.label} — ${item.amountInr:,.0f}"
         for item in obligations
         if item.status != "paid" and item.dueDate <= date.today().isoformat()
     ]
@@ -2665,12 +2697,12 @@ def generate_investigation(question: str) -> InvestigationResult:
     evidence = [
         {
             "label": "Utility pressure",
-            "detail": f"Average utility burden is ₹{utility_avg:,.0f} this cycle.",
+            "detail": f"Average utility burden is ${utility_avg:,.0f} this cycle.",
             "source": "expense_entries.utilities",
         },
         {
             "label": "Supplier cash pressure",
-            "detail": f"₹{upcoming_supplier:,.0f} is the largest upcoming supplier obligation.",
+            "detail": f"${upcoming_supplier:,.0f} is the largest upcoming supplier obligation.",
             "source": "recurring_obligations.supplier",
         },
         {
@@ -2696,7 +2728,7 @@ def generate_investigation(question: str) -> InvestigationResult:
 
     summary = (
         "Profit pressure is mainly from rising operating costs and near-term supplier cash "
-        f"obligations while tracked revenue is {format_inr_short(revenue_total)}."
+        f"obligations while tracked revenue is {format_usd_short(revenue_total)}."
     )
     if avg_margin < 22:
         summary = (
@@ -2801,19 +2833,19 @@ def generate_forecast(metric: str, horizon: str) -> ForecastResult:
     if metric_key == "sales":
         projected_low = sales_avg * 0.94
         projected_high = sales_avg * seasonal_factor
-        baseline = f"Recent daily sales moving average: {format_inr_short(sales_avg)}"
-        projected_range = f"{format_inr_short(projected_low)} to {format_inr_short(projected_high)} per day"
+        baseline = f"Recent daily sales moving average: {format_usd_short(sales_avg)}"
+        projected_range = f"{format_usd_short(projected_low)} to {format_usd_short(projected_high)} per day"
         warnings = [
-            "Sales projection assumes similar OTC demand velocity.",
+            "Sales projection assumes similar walk-in demand velocity.",
             "Projection drops if near-expiry stock is not rotated faster.",
         ]
     elif metric_key == "purchases":
         projected_low = purchases_avg * 0.88
         projected_high = purchases_avg * 1.08
         baseline = (
-            f"Recent daily purchase moving average: {format_inr_short(purchases_avg)}"
+            f"Recent daily purchase moving average: {format_usd_short(purchases_avg)}"
         )
-        projected_range = f"{format_inr_short(projected_low)} to {format_inr_short(projected_high)} per day"
+        projected_range = f"{format_usd_short(projected_low)} to {format_usd_short(projected_high)} per day"
         warnings = [
             "Higher supplier dues may require staggered procurement.",
             "Underperforming lines should not be reordered at baseline pace.",
@@ -2822,9 +2854,9 @@ def generate_forecast(metric: str, horizon: str) -> ForecastResult:
         projected_low = recurring_due * 0.95
         projected_high = recurring_due * 1.1
         baseline = (
-            f"Current unpaid recurring obligations: {format_inr_short(recurring_due)}"
+            f"Current unpaid recurring obligations: {format_usd_short(recurring_due)}"
         )
-        projected_range = f"{format_inr_short(projected_low)} to {format_inr_short(projected_high)} in next {horizon_days} days"
+        projected_range = f"{format_usd_short(projected_low)} to {format_usd_short(projected_high)} in next {horizon_days} days"
         warnings = [
             "Utility and rent changes can widen this band quickly.",
             "Treat supplier obligations as high-priority cash events.",
@@ -2833,8 +2865,8 @@ def generate_forecast(metric: str, horizon: str) -> ForecastResult:
         cash_runway = sales_avg - purchases_avg - expenses_avg
         projected_low = cash_runway * 0.8
         projected_high = cash_runway * 1.15
-        baseline = f"Current daily cash delta baseline: {format_inr_short(cash_runway)}"
-        projected_range = f"{format_inr_short(projected_low)} to {format_inr_short(projected_high)} per day"
+        baseline = f"Current daily cash delta baseline: {format_usd_short(cash_runway)}"
+        projected_range = f"{format_usd_short(projected_low)} to {format_usd_short(projected_high)} per day"
         warnings = [
             "Cash projection assumes recurring dues are managed on time.",
             "Delayed supplier payment can protect cash short term but raise reorder risk.",
@@ -2847,7 +2879,7 @@ def generate_forecast(metric: str, horizon: str) -> ForecastResult:
         projectedRange=projected_range,
         assumptions=[
             "Moving-average baseline over recent transactional history.",
-            "Light seasonality uplift for short-horizon pharmacy demand.",
+            "Light seasonality uplift for short-horizon retail demand.",
             "No abrupt structural shift in supplier availability.",
         ],
         warnings=warnings,
@@ -3064,7 +3096,7 @@ def build_reorder_plan(horizon_days: int = 14) -> ReorderPlanResult:
         except ValueError:
             as_of_date = date.today()
 
-    cash_budget = max(30000.0, (revenue_total * 1.75) - (unpaid_obligations * 0.1))
+    cash_budget = max(2500.0, (revenue_total * 1.75) - (unpaid_obligations * 0.1))
     items: list[ReorderPlanItem] = []
 
     for product in products:
@@ -3188,7 +3220,7 @@ def build_reorder_plan(horizon_days: int = 14) -> ReorderPlanResult:
 
     headline = (
         f"{len(critical_items)} urgent reorder(s), "
-        f"{format_inr_short(total_recommended_cost)} estimated purchase plan for the next {horizon_days} days."
+        f"{format_usd_short(total_recommended_cost)} estimated purchase plan for the next {horizon_days} days."
     )
 
     return ReorderPlanResult(
@@ -3301,7 +3333,7 @@ def draft_action(action_id: str) -> ActionDraft:
         targetEntity=item.targetEntity,
         rationale="Short-term cash preservation is better than carrying more slow inventory.",
         draftText=(
-            "Hello, we would like to stagger the next settlement and trim the dermatology "
+            "Hello, we would like to stagger the next settlement and trim the slow-moving "
             "reorder size for this cycle while we move the current inventory first."
         ),
         approvalRequired=True,

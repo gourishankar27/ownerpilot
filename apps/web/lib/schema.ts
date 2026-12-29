@@ -21,11 +21,11 @@ export const businessWorkspaces = pgTable("business_workspaces", {
   id: uuid("id").defaultRandom().primaryKey(),
   name: varchar("name", { length: 160 }).notNull(),
   slug: varchar("slug", { length: 160 }).notNull().unique(),
-  market: varchar("market", { length: 64 }).notNull().default("india"),
-  industry: varchar("industry", { length: 64 }).notNull().default("pharmacy"),
+  market: varchar("market", { length: 64 }).notNull().default("us"),
+  industry: varchar("industry", { length: 64 }).notNull().default("small_business"),
   baseCurrency: varchar("base_currency", { length: 8 })
     .notNull()
-    .default("INR"),
+    .default("USD"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

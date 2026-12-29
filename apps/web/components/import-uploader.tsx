@@ -8,6 +8,7 @@ import { Button, Card, CardDescription, CardHeader, CardTitle } from "@ownerpilo
 import type { ImportConfirmResponse, ImportPreview } from "@ownerpilot/contracts";
 
 import { appEnv } from "@/lib/env";
+import { fieldLabel } from "@/lib/format";
 
 export function ImportUploader() {
   const router = useRouter();
@@ -146,7 +147,7 @@ export function ImportUploader() {
                 <li key={source} className="flex items-center justify-between rounded-2xl bg-slate-100 px-3 py-2 dark:bg-white/5">
                   <span>{source}</span>
                   <span className="font-medium text-[var(--color-brand-700)] dark:text-[var(--color-brand-200)]">
-                    {target}
+                    {fieldLabel(target)}
                   </span>
                 </li>
               ))}

@@ -44,6 +44,10 @@ export async function POST(request: Request) {
     .values({
       name,
       slug,
+      // Explicit so databases created with the old India defaults are correct too.
+      market: "us",
+      industry: "small_business",
+      baseCurrency: "USD",
     })
     .returning();
 

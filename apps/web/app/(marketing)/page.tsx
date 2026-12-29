@@ -40,7 +40,7 @@ export default function MarketingPage() {
                   Recruiter-ready flagship project
                 </CardDescription>
                 <CardTitle className="text-3xl">
-                  India-first pharmacy demo, reusable SMB core, and a real AI product
+                  US small business demo, reusable SMB core, and a real AI product
                   story.
                 </CardTitle>
                 <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
