@@ -16,6 +16,9 @@ All notable changes to OwnerPilot are documented in this file.
 
 ### Changed
 
+- New phone-first look with its own colors and drawing for each kind of work. New
+  people answer three questions, then land on `/home`. The earlier dashboard and tools
+  are unchanged and open from More.
 - Updated all web and API packages, including fixes for known critical problems in
   Next.js, Better Auth and Pillow.
 - A page that cannot load now says so and offers to try again. It used to show sample

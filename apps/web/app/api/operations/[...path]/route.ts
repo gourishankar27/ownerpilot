@@ -23,6 +23,7 @@ const sections = new Set([
   "scenarios",
   "scheduler",
   "settings",
+  "work",
 ]);
 
 /** The browser reaches business data only through here, with a signed-in session. */
@@ -56,3 +57,4 @@ async function proxy(
 
 export const GET = proxy;
 export const POST = proxy;
+export const DELETE = proxy;

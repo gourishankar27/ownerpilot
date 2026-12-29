@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
@@ -16,9 +16,14 @@ const monoFont = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "OwnerPilot | Decision intelligence for SMB owners",
+  title: "OwnerPilot | Know what to charge and what you made",
   description:
-    "Open-source AI-native operating system for smaller businesses that need real decisions, not generic dashboards.",
+    "Price your work, send quotes, see who owes you, and know what you really made.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b6b5d",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

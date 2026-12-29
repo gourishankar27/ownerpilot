@@ -1,0 +1,40 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { CircleHelp, House } from "lucide-react";
+
+import type { Profile } from "@ownerpilot/contracts";
+
+export function OwnerNav({ sells }: { sells: Profile["sells"] }) {
+  const pathname = usePathname();
+  const links = [
+    { href: "/home", label: "Home", Icon: House, show: true },
+    { href: "/more", label: "More", Icon: CircleHelp, show: true },
+  ].filter((link) => link.show && sells);
+  return (
+    <nav
+      aria-label="Main"
+      className="sticky bottom-0 z-10 flex gap-1 rounded-t-3xl bg-white px-2 pt-2 pb-[max(14px,env(safe-area-inset-bottom))]"
+    >
+      {links.map(({ href, label, Icon }) => {
+        const current = pathname === href || pathname.startsWith(`${href}/`);
+        return (
+          <Link
+            key={href}
+            aria-current={current ? "page" : undefined}
+            className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[18px] text-sm font-bold ${
+              current
+                ? "bg-[var(--op-tint)] text-[var(--op-dark)]"
+                : "text-[#474a52]"
+            }`}
+            href={href}
+          >
+            <Icon aria-hidden="true" size={22} strokeWidth={2.4} />
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

@@ -10,6 +10,7 @@ export function AppShell({
   userLabel: string;
 }) {
   const links = [
+    { href: "/home", label: "Back to home" },
     { href: "/dashboard", label: "Overview" },
     { href: "/imports", label: "Imports" },
     { href: "/documents", label: "Documents" },

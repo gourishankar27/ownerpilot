@@ -5,21 +5,20 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
-import { Button } from "@ownerpilot/ui";
-
+import { Problem } from "@/components/owner/screen";
 import { authClient } from "@/lib/auth-client";
 
 const schema = z.object({
   name: z.string().optional(),
-  email: z.email(),
-  password: z.string().min(8),
+  email: z.email("Check your email address."),
+  password: z.string().min(8, "Use at least 8 characters."),
 });
 
 type AuthInput = z.infer<typeof schema>;
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const form = useForm<AuthInput>({
     resolver: zodResolver(schema),
     defaultValues: { email: "", password: "", name: "" },
@@ -27,71 +26,83 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
 
   const onSubmit = form.handleSubmit(async (values) => {
     setError(null);
-    setSuccess(null);
+    setBusy(true);
 
     const result =
       mode === "sign-in"
         ? await authClient.signIn.email({
             email: values.email,
             password: values.password,
-            callbackURL: "/dashboard",
+            callbackURL: "/home",
           })
         : await authClient.signUp.email({
             email: values.email,
             password: values.password,
             name: values.name || "Owner",
-            callbackURL: "/dashboard",
+            callbackURL: "/home",
           });
 
     if (result.error) {
-      setError(result.error.message ?? "Authentication failed.");
+      setError(result.error.message ?? "That did not work. Please try again.");
+      setBusy(false);
       return;
     }
 
-    setSuccess("Success. Redirecting to your workspace...");
     // A full load, so pages cached while signed out are dropped.
-    window.location.assign("/dashboard");
+    window.location.assign("/home");
   });
+
+  const invalid = form.formState.errors;
 
   return (
     // POST keeps the password out of the address bar if scripts have not loaded yet.
     <form className="space-y-4" method="post" onSubmit={onSubmit}>
       {mode === "sign-up" ? (
         <label className="block space-y-2">
-          <span className="text-sm font-medium">Name</span>
+          <span className="font-semibold">Name</span>
           <input
-            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-[var(--color-brand-500)] dark:border-white/10 dark:bg-white/5"
-            placeholder="Akash Kore"
+            className="op-input"
+            autoComplete="name"
             {...form.register("name")}
           />
         </label>
       ) : null}
 
       <label className="block space-y-2">
-        <span className="text-sm font-medium">Email</span>
+        <span className="font-semibold">Email</span>
         <input
-          className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-[var(--color-brand-500)] dark:border-white/10 dark:bg-white/5"
-          placeholder="owner@yourbusiness.com"
+          className="op-input"
+          autoComplete="email"
+          type="email"
           {...form.register("email")}
         />
       </label>
 
       <label className="block space-y-2">
-        <span className="text-sm font-medium">Password</span>
+        <span className="font-semibold">Password</span>
         <input
-          className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-[var(--color-brand-500)] dark:border-white/10 dark:bg-white/5"
+          className="op-input"
+          autoComplete={
+            mode === "sign-in" ? "current-password" : "new-password"
+          }
           type="password"
           placeholder="At least 8 characters"
           {...form.register("password")}
         />
       </label>
 
-      {error ? <p className="text-sm text-rose-600">{error}</p> : null}
-      {success ? <p className="text-sm text-emerald-600">{success}</p> : null}
+      {invalid.email || invalid.password ? (
+        <Problem>{invalid.email?.message ?? invalid.password?.message}</Problem>
+      ) : null}
+      {error ? <Problem>{error}</Problem> : null}
 
-      <Button className="w-full" type="submit">
-        {mode === "sign-in" ? "Sign in" : "Create account"}
-      </Button>
+      <button className="op-button" disabled={busy} type="submit">
+        {busy
+          ? "One moment..."
+          : mode === "sign-in"
+            ? "Sign in"
+            : "Create account"}
+      </button>
     </form>
   );
 }

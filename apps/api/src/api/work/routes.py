@@ -1,0 +1,50 @@
+from fastapi import APIRouter, Depends, HTTPException
+
+from .db import Account, account
+from .models import Profile, ProfileInput
+
+router = APIRouter(prefix="/api/work")
+
+NOT_SET_UP = HTTPException(404, "Finish setting up your business first.")
+
+
+def load_profile(me: Account) -> Profile:
+    row = me.one("select * from work.profiles where workspace_id = %s", me.workspace)
+    if row is None:
+        raise NOT_SET_UP
+    return Profile(business_name=me.business_name, **row)
+
+
+@router.get("/profile", response_model=Profile)
+def read_profile(me: Account = Depends(account)):
+    return load_profile(me)
+
+
+@router.post("/profile", response_model=Profile)
+def save_profile(body: ProfileInput, me: Account = Depends(account)):
+    sells = "products" if body.trade == "sell" else "jobs"
+    me.one(
+        """
+        insert into work.profiles
+            (workspace_id, trade, trade_label, sells, hourly_cents, email, phone)
+        values (%s, %s, %s, %s, %s, %s, %s)
+        on conflict (workspace_id) do update set
+            trade = excluded.trade, trade_label = excluded.trade_label,
+            sells = excluded.sells, hourly_cents = excluded.hourly_cents,
+            email = excluded.email, phone = excluded.phone, updated_at = now()
+        returning workspace_id
+        """,
+        me.workspace,
+        body.trade,
+        body.trade_label if body.trade == "other" else "",
+        sells,
+        body.hourly_cents,
+        body.email,
+        body.phone,
+    )
+    me.one(
+        "update public.business_workspaces set name = %s, updated_at = now() where id = %s returning id",
+        body.business_name,
+        me.workspace,
+    )
+    return Profile(sells=sells, **body.model_dump())
