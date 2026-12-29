@@ -22,6 +22,9 @@ JOBS = """
         coalesce(
         (select jsonb_agg(to_jsonb(t) order by t.position)
          from work.job_tasks t where t.job_id = j.id), '[]'::jsonb) as tasks,
+        coalesce(
+        (select jsonb_agg(to_jsonb(p) order by p.created_at, p.id)
+         from work.photos p where p.job_id = j.id), '[]'::jsonb) as photos,
         to_jsonb(q) as quote,
         to_jsonb(i) - 'details' || jsonb_build_object('last_reminder_at',
             (select max(r.sent_at) from work.reminders r where r.job_id = i.job_id))

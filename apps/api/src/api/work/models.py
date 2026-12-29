@@ -90,6 +90,21 @@ class TaskDone(Model):
     done: bool
 
 
+PhotoKind = Literal["receipt", "before", "after"]
+
+
+class PhotoInput(Model):
+    label: text(80) = ""
+    cents: Cents = 0
+
+
+class Photo(PhotoInput):
+    id: UUID
+    kind: PhotoKind
+    width: int
+    height: int
+
+
 class Profit(Model):
     """Money in, minus fees and costs. The person's own pay comes out of this."""
 
@@ -209,6 +224,7 @@ class Job(JobInput):
     id: UUID
     customer_id: UUID | None
     tasks: list[Task]
+    photos: list[Photo]
     stage: Stage
     created_at: datetime
     customer_email: str

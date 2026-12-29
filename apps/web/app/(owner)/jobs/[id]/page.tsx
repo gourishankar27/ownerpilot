@@ -14,6 +14,7 @@ import { Checklist } from "@/components/owner/checklist";
 import { DeleteButton } from "@/components/owner/delete-button";
 import { OwnerNav } from "@/components/owner/nav";
 import { NextStep } from "@/components/owner/next-step";
+import { PhotosCard } from "@/components/owner/photos";
 import { MoneyRows, ResultCard } from "@/components/owner/result-card";
 import { Screen, Tip } from "@/components/owner/screen";
 import { StepTracker } from "@/components/owner/step-tracker";
@@ -135,6 +136,7 @@ export default async function JobPage({
           </Link>
         </section>
       )}
+      <PhotosCard job={job} />
       <section className="op-card flex flex-col gap-2">
         <div className="op-row">
           <h2 className="font-semibold">

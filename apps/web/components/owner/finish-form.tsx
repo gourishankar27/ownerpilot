@@ -16,10 +16,11 @@ import { StepTracker } from "@/components/owner/step-tracker";
 import { TimeField } from "@/components/owner/time-field";
 import { errorText, saveWork } from "@/lib/owner/client";
 import { fromCents, toCents } from "@/lib/owner/money";
+import { costsWithReceipts, receiptsOf } from "@/lib/owner/photos";
 
 /** The planned costs, ready to be changed to what they really were. */
 function startingRows(job: Job): CostRow[] {
-  return rowsFrom(job.result?.costs ?? job.costs).map((row) => ({
+  return rowsFrom(job.result?.costs ?? costsWithReceipts(job)).map((row) => ({
     ...row,
     guess: job.costs.find((cost) => cost.label === row.label)?.cents,
   }));
@@ -87,7 +88,11 @@ export function FinishForm({
       >
         <StepTracker at="work" sells="jobs" />
         <CostRows
-          hint="We filled in your guesses. Change what was different."
+          hint={
+            !job.result && receiptsOf(job).some((photo) => photo.cents)
+              ? "Filled in from your receipts and guesses. Change what was different."
+              : "We filled in your guesses. Change what was different."
+          }
           onChange={setRows}
           rows={rows}
           title="What you spent"
