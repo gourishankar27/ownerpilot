@@ -16,12 +16,22 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     openrouter_api_key: str = ""
     router_timeout_seconds: float = 8.0
+    # Reminder emails are off until a mail server and a sender address are set.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    mail_from: str = ""
 
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @property
+    def can_email(self) -> bool:
+        return bool(self.smtp_host and self.mail_from)
 
     @property
     def origin_list(self) -> list[str]:

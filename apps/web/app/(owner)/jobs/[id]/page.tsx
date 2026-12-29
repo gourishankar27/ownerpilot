@@ -2,12 +2,14 @@ import Link from "next/link";
 
 import { hourlyAt, sumCents } from "@ownerpilot/contracts";
 
+import { ActionButton } from "@/components/owner/action-button";
 import { DeleteButton } from "@/components/owner/delete-button";
 import { OwnerNav } from "@/components/owner/nav";
 import { NextStep } from "@/components/owner/next-step";
 import { Screen } from "@/components/owner/screen";
 import { StepTracker } from "@/components/owner/step-tracker";
 import { SampleTag } from "@/components/owner/work-list";
+import { shortDate } from "@/lib/owner/dates";
 import { money } from "@/lib/owner/money";
 import { requireJob, requireProfile } from "@/lib/owner/server";
 
@@ -79,8 +81,35 @@ export default async function JobPage({
               See the quote
             </Link>
           ) : null}
+          {job.invoice ? (
+            <Link className="op-link" href={`/jobs/${job.id}/invoice`}>
+              See the invoice
+            </Link>
+          ) : null}
         </div>
       </section>
+      {job.payments.length ? (
+        <section className="op-card flex flex-col gap-1">
+          <h2 className="font-semibold">Money received</h2>
+          <ul>
+            {job.payments.map((payment) => (
+              <li key={payment.id} className="op-row op-line">
+                <span>
+                  <b>{money(payment.cents)}</b> on {shortDate(payment.paidOn)}
+                </span>
+                <ActionButton
+                  label={`Remove the ${money(payment.cents)} payment`}
+                  look="link"
+                  method="DELETE"
+                  path={`/jobs/${job.id}/payments/${payment.id}`}
+                >
+                  Remove
+                </ActionButton>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <DeleteButton next="/jobs" path={`/jobs/${job.id}`} what="job" />
     </Screen>
   );

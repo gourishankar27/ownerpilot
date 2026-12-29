@@ -25,6 +25,10 @@ const questions = [
     "No. A quote or invoice shows what is included and the price. Your costs, hours and hourly goal are only for you.",
   ],
   [
+    "Does OwnerPilot take payments?",
+    "No. Your customer pays you the way you agree on. You tap “They paid” here, so you always know who still owes you.",
+  ],
+  [
     "Who can see my numbers?",
     "Only you, when you are signed in with your own account.",
   ],

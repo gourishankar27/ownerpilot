@@ -1,6 +1,7 @@
 import type { Job, JobStage, PricedProduct } from "@ownerpilot/contracts";
 
 import type { WorkItem } from "@/components/owner/work-list";
+import { shortDate } from "@/lib/owner/dates";
 import { money } from "@/lib/owner/money";
 
 export const stageText: Record<JobStage, string> = {
@@ -24,6 +25,29 @@ export function jobItem(job: Job): WorkItem {
     amount: money(job.priceCents),
     sample: job.isSample,
   };
+}
+
+/** What to do first: late money, then money to ask for, then the newest work. */
+export function urgency(job: Job) {
+  if (job.owed?.daysLate) return 1000 + job.owed.daysLate;
+  if (job.invoice && !job.invoice.sentAt && job.owed) return 4;
+  if (job.owed?.kind === "deposit") return 3;
+  if (job.stage === "priced") return 2;
+  return job.owed ? 0 : 1;
+}
+
+/** Late money first, then by due date. Deposits come before later invoices. */
+export function byDue(a: Job, b: Job) {
+  return (a.owed?.dueOn ?? "").localeCompare(b.owed?.dueOn ?? "");
+}
+
+export function owedText({ owed, invoice }: Job) {
+  if (!owed) return "";
+  if (owed.kind === "deposit") return "Deposit to book";
+  if (owed.daysLate)
+    return `${owed.daysLate} ${owed.daysLate === 1 ? "day" : "days"} late`;
+  const due = `Due ${shortDate(owed.dueOn!)}`;
+  return invoice?.sentAt ? due : `${due}, not sent yet`;
 }
 
 export function productItem(product: PricedProduct): WorkItem {

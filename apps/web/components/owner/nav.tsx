@@ -2,17 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, CircleHelp, House, Package } from "lucide-react";
+import { Briefcase, CircleHelp, HandCoins, House, Package } from "lucide-react";
 
 import type { Profile } from "@ownerpilot/contracts";
 
+type NavLink = { href: string; label: string; Icon: typeof House };
+
 export function OwnerNav({ sells }: { sells: Profile["sells"] }) {
   const pathname = usePathname();
-  const links = [
+  const links: NavLink[] = [
     { href: "/home", label: "Home", Icon: House },
-    sells === "products"
-      ? { href: "/products", label: "Products", Icon: Package }
-      : { href: "/jobs", label: "Jobs", Icon: Briefcase },
+    ...(sells === "products"
+      ? [{ href: "/products", label: "Products", Icon: Package }]
+      : [
+          { href: "/jobs", label: "Jobs", Icon: Briefcase },
+          { href: "/owed", label: "Owed", Icon: HandCoins },
+        ]),
     { href: "/more", label: "More", Icon: CircleHelp },
   ];
   return (

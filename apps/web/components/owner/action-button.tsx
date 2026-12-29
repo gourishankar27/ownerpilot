@@ -13,6 +13,7 @@ export function ActionButton({
   method,
   next,
   look = "main",
+  label,
   children,
 }: {
   path: string;
@@ -21,6 +22,8 @@ export function ActionButton({
   /** Where to go afterwards. Stays here when left out. */
   next?: string;
   look?: "main" | "plain" | "link";
+  /** Read aloud instead of the text, when the text alone is unclear. */
+  label?: string;
   children: React.ReactNode;
 }) {
   const router = useRouter();
@@ -34,6 +37,7 @@ export function ActionButton({
   return (
     <>
       <button
+        aria-label={label}
         className={looks[look]}
         disabled={busy}
         onClick={async () => {

@@ -15,7 +15,11 @@ export type ProfileInput = {
   timeZone: string;
 };
 
-export type Profile = ProfileInput & { sells: "jobs" | "products" };
+export type Profile = ProfileInput & {
+  sells: "jobs" | "products";
+  /** Whether the server can send reminder emails. */
+  canEmail: boolean;
+};
 
 export type Cost = { label: string; cents: number };
 
@@ -55,6 +59,18 @@ export type Invoice = {
   dueOn: string;
   totalCents: number;
   sentAt: string | null;
+  autoRemind: boolean;
+  lastReminderAt: string | null;
+};
+
+export type Payment = { id: string; cents: number; paidOn: string };
+
+/** What the customer should pay next. Deposits have no due date. */
+export type Owed = {
+  kind: "deposit" | "invoice";
+  cents: number;
+  dueOn: string | null;
+  daysLate: number;
 };
 
 export type Job = JobInput & {
@@ -67,6 +83,9 @@ export type Job = JobInput & {
   includes: string[];
   quote: Quote | null;
   invoice: Invoice | null;
+  payments: Payment[];
+  paidCents: number;
+  owed: Owed | null;
 };
 
 export type MarketplaceKey =

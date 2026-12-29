@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ActionButton } from "@/components/owner/action-button";
+import { AutoRemind } from "@/components/owner/auto-remind";
 import { DueDate } from "@/components/owner/due-date";
 import { PaperCard } from "@/components/owner/paper";
 import { ActionBar, Screen } from "@/components/owner/screen";
@@ -18,15 +20,15 @@ export default async function InvoicePage({
   const profile = await requireProfile();
   const job = await requireJob((await params).id);
   if (!job.invoice) redirect(`/jobs/${job.id}`);
-  const { invoice } = job;
+  const { invoice, owed } = job;
   return (
     <Screen
       back={`/jobs/${job.id}`}
       footer={
         <ActionBar>
           <SharePaper
-            // A new due date needs a new PDF.
-            key={invoice.dueOn}
+            // A new due date or payment needs a new PDF.
+            key={`${invoice.dueOn} ${job.paidCents}`}
             fileName={`Invoice-${invoice.number}.pdf`}
             jobId={job.id}
             kind="invoice"
@@ -45,15 +47,35 @@ export default async function InvoicePage({
         facts={[
           ["Invoice date", longDate(invoice.issuedOn)],
           ["Pay by", longDate(invoice.dueOn)],
+          ...(job.paidCents
+            ? ([
+                ["Total", money(invoice.totalCents)],
+                ["Paid so far", money(job.paidCents)],
+              ] as [string, string][])
+            : []),
         ]}
         job={job}
         kind="Invoice"
         number={invoice.number}
         profile={profile}
-        total={money(invoice.totalCents)}
-        totalLabel="Amount due"
+        total={money(owed?.cents ?? 0)}
+        totalLabel={owed ? "Amount due" : "Paid in full"}
       />
-      <DueDate invoice={invoice} jobId={job.id} />
+      {owed ? (
+        <>
+          <DueDate invoice={invoice} jobId={job.id} />
+          {profile.canEmail && !job.isSample ? (
+            <AutoRemind
+              email={job.customerEmail}
+              invoice={invoice}
+              jobId={job.id}
+            />
+          ) : null}
+          <Link className="op-link self-start" href={`/jobs/${job.id}/payment`}>
+            They paid
+          </Link>
+        </>
+      ) : null}
       <ActionButton
         look="link"
         method="DELETE"
