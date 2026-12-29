@@ -33,6 +33,10 @@ export default async function OwedPage() {
       jobs: jobs.filter((job) => job.owed?.kind === "deposit"),
     },
     {
+      title: "Finished, no invoice yet",
+      jobs: jobs.filter((job) => job.owed?.kind === "job"),
+    },
+    {
       title: "Not due yet",
       jobs: jobs.filter(
         (job) => job.owed?.kind === "invoice" && !job.owed.daysLate,

@@ -42,8 +42,12 @@ export function NextStep({
       return {
         label: "Paid in full",
         title: "Nice, you got paid!",
-        why: `${money(job.paidCents)} received.`,
-        button: null,
+        why: `${money(job.paidCents)} received. Now see what you really made.`,
+        button: (
+          <Link className="op-button" href={`${page}/finish`}>
+            Finish this job
+          </Link>
+        ),
       };
     if (!job.invoice?.sentAt)
       return {
@@ -154,7 +158,33 @@ export function NextStep({
               </ActionButton>
             ),
           },
-    done: owed ? invoiceStep() : null,
+    done: !owed
+      ? null
+      : job.invoice
+        ? invoiceStep()
+        : {
+            label: "Finished, not paid yet",
+            title: `You are owed ${money(owed.cents)}`,
+            why: "Did the money arrive? Mark it here.",
+            button: (
+              <>
+                {paidButton}
+                <span className="flex flex-wrap gap-x-6">
+                  {partLink}
+                  {remindLink("op-link", "Ask for it")}
+                </span>
+                {showTitle ? null : (
+                  <ActionButton
+                    look="link"
+                    next={`${page}/invoice`}
+                    path={`${page}/invoice`}
+                  >
+                    Make an invoice
+                  </ActionButton>
+                )}
+              </>
+            ),
+          },
     lost: {
       label: "Not going ahead",
       title: "They said no",

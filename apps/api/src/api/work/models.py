@@ -64,6 +64,17 @@ class JobInput(Model):
     is_sample: bool = False
 
 
+class Profit(Model):
+    """Money in, minus fees and costs. The person's own pay comes out of this."""
+
+    income_cents: int
+    fee_cents: int
+    cost_cents: int
+    minutes: int
+    profit_cents: int
+    hourly_cents: int | None
+
+
 Stage = Literal["priced", "quoted", "working", "done", "lost"]
 
 
@@ -112,10 +123,27 @@ class Payment(Model):
 class Owed(Model):
     """What the customer should pay next, and how late it is."""
 
-    kind: Literal["deposit", "invoice"]
+    # "job" is a finished job without an invoice.
+    kind: Literal["deposit", "invoice", "job"]
     cents: Cents
     due_on: date | None
     days_late: int
+
+
+class FinishInput(Model):
+    costs: list[Cost] = Field(max_length=40)
+    minutes: Minutes
+    # A tip, or anything they paid on top of the price.
+    extra_cents: Cents = 0
+    done_on: date | None = None
+
+
+class Result(Model):
+    costs: list[Cost]
+    minutes: Minutes
+    extra_cents: Cents
+    done_on: date
+    profit: Profit
 
 
 class RemindInput(Model):
@@ -136,6 +164,7 @@ class Job(JobInput):
     payments: list[Payment]
     paid_cents: Cents
     owed: Owed | None
+    result: Result | None
 
 
 class StageInput(Model):
@@ -157,6 +186,26 @@ class ProductInput(Model):
 class Product(ProductInput):
     id: UUID
     created_at: datetime
+    # Everything sold so far, or nothing when there are no sales yet.
+    sold: int
+    profit: Profit | None
+
+
+class SaleInput(Model):
+    quantity: Annotated[int, Field(gt=0, le=100_000)]
+    income_cents: Cents
+    fee_cents: Cents = 0
+    costs: list[Cost] = Field(max_length=40)
+    minutes: Minutes
+    sold_on: date | None = None
+
+
+class Sale(Model):
+    id: UUID
+    sold_on: date
+    quantity: int
+    costs: list[Cost]
+    profit: Profit
 
 
 class Done(Model):

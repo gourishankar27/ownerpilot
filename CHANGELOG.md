@@ -41,6 +41,9 @@ All notable changes to OwnerPilot are documented in this file.
 - "Who owes me" lists late invoices, deposits to collect and what is due next. Payments
   are marked by hand, in full or in part, and show on the invoice. No money moves
   through the app.
+- See what a job or product really made: real costs, hours, tips, marketplace fees,
+  shipping and ads, with the profit, what each hour earned, and how that compares with
+  the goal.
 - Payment reminders: a ready message to text or email from the person's own phone, and
   optional emails 1, 7 and 14 days after the due date that stop once it is paid. The
   emails need `SMTP_HOST` and `MAIL_FROM`, and an hourly run of

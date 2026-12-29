@@ -1,17 +1,83 @@
 import Link from "next/link";
 
-import { hourlyAt, sumCents } from "@ownerpilot/contracts";
+import {
+  hourlyAt,
+  sumCents,
+  timeCents,
+  type Job,
+  type JobResult as JobResultData,
+} from "@ownerpilot/contracts";
 
 import { ActionButton } from "@/components/owner/action-button";
 import { DeleteButton } from "@/components/owner/delete-button";
 import { OwnerNav } from "@/components/owner/nav";
 import { NextStep } from "@/components/owner/next-step";
-import { Screen } from "@/components/owner/screen";
+import { MoneyRows, ResultCard } from "@/components/owner/result-card";
+import { Screen, Tip } from "@/components/owner/screen";
 import { StepTracker } from "@/components/owner/step-tracker";
 import { SampleTag } from "@/components/owner/work-list";
 import { shortDate } from "@/lib/owner/dates";
 import { money } from "@/lib/owner/money";
 import { requireJob, requireProfile } from "@/lib/owner/server";
+
+function JobResult({ job, result }: { job: Job; result: JobResultData }) {
+  const { profit } = result;
+  const goalPrice =
+    profit.costCents + timeCents(result.minutes, job.hourlyCents);
+  const short =
+    profit.hourlyCents !== null && profit.hourlyCents < job.hourlyCents;
+  return (
+    <>
+      <ResultCard
+        goalCents={job.hourlyCents}
+        profit={profit}
+        title="You really made"
+      />
+      <section className="op-card flex flex-col gap-2">
+        <MoneyRows
+          rows={[
+            ["You charged", money(profit.incomeCents - result.extraCents)],
+            ...(result.extraCents
+              ? ([["Tip or extra", money(result.extraCents)]] as [
+                  string,
+                  string,
+                ][])
+              : []),
+            ...result.costs
+              .filter((cost) => cost.cents > 0)
+              .map((cost): [string, string] => [
+                cost.label,
+                money(-cost.cents),
+              ]),
+            ["Your time", `${+(result.minutes / 60).toFixed(2)} h`],
+          ]}
+        />
+        <p className="op-quiet text-[15px]">
+          Finished {shortDate(result.doneOn)}. Before taxes.
+        </p>
+        <span className="flex flex-wrap gap-x-6">
+          <Link className="op-link" href={`/jobs/${job.id}/finish`}>
+            Change these numbers
+          </Link>
+          <ActionButton
+            look="link"
+            method="DELETE"
+            path={`/jobs/${job.id}/finish`}
+          >
+            Not finished yet
+          </ActionButton>
+        </span>
+      </section>
+      {short ? (
+        <Tip>
+          <b className="block">For next time</b>A job like this needs{" "}
+          {money(Math.ceil(goalPrice / 500) * 500)} to reach your goal of{" "}
+          {money(job.hourlyCents)} an hour.
+        </Tip>
+      ) : null}
+    </>
+  );
+}
 
 export default async function JobPage({
   params,
@@ -20,6 +86,7 @@ export default async function JobPage({
 }) {
   const profile = await requireProfile();
   const job = await requireJob((await params).id);
+  const { result } = job;
   const costs = sumCents(job.costs);
   const hourly = hourlyAt(job.priceCents, { costs, minutes: job.minutes });
   return (
@@ -41,10 +108,22 @@ export default async function JobPage({
         }
         sells="jobs"
       />
+      {result ? <JobResult job={job} result={result} /> : null}
       <NextStep job={job} />
+      {job.stage === "working" && (job.owed || !job.invoice) ? (
+        <section className="op-card flex flex-col gap-1">
+          <h2 className="op-num text-xl">Is the work done?</h2>
+          <p>Put in what you spent and see what you really made.</p>
+          <Link className="op-link self-start" href={`/jobs/${job.id}/finish`}>
+            Finish this job
+          </Link>
+        </section>
+      ) : null}
       <section className="op-card flex flex-col gap-2">
         <div className="op-row">
-          <h2 className="font-semibold">Your price</h2>
+          <h2 className="font-semibold">
+            {result ? "Your price and guesses" : "Your price"}
+          </h2>
           {job.isSample ? <SampleTag /> : null}
         </div>
         <p className="op-num text-[56px] leading-none">
@@ -66,8 +145,8 @@ export default async function JobPage({
         </dl>
         {hourly === null ? null : (
           <p>
-            You should earn about <b>{money(Math.round(hourly / 100) * 100)}</b>{" "}
-            an hour.
+            {result ? "You planned on" : "You should earn"} about{" "}
+            <b>{money(Math.round(hourly / 100) * 100)}</b> an hour.
           </p>
         )}
         <div className="flex flex-wrap gap-x-6">

@@ -67,11 +67,32 @@ export type Payment = { id: string; cents: number; paidOn: string };
 
 /** What the customer should pay next. Deposits have no due date. */
 export type Owed = {
-  kind: "deposit" | "invoice";
+  /** "job" is a finished job without an invoice. */
+  kind: "deposit" | "invoice" | "job";
   cents: number;
   dueOn: string | null;
   daysLate: number;
 };
+
+/** Money in, minus fees and costs. The person's own pay comes out of this. */
+export type Profit = {
+  incomeCents: number;
+  feeCents: number;
+  costCents: number;
+  minutes: number;
+  profitCents: number;
+  hourlyCents: number | null;
+};
+
+export type FinishInput = {
+  costs: Cost[];
+  minutes: number;
+  /** A tip, or anything they paid on top of the price. */
+  extraCents: number;
+  doneOn: string;
+};
+
+export type JobResult = FinishInput & { profit: Profit };
 
 export type Job = JobInput & {
   id: string;
@@ -86,6 +107,7 @@ export type Job = JobInput & {
   payments: Payment[];
   paidCents: number;
   owed: Owed | null;
+  result: JobResult | null;
 };
 
 export type MarketplaceKey =
@@ -104,4 +126,28 @@ export type ProductInput = {
   isSample: boolean;
 };
 
-export type PricedProduct = ProductInput & { id: string; createdAt: string };
+export type PricedProduct = ProductInput & {
+  id: string;
+  createdAt: string;
+  /** How many were sold so far, and what all of them made together. */
+  sold: number;
+  profit: Profit | null;
+};
+
+/** Amounts are for the whole batch, not for each one. */
+export type SaleInput = {
+  quantity: number;
+  incomeCents: number;
+  feeCents: number;
+  costs: Cost[];
+  minutes: number;
+  soldOn: string;
+};
+
+export type Sale = {
+  id: string;
+  soldOn: string;
+  quantity: number;
+  costs: Cost[];
+  profit: Profit;
+};

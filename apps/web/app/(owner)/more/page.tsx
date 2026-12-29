@@ -25,6 +25,10 @@ const questions = [
     "No. A quote or invoice shows what is included and the price. Your costs, hours and hourly goal are only for you.",
   ],
   [
+    "How do I see what I really made?",
+    "When a job is done, open it and tap “Finish this job”. If you sell products, tap “Add a sale”. Put in what you really spent and your time. You see what is left, and what each hour earned, before taxes.",
+  ],
+  [
     "Does OwnerPilot take payments?",
     "No. Your customer pays you the way you agree on. You tap “They paid” here, so you always know who still owes you.",
   ],

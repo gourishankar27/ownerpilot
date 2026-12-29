@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { X } from "lucide-react";
 
 import {
   feeCents,
@@ -11,7 +10,6 @@ import {
   suggestJobPrice,
   suggestProductPrice,
   sumCents,
-  type Cost,
   type Job,
   type JobInput,
   type MarketplaceKey,
@@ -21,23 +19,13 @@ import {
   type Profile,
 } from "@ownerpilot/contracts";
 
+import { CostRows, costsFrom, rowsFrom } from "@/components/owner/cost-rows";
 import { ActionBar, Problem, Screen } from "@/components/owner/screen";
 import { StepTracker } from "@/components/owner/step-tracker";
+import { TimeField } from "@/components/owner/time-field";
 import { errorText, saveWork } from "@/lib/owner/client";
 import { fromCents, money, toCents } from "@/lib/owner/money";
 import { marketplaces, starters } from "@/lib/owner/starters";
-
-type CostRow = { id: number; label: string; amount: string };
-
-function rowsFrom(costs: Cost[] | undefined, labels: string[]): CostRow[] {
-  return costs
-    ? costs.map((cost, id) => ({
-        id,
-        label: cost.label,
-        amount: fromCents(cost.cents),
-      }))
-    : labels.map((label, id) => ({ id, label, amount: "" }));
-}
 
 /** Prices a job, or one product for people who sell online. */
 export function PriceForm({
@@ -58,7 +46,11 @@ export function PriceForm({
 
   const [name, setName] = useState(job?.title ?? product?.name ?? "");
   const [customer, setCustomer] = useState(job?.customerName ?? "");
-  const [rows, setRows] = useState(() => rowsFrom(saved?.costs, starter.costs));
+  const [rows, setRows] = useState(() =>
+    saved
+      ? rowsFrom(saved.costs)
+      : starter.costs.map((label, id) => ({ id, label, amount: "" })),
+  );
   const [minutes, setMinutes] = useState(saved?.minutes ?? starter.minutes);
   const [place, setPlace] = useState<MarketplaceKey>(
     product?.marketplace ?? "etsy",
@@ -108,12 +100,6 @@ export function PriceForm({
           fee: selling ? feeCents(chosen, fee) : 0,
         });
 
-  function changeRow(id: number, next: Partial<CostRow>) {
-    setRows((current) =>
-      current.map((row) => (row.id === id ? { ...row, ...next } : row)),
-    );
-  }
-
   function pickPlace(key: MarketplaceKey) {
     const next = marketplaces.find((item) => item.key === key)!;
     setPlace(key);
@@ -131,13 +117,8 @@ export function PriceForm({
       setProblem("One of the amounts is not a number. Please check it.");
       return;
     }
-    const kept = rows.flatMap((row) => {
-      const cents = toCents(row.amount) ?? 0;
-      const label = row.label.trim() || (cents > 0 ? "Other cost" : "");
-      return label ? [{ label, cents }] : [];
-    });
     const shared = {
-      costs: kept,
+      costs: costsFrom(rows),
       minutes,
       hourlyCents,
       priceCents: chosen,
@@ -229,75 +210,12 @@ export function PriceForm({
           )}
         </div>
 
-        <fieldset className="op-card min-w-0 pt-3 pb-2">
-          <legend className="sr-only">
-            {selling ? "Costs for each one" : "Your costs"}
-          </legend>
-          <p aria-hidden="true" className="op-num text-xl">
-            {selling ? "Costs for each one" : "Your costs"}
-          </p>
-          <p className="op-quiet text-[15px]">
-            A best guess is fine. Leave blank what you do not need.
-          </p>
-          {rows.map((row, index) => (
-            <div
-              key={row.id}
-              className="op-line flex min-h-[62px] items-center gap-2"
-            >
-              <input
-                aria-label={`Name of cost ${index + 1}`}
-                className="min-h-11 min-w-0 flex-1 rounded-lg font-semibold placeholder:font-normal placeholder:text-[#5f626a]"
-                maxLength={80}
-                onChange={(event) =>
-                  changeRow(row.id, { label: event.target.value })
-                }
-                placeholder="What is it?"
-                value={row.label}
-              />
-              <span className="font-bold">$</span>
-              <input
-                aria-invalid={amounts[index] === null}
-                aria-label={`Amount for ${row.label || `cost ${index + 1}`}`}
-                className="op-input w-[92px] flex-none text-right aria-invalid:border-[#b3261e]"
-                inputMode="decimal"
-                onChange={(event) =>
-                  changeRow(row.id, { amount: event.target.value })
-                }
-                placeholder="0"
-                value={row.amount}
-              />
-              <button
-                aria-label={`Remove ${row.label || `cost ${index + 1}`}`}
-                className="-mr-2 grid size-9 flex-none cursor-pointer place-items-center rounded-full text-[#55585f]"
-                onClick={() =>
-                  setRows((current) =>
-                    current.filter((item) => item.id !== row.id),
-                  )
-                }
-                type="button"
-              >
-                <X aria-hidden="true" size={18} />
-              </button>
-            </div>
-          ))}
-          <button
-            className="op-link"
-            disabled={rows.length >= 40}
-            onClick={() =>
-              setRows((current) => [
-                ...current,
-                {
-                  id: Math.max(-1, ...current.map((row) => row.id)) + 1,
-                  label: "",
-                  amount: "",
-                },
-              ])
-            }
-            type="button"
-          >
-            Add another cost
-          </button>
-        </fieldset>
+        <CostRows
+          hint="A best guess is fine. Leave blank what you do not need."
+          onChange={setRows}
+          rows={rows}
+          title={selling ? "Costs for each one" : "Your costs"}
+        />
 
         <TimeField
           label={selling ? "Your time for each" : "Your time"}
@@ -384,70 +302,6 @@ export function PriceForm({
         {problem ? <Problem>{problem}</Problem> : null}
       </Screen>
     </form>
-  );
-}
-
-function TimeField({
-  label,
-  minutes,
-  small,
-  onChange,
-}: {
-  label: string;
-  minutes: number;
-  /** Counts minutes for a product, hours for a job. */
-  small: boolean;
-  onChange: (minutes: number) => void;
-}) {
-  const unit = small ? 1 : 60;
-  const step = small ? 1 : 30;
-  const [text, setText] = useState(String(+(minutes / unit).toFixed(2)));
-
-  function set(next: number) {
-    const safe = Math.min(600_000, Math.max(0, next));
-    onChange(safe);
-    setText(String(+(safe / unit).toFixed(2)));
-  }
-
-  return (
-    <div className="op-card op-row py-3">
-      <span className="font-semibold">{label}</span>
-      <span className="flex items-center gap-1.5">
-        <button
-          aria-label="Less time"
-          className="op-step"
-          onClick={() => set(minutes - step)}
-          type="button"
-        >
-          −
-        </button>
-        <label className="flex items-center gap-1 font-bold">
-          <input
-            aria-label={`${label}, in ${small ? "minutes" : "hours"}`}
-            className="op-input w-[60px] px-1 text-center"
-            inputMode="decimal"
-            onBlur={() => set(minutes)}
-            onChange={(event) => {
-              setText(event.target.value);
-              const value = Number(event.target.value);
-              if (event.target.value.trim() && value >= 0) {
-                onChange(Math.min(600_000, Math.round(value * unit)));
-              }
-            }}
-            value={text}
-          />
-          {small ? "min" : "h"}
-        </label>
-        <button
-          aria-label="More time"
-          className="op-step"
-          onClick={() => set(minutes + step)}
-          type="button"
-        >
-          +
-        </button>
-      </span>
-    </div>
   );
 }
 
