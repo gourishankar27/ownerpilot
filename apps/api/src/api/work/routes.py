@@ -17,6 +17,7 @@ from .past import router as past_router
 from .payments import router as payments_router
 from .papers import router as papers_router
 from .photos import router as photos_router
+from .plans import locked, needs, router as plans_router, stripe_router
 from .products import router as products_router
 from .reviews import public_router as public_reviews_router
 from .reviews import router as reviews_router
@@ -32,7 +33,7 @@ router = APIRouter()
 # Before the jobs, so that "past" is not read as a job's id.
 router.include_router(past_router)
 router.include_router(jobs_router)
-router.include_router(nudges_router)
+router.include_router(nudges_router, dependencies=[needs("planner")])
 router.include_router(customers_router)
 router.include_router(products_router)
 router.include_router(papers_router)
@@ -49,9 +50,11 @@ router.include_router(public_router)
 router.include_router(reviews_router)
 router.include_router(public_reviews_router)
 router.include_router(summary_router)
-router.include_router(outlook_router)
+router.include_router(outlook_router, dependencies=[needs("planner")])
 router.include_router(year_card_router)
-router.include_router(tax_router)
+router.include_router(tax_router, dependencies=[needs("tax")])
+router.include_router(plans_router)
+router.include_router(stripe_router)
 router.include_router(helper_router)
 router.include_router(speak_router)
 
@@ -63,7 +66,11 @@ def load_profile(me: Account) -> Profile:
     if row is None:
         raise NOT_SET_UP
     return Profile(
-        business_name=me.business_name, can_email=get_settings().can_email, **row
+        business_name=me.business_name,
+        can_email=get_settings().can_email,
+        has_plans=get_settings().can_sell,
+        locked=locked(me),
+        **row,
     )
 
 
@@ -104,6 +111,8 @@ def save_profile(body: ProfileInput, me: Me):
     return Profile(
         sells=sells,
         can_email=get_settings().can_email,
+        has_plans=get_settings().can_sell,
+        locked=locked(me),
         **saved,
         **body.model_dump(),
     )

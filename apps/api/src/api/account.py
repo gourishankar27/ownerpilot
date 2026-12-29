@@ -18,6 +18,7 @@ from api.mail import deliver
 from api.rfq.auth import require_user
 from api.rfq.config import settings as rfq_settings
 from api.rfq.db import connection
+from api.work.plans import stop_paying
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/account")
@@ -71,6 +72,8 @@ def delete_account(user: str = Depends(require_user)) -> dict[str, bool]:
             )
         ]
         if own:
+            if exists(conn, "work.plans"):
+                stop_paying(conn, own)
             delete_procurement(conn, own)
             # Every other business table is deleted together with its workspace.
             conn.execute("delete from business_workspaces where id = any(%s)", (own,))

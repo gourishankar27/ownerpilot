@@ -11,6 +11,7 @@ from .db import Me
 from .jobs import load_job, lock_job
 from .models import Job, PaymentInput, RemindInput
 from .pdf import money
+from .plans import locked
 
 router = APIRouter(prefix="/api/work/jobs/{job_id}")
 
@@ -64,6 +65,8 @@ def set_reminders(job_id: UUID, body: RemindInput, me: Me):
     if job.invoice is None:
         raise HTTPException(409, "Make the invoice first.")
     if body.auto_remind:
+        if "reminders" in locked(me):
+            raise HTTPException(402, "Automatic reminders are part of the paid plan.")
         if not get_settings().can_email:
             raise HTTPException(409, "Reminder emails are not available yet.")
         if not ONE_EMAIL.fullmatch(body.customer_email):

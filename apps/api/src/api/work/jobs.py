@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException
 
 from .db import Account, Me
 from .models import Done, Job, JobInput, Owed, StageInput
+from .plans import check_room
 from .profit import work_out
 
 router = APIRouter(prefix="/api/work/jobs")
@@ -179,6 +180,8 @@ def list_jobs(me: Me):
 
 @router.post("", response_model=Job)
 def create_job(body: JobInput, me: Me):
+    if not body.is_sample:
+        check_room(me)
     row = me.one(
         """
         insert into work.jobs

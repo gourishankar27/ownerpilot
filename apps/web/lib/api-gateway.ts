@@ -43,8 +43,12 @@ export async function forwardToApi(
   request: Request,
   apiPath: string,
   token: string,
+  more: Record<string, string> = {},
 ) {
-  const headers = new Headers({ Authorization: `Bearer ${token}` });
+  const headers = new Headers({
+    ...more,
+    Authorization: `Bearer ${token}`,
+  });
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("Content-Type", contentType);
   // Streaming avoids buffering multipart uploads a second time in the web process.

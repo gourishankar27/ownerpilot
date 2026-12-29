@@ -21,6 +21,29 @@ export type Profile = ProfileInput & {
   taxPercent: number;
   /** Whether the server can send reminder emails. */
   canEmail: boolean;
+  /** Whether there are plans to choose, and what this person's plan does not have. */
+  hasPlans: boolean;
+  locked: PaidPart[];
+};
+
+/** Parts of the app that can be only for the paid plan. */
+export type PaidPart = "papers" | "reminders" | "photos" | "tax" | "planner";
+
+/** What someone pays for OwnerPilot, and what the free plan has. */
+export type Plan = {
+  paid: boolean;
+  every: "month" | "year" | null;
+  /** When it renews, or when it stops if it was canceled. */
+  until: string | null;
+  ends: boolean;
+  cardFailed: boolean;
+  /** The free plan. Zero means there is no limit, or no helper. */
+  jobsAMonth: number;
+  jobsAdded: number;
+  questionsAMonth: number;
+  paidQuestionsAMonth: number;
+  paidParts: PaidPart[];
+  prices: { every: "month" | "year"; cents: number }[];
 };
 
 export type Cost = { label: string; cents: number };

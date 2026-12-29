@@ -7,7 +7,7 @@ import { Screen, Tip } from "@/components/owner/screen";
 import { KeepForm, PercentPicker } from "@/components/owner/tax-forms";
 import { shortDate } from "@/lib/owner/dates";
 import { money } from "@/lib/owner/money";
-import { loadWork, requireProfile } from "@/lib/owner/server";
+import { loadWork, requirePart } from "@/lib/owner/server";
 
 function YearCard({ year, percent }: { year: TaxYear; percent: number }) {
   const { savedCents, suggestedCents, toSaveCents, waitingCents } = year;
@@ -74,7 +74,7 @@ function YearCard({ year, percent }: { year: TaxYear; percent: number }) {
 }
 
 export default async function TaxPage() {
-  const profile = await requireProfile();
+  const profile = await requirePart("tax");
   const tax = await loadWork<Tax>("/tax");
   if (!tax) throw new Error("The tax page did not load.");
   return (

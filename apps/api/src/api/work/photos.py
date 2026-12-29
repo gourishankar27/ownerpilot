@@ -11,6 +11,7 @@ from starlette.responses import JSONResponse
 from .db import Account, Me
 from .jobs import load_job, lock_job
 from .models import Job, PhotoInput, PhotoKind
+from .plans import needs
 
 router = APIRouter(prefix="/api/work/jobs/{job_id}/photos")
 
@@ -56,7 +57,7 @@ def clean(content: bytes) -> tuple[bytes, bytes, tuple[int, int]]:
         ) from None
 
 
-@router.post("", response_model=Job)
+@router.post("", response_model=Job, dependencies=[needs("photos")])
 def add_photo(
     job_id: UUID,
     me: Me,

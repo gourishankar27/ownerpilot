@@ -12,7 +12,7 @@ export default async function CustomersPage() {
   const profile = await requireProfile();
   const [customers, nudges] = await Promise.all([
     loadList<Customer>("/customers"),
-    loadList<Nudge>("/nudges"),
+    profile.locked.includes("planner") ? [] : loadList<Nudge>("/nudges"),
   ]);
   return (
     <Screen

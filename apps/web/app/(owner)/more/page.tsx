@@ -158,6 +158,12 @@ export default async function MorePage() {
           Money to keep for tax
           <ChevronRight aria-hidden="true" size={20} />
         </Link>
+        {profile.hasPlans ? (
+          <Link className="op-row op-line min-h-[58px] font-bold" href="/plan">
+            Your plan
+            <ChevronRight aria-hidden="true" size={20} />
+          </Link>
+        ) : null}
         {appEnv.showOlderTools ? (
           <Link
             className="op-row op-line min-h-[58px] font-bold"
