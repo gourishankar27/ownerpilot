@@ -32,6 +32,23 @@ OwnerPilot focuses on closing that gap with:
 - explainable recommendations with evidence and confidence traces
 
 ## What is implemented now
+### OwnerPilot on a phone
+
+An app for people who work for themselves: chefs, mechanics, cleaners, developers, online
+sellers and others. It answers two questions in everyday words: what should I charge, and
+what did I really make?
+
+- Price a job or a product, send a PDF quote, turn it into an invoice, see who owes you
+- Real profit and hourly pay for each job, tax set-aside, miles, receipts and photos
+- Slow-month warnings, customers who may book again, a page to share with reviews
+- An optional AI helper that answers only from the person's own saved numbers: an answer
+  with a number that was never saved is thrown away
+- An [Android app](apps/android/README.md) that shows it full screen, and one command to try
+  it on a phone: `node scripts/phone.mjs`
+
+It lives in `apps/web/app/(owner)`, `apps/api/src/api/work` and `packages/contracts`. Every
+change runs its API tests and walks through the app at phone size.
+
 ### Coverage-aware procurement planning (Phase 3.2)
 
 Versioned local research now tracks required source reads separately from citations,
