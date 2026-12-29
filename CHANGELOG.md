@@ -14,8 +14,23 @@ All notable changes to OwnerPilot are documented in this file.
   business, run `pnpm demo:seed --email <account>` on an empty account.
 - Signing in or up now opens the dashboard, and the menu has a sign-out button.
 
+### Changed
+
+- Updated all web and API packages, including fixes for known critical problems in
+  Next.js, Better Auth and Pillow.
+- A page that cannot load now says so and offers to try again. It used to show sample
+  numbers that looked real. A save that fails, including while offline, now says that
+  nothing was saved.
+- Ask OwnerPilot is out of the menu until it is ready, and `/ask` opens the dashboard.
+
+### Fixed
+
+- Two first requests to a new database no longer clash while creating its tables.
+
 ### Added
 
+- Checks that run on every pull request: packages with known problems, lint, types,
+  build, API tests and phone-size app tests (`pnpm --filter @ownerpilot/web test:app`).
 - Phase 3.2 coverage-aware planning, a closed four-line batch source tool, exact
   parent-receipt citation verification, separate planning/finalization budgets,
   durable pending work and explicit native/backend execution origins. Added

@@ -361,8 +361,23 @@ def ensure_user_workspace(cursor: psycopg.Cursor, user_id: str) -> dict[str, Any
     return workspace
 
 
+_ready_databases: set[str] = set()
+
+
+def prepare_database() -> None:
+    """Create missing tables once per process, one process at a time."""
+    url = get_settings().database_url
+    if url in _ready_databases:
+        return
+    with db_cursor() as cursor:
+        # Two first requests must not both try to create the same extension or table.
+        cursor.execute("select pg_advisory_xact_lock(184255703)")
+        ensure_operational_schema(cursor)
+    _ready_databases.add(url)
+
+
 def ensure_workspace(cursor: psycopg.Cursor) -> dict[str, Any]:
-    ensure_operational_schema(cursor)
+    prepare_database()
     user_id = current_user.get()
     if user_id is not None:
         return ensure_user_workspace(cursor, user_id)

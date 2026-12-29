@@ -66,8 +66,7 @@ export function ActionCenterManager({
   async function handleSelect(nextActionId: string) {
     setSelectedId(nextActionId);
     setLoadingDraft(true);
-    const nextDraft = await draftAction(nextActionId);
-    setDraft(nextDraft);
+    setDraft(await draftAction(nextActionId).catch(() => null));
     setLoadingDraft(false);
   }
 
@@ -84,10 +83,10 @@ export function ActionCenterManager({
       snoozeUntil: status === "snoozed" ? snoozeUntil : undefined,
       resolutionNote:
         status === "resolved" ? resolutionNote.trim() || undefined : undefined,
-    });
+    }).catch(() => null);
 
-    if (!response.updated) {
-      setMessage("Could not update action status.");
+    if (!response?.updated) {
+      setMessage("That change was not saved. Please try again.");
       return;
     }
 

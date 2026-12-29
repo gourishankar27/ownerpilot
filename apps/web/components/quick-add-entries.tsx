@@ -56,7 +56,7 @@ export function QuickAddEntries() {
     });
 
     if (!response.ok) {
-      setMessage("Unable to save this quick entry right now.");
+      setMessage("That entry was not saved. Please try again.");
       setBusy(null);
       return;
     }

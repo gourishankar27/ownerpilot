@@ -234,9 +234,10 @@ For release details, see [CHANGELOG.md](CHANGELOG.md).
 - `docs` — architecture, deployment, roadmap, and showcase runbooks
 
 ## Engineering quality bar
-- CI currently gates:
-  - web lint + typecheck + build
-  - API compile sanity
+- Every pull request runs `.github/workflows/checks.yml`:
+  - package audit, web lint, typecheck and build
+  - API formatting and tests against PostgreSQL
+  - app tests at phone size
 - shared contracts keep API/UI boundaries explicit
 - seeded demo data supports deterministic local walkthroughs
 - privacy rule is strict: no raw private business data in repository history

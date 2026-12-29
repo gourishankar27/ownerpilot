@@ -1,0 +1,90 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level high
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm --filter @ownerpilot/web build
+
+  api:
+    name: API
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services: &postgres
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ownerpilot_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ownerpilot_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      RFQ_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ownerpilot_test
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+      - run: uv sync --frozen --project apps/api
+      - run: uv run --with ruff ruff format --check apps/api
+      # CVE-2026-137940 has no fixed Pillow release yet. It needs ImageMath, which
+      # this app does not use. Remove this exception when a fix is out.
+      - run: |
+          uv export --frozen --project apps/api --no-hashes --no-emit-project -q > /tmp/requirements.txt
+          uvx pip-audit -r /tmp/requirements.txt --no-deps --disable-pip --ignore-vuln CVE-2026-137940
+      - run: uv run --frozen --project apps/api pytest -q -c apps/api/pyproject.toml apps/api/tests
+
+  app:
+    name: App on a phone screen
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services: *postgres
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ownerpilot_test
+      AUTH_SECRET: checks-only-session-secret-not-used-anywhere-else
+      RFQ_AUTH_SECRET: checks-only-api-secret-not-used-anywhere-else
+      NEXT_PUBLIC_APP_URL: http://localhost:3100
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v7
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --frozen --project apps/api
+      - run: pnpm --filter @ownerpilot/web exec playwright install --with-deps chromium
+      - name: Set up the database
+        run: |
+          psql "$DATABASE_URL" -c 'create extension if not exists vector'
+          pnpm --filter @ownerpilot/web auth:migrate:local
+          pnpm --filter @ownerpilot/web exec drizzle-kit push --config drizzle.config.ts --force
+          uv run --frozen --project apps/api api-rfq-migrate
+      - run: pnpm --filter @ownerpilot/web build
+      - run: pnpm --filter @ownerpilot/web test:app
