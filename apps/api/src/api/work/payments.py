@@ -3,11 +3,11 @@
 import re
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 
 from api.config import get_settings
 
-from .db import Account, account
+from .db import Me
 from .jobs import load_job, lock_job
 from .models import Job, PaymentInput, RemindInput
 from .pdf import money
@@ -19,7 +19,7 @@ ONE_EMAIL = re.compile(r"[^\s@,;<>\"]+@[^\s@,;<>\"]+\.[^\s@,;<>\"]+")
 
 
 @router.post("/payments", response_model=Job)
-def add_payment(job_id: UUID, body: PaymentInput, me: Account = Depends(account)):
+def add_payment(job_id: UUID, body: PaymentInput, me: Me):
     lock_job(me, job_id)
     job = load_job(me, job_id)
     today = me.today()
@@ -48,7 +48,7 @@ def add_payment(job_id: UUID, body: PaymentInput, me: Account = Depends(account)
 
 
 @router.delete("/payments/{payment_id}", response_model=Job)
-def remove_payment(job_id: UUID, payment_id: UUID, me: Account = Depends(account)):
+def remove_payment(job_id: UUID, payment_id: UUID, me: Me):
     lock_job(me, job_id)
     me.conn.execute(
         "delete from work.payments where job_id = %s and id = %s",
@@ -58,7 +58,7 @@ def remove_payment(job_id: UUID, payment_id: UUID, me: Account = Depends(account
 
 
 @router.post("/reminders", response_model=Job)
-def set_reminders(job_id: UUID, body: RemindInput, me: Account = Depends(account)):
+def set_reminders(job_id: UUID, body: RemindInput, me: Me):
     lock_job(me, job_id)
     job = load_job(me, job_id)
     if job.invoice is None:

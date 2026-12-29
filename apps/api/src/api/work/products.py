@@ -2,9 +2,9 @@
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 
-from .db import Account, account
+from .db import Account, Me
 from .models import Done, Product, ProductInput
 from .profit import work_out
 
@@ -56,7 +56,7 @@ def save_costs(me: Account, product_id: UUID, body: ProductInput) -> None:
 
 
 @router.get("", response_model=list[Product])
-def list_products(me: Account = Depends(account)):
+def list_products(me: Me):
     return [
         to_product(row)
         for row in me.all(PRODUCTS + " order by p.created_at desc", me.workspace)
@@ -64,7 +64,7 @@ def list_products(me: Account = Depends(account)):
 
 
 @router.post("", response_model=Product)
-def create_product(body: ProductInput, me: Account = Depends(account)):
+def create_product(body: ProductInput, me: Me):
     row = me.one(
         """
         insert into work.products
@@ -87,14 +87,12 @@ def create_product(body: ProductInput, me: Account = Depends(account)):
 
 
 @router.get("/{product_id}", response_model=Product)
-def read_product(product_id: UUID, me: Account = Depends(account)):
+def read_product(product_id: UUID, me: Me):
     return load_product(me, product_id)
 
 
 @router.post("/{product_id}", response_model=Product)
-def update_product(
-    product_id: UUID, body: ProductInput, me: Account = Depends(account)
-):
+def update_product(product_id: UUID, body: ProductInput, me: Me):
     load_product(me, product_id)
     me.conn.execute(
         """
@@ -119,7 +117,7 @@ def update_product(
 
 
 @router.delete("/{product_id}", response_model=Done)
-def delete_product(product_id: UUID, me: Account = Depends(account)):
+def delete_product(product_id: UUID, me: Me):
     load_product(me, product_id)
     me.conn.execute("delete from work.products where id = %s", (product_id,))
     return Done()

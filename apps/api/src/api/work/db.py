@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 import hashlib
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 from zoneinfo import ZoneInfo
 
 from fastapi import Depends
@@ -79,3 +79,8 @@ def account(user: str = Depends(require_user)) -> Iterator[Account]:
     with connection() as conn:
         workspace = ensure_user_workspace(conn.cursor(), user)
         yield Account(conn, str(workspace["id"]), workspace["name"])
+
+
+# "function" saves before the answer goes out, so the next page already sees it and
+# a save that fails is never reported as done.
+Me = Annotated[Account, Depends(account, scope="function")]

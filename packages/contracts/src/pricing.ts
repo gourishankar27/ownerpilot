@@ -93,3 +93,36 @@ export function hourlyAt(
     ((price - (input.fee ?? 0) - input.costs) * 60) / input.minutes,
   );
 }
+
+export type OfferAnswer =
+  /** Covers the costs, the time and the usual cushion. */
+  | "yes"
+  /** Reaches the hourly goal, with less than the usual cushion. */
+  | "tight"
+  /** Covers the costs, but pays less than the goal. */
+  | "low"
+  /** Does not even cover the costs. */
+  | "loss"
+  /** Nothing to compare yet. */
+  | "unknown";
+
+/** Whether an offered price is worth it, and the least that would be. */
+export function judgeOffer(input: {
+  offer: number;
+  costs: number;
+  minutes: number;
+  hourlyCents: number;
+}): { answer: OfferAnswer; needed: number } {
+  const { offer, costs, minutes } = input;
+  const { price, time } = suggestJobPrice(input);
+  // The least that reaches the goal, up to the next $5 but never past the
+  // price the app suggests.
+  const needed = Math.min(price, Math.ceil((costs + time) / 500) * 500);
+  if (offer < costs) return { answer: "loss", needed };
+  if (offer === 0 || minutes <= 0) return { answer: "unknown", needed };
+  if (offer < costs + time) return { answer: "low", needed };
+  return {
+    answer: offer < withCushion(costs, time) ? "tight" : "yes",
+    needed,
+  };
+}

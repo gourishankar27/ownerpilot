@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   feeCents,
   hourlyAt,
+  judgeOffer,
   priceToKeep,
   suggestJobPrice,
   suggestProductPrice,
@@ -85,4 +86,28 @@ test("nothing typed yet suggests nothing", () => {
     0,
   );
   assert.equal(hourlyAt(1000, { costs: 0, minutes: 0 }), null);
+});
+
+test("an offer is judged against costs, time and the cushion", () => {
+  // Costs $200 and 6 hours at $50 are $500, or $550 with the cushion.
+  const at = (offer: number, minutes = 360) =>
+    judgeOffer({ offer, costs: 20000, minutes, hourlyCents: 5000 });
+  assert.deepEqual(at(55000), { answer: "yes", needed: 50000 });
+  assert.equal(at(54999).answer, "tight");
+  assert.equal(at(50000).answer, "tight");
+  assert.equal(at(49999).answer, "low");
+  assert.equal(at(20000).answer, "low");
+  assert.equal(at(19999).answer, "loss");
+  assert.equal(at(50000, 0).answer, "unknown");
+});
+
+test("the least to ask for is a tidy price that reaches the goal", () => {
+  // $183 and 1.5 hours at $60 are $273.
+  const { needed } = judgeOffer({
+    offer: 25000,
+    costs: 18300,
+    minutes: 90,
+    hourlyCents: 6000,
+  });
+  assert.equal(needed, 27500);
 });

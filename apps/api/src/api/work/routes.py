@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 
 from api.config import get_settings
 
-from .db import Account, account
+from .db import Account, Me
 from .customers import router as customers_router
 from .jobs import router as jobs_router
 from .finish import router as finish_router
@@ -42,12 +42,12 @@ def load_profile(me: Account) -> Profile:
 
 
 @router.get("/api/work/profile", response_model=Profile)
-def read_profile(me: Account = Depends(account)):
+def read_profile(me: Me):
     return load_profile(me)
 
 
 @router.post("/api/work/profile", response_model=Profile)
-def save_profile(body: ProfileInput, me: Account = Depends(account)):
+def save_profile(body: ProfileInput, me: Me):
     sells = "products" if body.trade == "sell" else "jobs"
     me.one(
         """

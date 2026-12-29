@@ -50,6 +50,11 @@ export default async function HomePage() {
           Price a new {thing}
         </Link>
         {items.length ? null : <SampleButton profile={profile} />}
+        {selling ? null : (
+          <Link className="op-link self-start" href="/jobs/check">
+            They named a price? Check if it is worth it
+          </Link>
+        )}
       </section>
       {items.length ? (
         <section className="flex flex-col gap-2">

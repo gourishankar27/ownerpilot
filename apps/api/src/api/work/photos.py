@@ -8,7 +8,7 @@ from PIL import Image, ImageOps
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse
 
-from .db import Account, account
+from .db import Account, Me
 from .jobs import load_job, lock_job
 from .models import Job, PhotoInput, PhotoKind
 
@@ -59,9 +59,9 @@ def clean(content: bytes) -> tuple[bytes, bytes, tuple[int, int]]:
 @router.post("", response_model=Job)
 def add_photo(
     job_id: UUID,
+    me: Me,
     kind: PhotoKind = Form(),
     photo: UploadFile = File(),
-    me: Account = Depends(account),
 ):
     lock_job(me, job_id)
     count = me.one(
@@ -112,19 +112,17 @@ def send(me: Account, job_id: UUID, photo_id: UUID, size: str) -> Response:
 
 
 @router.get("/{photo_id}")
-def full_photo(job_id: UUID, photo_id: UUID, me: Account = Depends(account)):
+def full_photo(job_id: UUID, photo_id: UUID, me: Me):
     return send(me, job_id, photo_id, "image")
 
 
 @router.get("/{photo_id}/small")
-def small_photo(job_id: UUID, photo_id: UUID, me: Account = Depends(account)):
+def small_photo(job_id: UUID, photo_id: UUID, me: Me):
     return send(me, job_id, photo_id, "small")
 
 
 @router.post("/{photo_id}", response_model=Job)
-def describe_photo(
-    job_id: UUID, photo_id: UUID, body: PhotoInput, me: Account = Depends(account)
-):
+def describe_photo(job_id: UUID, photo_id: UUID, body: PhotoInput, me: Me):
     """Say what a receipt was for, and how much."""
     lock_job(me, job_id)
     if not me.one(
@@ -139,7 +137,7 @@ def describe_photo(
 
 
 @router.delete("/{photo_id}", response_model=Job)
-def delete_photo(job_id: UUID, photo_id: UUID, me: Account = Depends(account)):
+def delete_photo(job_id: UUID, photo_id: UUID, me: Me):
     lock_job(me, job_id)
     me.conn.execute(
         "delete from work.photos where job_id = %s and id = %s", (job_id, photo_id)

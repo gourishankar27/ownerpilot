@@ -2,9 +2,9 @@
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 
-from .db import Account, account
+from .db import Account, Me
 from .jobs import JOBS, to_job
 from .models import Customer, CustomerInput, Done, Job
 from .payments import ONE_EMAIL
@@ -52,7 +52,7 @@ def check(me: Account, body: CustomerInput, customer_id: UUID | None = None) -> 
 
 
 @router.get("", response_model=list[Customer])
-def list_customers(me: Account = Depends(account)):
+def list_customers(me: Me):
     today = me.today()
     jobs: dict[UUID, list[Job]] = {}
     for row in me.all(JOBS + " and j.customer_id is not null", me.workspace):
@@ -67,7 +67,7 @@ def list_customers(me: Account = Depends(account)):
 
 
 @router.post("", response_model=Customer)
-def create_customer(body: CustomerInput, me: Account = Depends(account)):
+def create_customer(body: CustomerInput, me: Me):
     check(me, body)
     row = me.one(
         """
@@ -84,14 +84,12 @@ def create_customer(body: CustomerInput, me: Account = Depends(account)):
 
 
 @router.get("/{customer_id}", response_model=Customer)
-def read_customer(customer_id: UUID, me: Account = Depends(account)):
+def read_customer(customer_id: UUID, me: Me):
     return load_customer(me, customer_id)
 
 
 @router.post("/{customer_id}", response_model=Customer)
-def update_customer(
-    customer_id: UUID, body: CustomerInput, me: Account = Depends(account)
-):
+def update_customer(customer_id: UUID, body: CustomerInput, me: Me):
     """Save the details, also on this customer's jobs. Invoices keep what they said."""
     load_customer(me, customer_id)
     check(me, body, customer_id)
@@ -122,7 +120,7 @@ def update_customer(
 
 
 @router.delete("/{customer_id}", response_model=Done)
-def delete_customer(customer_id: UUID, me: Account = Depends(account)):
+def delete_customer(customer_id: UUID, me: Me):
     """Jobs stay, with the name they had."""
     load_customer(me, customer_id)
     me.conn.execute("delete from work.customers where id = %s", (customer_id,))

@@ -2,9 +2,9 @@
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 
-from .db import Account, account
+from .db import Me
 from .models import Done, Sale, SaleInput
 from .products import load_product
 from .profit import work_out
@@ -29,14 +29,14 @@ def to_sale(row: dict) -> Sale:
 
 
 @router.get("", response_model=list[Sale])
-def list_sales(product_id: UUID, me: Account = Depends(account)):
+def list_sales(product_id: UUID, me: Me):
     load_product(me, product_id)
     rows = me.all(SALES + " order by s.sold_on desc, s.created_at desc", product_id)
     return [to_sale(row) for row in rows]
 
 
 @router.post("", response_model=Sale)
-def add_sale(product_id: UUID, body: SaleInput, me: Account = Depends(account)):
+def add_sale(product_id: UUID, body: SaleInput, me: Me):
     load_product(me, product_id)
     today = me.today()
     if body.sold_on and body.sold_on > today:
@@ -63,7 +63,7 @@ def add_sale(product_id: UUID, body: SaleInput, me: Account = Depends(account)):
 
 
 @router.delete("/{sale_id}", response_model=Done)
-def remove_sale(product_id: UUID, sale_id: UUID, me: Account = Depends(account)):
+def remove_sale(product_id: UUID, sale_id: UUID, me: Me):
     load_product(me, product_id)
     me.conn.execute(
         "delete from work.sales where product_id = %s and id = %s",
