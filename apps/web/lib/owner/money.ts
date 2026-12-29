@@ -15,6 +15,12 @@ export function money(cents: number) {
     : exact.format(cents / 100);
 }
 
+/** Minutes as hours: "8 hours", "1.5 hours". */
+export function hoursText(minutes: number) {
+  const hours = +(minutes / 60).toFixed(2);
+  return `${hours} ${hours === 1 ? "hour" : "hours"}`;
+}
+
 /** What someone typed, such as "1,250.50" or "$45", in cents. Null if it is not an amount. */
 export function toCents(text: string) {
   const clean = text.replace(/[$,\s]/g, "");

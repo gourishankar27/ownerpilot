@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
@@ -17,6 +18,8 @@ import {
   type PricedProduct,
   type ProductInput,
   type Profile,
+  type Template,
+  type TemplateInput,
 } from "@ownerpilot/contracts";
 
 import { CostRows, costsFrom, rowsFrom } from "@/components/owner/cost-rows";
@@ -35,11 +38,21 @@ export function PriceForm({
   product,
   customers = [],
   customerName = "",
+  customerId,
+  start,
+  intro = "Change any number and the price updates.",
+  templates = [],
 }: {
   profile: Profile;
   /** Names to pick from, and the one a new job is for. */
   customers?: string[];
   customerName?: string;
+  customerId?: string;
+  /** What a new job is filled in with. */
+  start?: TemplateInput;
+  intro?: string;
+  /** Ready-made jobs to start from instead. */
+  templates?: Template[];
   job?: Job;
   product?: PricedProduct;
 }) {
@@ -47,17 +60,20 @@ export function PriceForm({
   const selling =
     product !== undefined || (!job && profile.sells === "products");
   const saved = job ?? product;
+  const filled = saved ?? start;
   const starter = starters[profile.trade];
   const hourlyCents = saved?.hourlyCents ?? profile.hourlyCents;
 
-  const [name, setName] = useState(job?.title ?? product?.name ?? "");
+  const [name, setName] = useState(
+    job?.title ?? product?.name ?? start?.title ?? "",
+  );
   const [customer, setCustomer] = useState(job?.customerName ?? customerName);
   const [rows, setRows] = useState(() =>
-    saved
-      ? rowsFrom(saved.costs)
+    filled
+      ? rowsFrom(filled.costs)
       : starter.costs.map((label, id) => ({ id, label, amount: "" })),
   );
-  const [minutes, setMinutes] = useState(saved?.minutes ?? starter.minutes);
+  const [minutes, setMinutes] = useState(filled?.minutes ?? starter.minutes);
   const [place, setPlace] = useState<MarketplaceKey>(
     product?.marketplace ?? "etsy",
   );
@@ -89,12 +105,14 @@ export function PriceForm({
     : suggestJobPrice({ costs, minutes, hourlyCents });
 
   // A price the person chose earlier stays until they pick the suggestion again.
-  const [keepSaved, setKeepSaved] = useState(saved !== undefined);
+  const [keepSaved, setKeepSaved] = useState(
+    filled !== undefined && filled.priceCents > 0,
+  );
   const chosen =
     ownPrice !== null
       ? toCents(ownPrice)
-      : keepSaved && saved
-        ? saved.priceCents
+      : keepSaved && filled
+        ? filled.priceCents
         : parts.price;
   const differs = ownPrice !== null || (keepSaved && chosen !== parts.price);
   const earned =
@@ -150,6 +168,7 @@ export function PriceForm({
           ...shared,
           title: name,
           customerName: customer,
+          includes: start?.includes,
         };
         const result = await saveWork<Job>(
           job ? `/jobs/${job.id}` : "/jobs",
@@ -183,11 +202,31 @@ export function PriceForm({
           </ActionBar>
         }
         label={profile.businessName}
-        text="Change any number and the price updates."
+        text={intro}
         title="What should I charge?"
         trade={profile.trade}
       >
         <StepTracker at="price" sells={selling ? "products" : "jobs"} />
+
+        {templates.length ? (
+          <section className="op-card flex flex-col gap-2">
+            <h2 className="font-semibold">Start from a ready-made job</h2>
+            <div className="flex flex-wrap gap-2">
+              {templates.slice(0, 6).map((template) => (
+                <Link
+                  key={template.id}
+                  className="op-chip"
+                  href={`/jobs/new?${new URLSearchParams({
+                    template: template.id,
+                    ...(customerId ? { customer: customerId } : {}),
+                  })}`}
+                >
+                  {template.title}
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <div className="op-card flex flex-col gap-4">
           <label className="flex flex-col gap-2 font-semibold">

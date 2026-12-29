@@ -6,6 +6,7 @@ import type {
   Job,
   PricedProduct,
   Profile,
+  Template,
 } from "@ownerpilot/contracts";
 
 import { serverApi } from "@/lib/server-api";
@@ -43,6 +44,13 @@ export async function requireCustomer(id: string) {
     ? await loadWork<Customer>(`/customers/${id}`)
     : null;
   return customer ?? notFound();
+}
+
+export async function requireTemplate(id: string) {
+  const template = isId(id)
+    ? await loadWork<Template>(`/templates/${id}`)
+    : null;
+  return template ?? notFound();
 }
 
 export async function requireProduct(id: string) {

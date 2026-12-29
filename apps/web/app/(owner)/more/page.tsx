@@ -34,6 +34,10 @@ const questions = [
     "Open Jobs and tap “Customers”. Anyone you name on a job is added for you. Keep notes there for next time. Only you see them.",
   ],
   [
+    "How do I repeat a job?",
+    "Open the job and tap “Do this job again”. For work you do often, tap “Save as a ready-made job”. It then waits under Jobs, with the costs, hours and quote filled in.",
+  ],
+  [
     "Does OwnerPilot take payments?",
     "No. Your customer pays you the way you agree on. You tap “They paid” here, so you always know who still owes you.",
   ],

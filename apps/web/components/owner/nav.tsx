@@ -7,7 +7,7 @@ import { Briefcase, CircleHelp, HandCoins, House, Package } from "lucide-react";
 import type { Profile } from "@ownerpilot/contracts";
 
 /** Screens that are reached from Jobs. */
-const jobTools = ["/customers"];
+const jobTools = ["/customers", "/templates"];
 
 type NavLink = { href: string; label: string; Icon: typeof House };
 

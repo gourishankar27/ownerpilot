@@ -37,7 +37,7 @@ export function CustomerField({
           {matches.map((name) => (
             <button
               key={name}
-              className="min-h-11 max-w-full cursor-pointer truncate rounded-full bg-[var(--op-tint)] px-4 font-bold text-[var(--op-dark)]"
+              className="op-chip"
               onClick={() => onChange(name)}
               type="button"
             >

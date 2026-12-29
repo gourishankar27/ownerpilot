@@ -1,7 +1,10 @@
 import Link from "next/link";
-import { Users } from "lucide-react";
+import { Copy, Users } from "lucide-react";
 
-const tools = [{ href: "/customers", label: "Customers", Icon: Users }];
+const tools = [
+  { href: "/customers", label: "Customers", Icon: Users },
+  { href: "/templates", label: "Ready-made", Icon: Copy },
+];
 
 /** Shortcuts at the top of the jobs screen. */
 export function JobTools() {

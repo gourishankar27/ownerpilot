@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { X } from "lucide-react";
 
 import type { Job, Profile, QuoteInput } from "@ownerpilot/contracts";
 
+import { LineList, linesFrom, textsFrom } from "@/components/owner/line-list";
 import { ActionBar, Problem, Screen } from "@/components/owner/screen";
 import { StepTracker } from "@/components/owner/step-tracker";
 import { errorText, saveWork } from "@/lib/owner/client";
@@ -25,8 +25,10 @@ export function QuoteForm({
 }) {
   const router = useRouter();
   const [lines, setLines] = useState(() =>
-    (job.quote ? job.includes : starters[profile.trade].includes).map(
-      (text, id) => ({ id, text }),
+    linesFrom(
+      job.quote || job.includes.length
+        ? job.includes
+        : starters[profile.trade].includes,
     ),
   );
   const [deposit, setDeposit] = useState(
@@ -50,7 +52,7 @@ export function QuoteForm({
       customerEmail: String(form.get("email")),
       customerPhone: String(form.get("phone")),
       workDate: String(form.get("workDate")) || null,
-      includes: lines.map((line) => line.text.trim()).filter(Boolean),
+      includes: textsFrom(lines),
       depositCents,
       validUntil: String(form.get("validUntil")),
     };
@@ -83,59 +85,12 @@ export function QuoteForm({
         trade={profile.trade}
       >
         <StepTracker at="quote" sells="jobs" />
-        <fieldset className="op-card min-w-0 pb-2">
-          <legend className="sr-only">What is included</legend>
-          <p aria-hidden="true" className="op-num text-xl">
-            What is included
-          </p>
-          {lines.map((line, index) => (
-            <div key={line.id} className="op-line flex items-center gap-2 py-2">
-              <input
-                aria-label={`Included, line ${index + 1}`}
-                className="op-input min-w-0"
-                maxLength={200}
-                onChange={(event) =>
-                  setLines((current) =>
-                    current.map((item) =>
-                      item.id === line.id
-                        ? { ...item, text: event.target.value }
-                        : item,
-                    ),
-                  )
-                }
-                value={line.text}
-              />
-              <button
-                aria-label={`Remove line ${index + 1}`}
-                className="-mr-2 grid size-9 flex-none cursor-pointer place-items-center rounded-full text-[#55585f]"
-                onClick={() =>
-                  setLines((current) =>
-                    current.filter((item) => item.id !== line.id),
-                  )
-                }
-                type="button"
-              >
-                <X aria-hidden="true" size={18} />
-              </button>
-            </div>
-          ))}
-          <button
-            className="op-link"
-            disabled={lines.length >= 30}
-            onClick={() =>
-              setLines((current) => [
-                ...current,
-                {
-                  id: Math.max(-1, ...current.map((line) => line.id)) + 1,
-                  text: "",
-                },
-              ])
-            }
-            type="button"
-          >
-            Add a line
-          </button>
-        </fieldset>
+        <LineList
+          lines={lines}
+          name="Included"
+          onChange={setLines}
+          title="What is included"
+        />
 
         <div className="op-card flex flex-col gap-4">
           <label className="flex flex-col gap-2 font-semibold">
