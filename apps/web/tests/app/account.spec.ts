@@ -1,7 +1,16 @@
+import { randomUUID } from "node:crypto";
+
 import { expect } from "@playwright/test";
 
 import { callWork, setUp, signUp, test } from "./account";
 import { openMailbox } from "./mailbox";
+
+/** The link in an email, put back together from its short lines. */
+const linkIn = (letter: string) =>
+  letter
+    .replace(/=\r\n/g, "")
+    .replace(/=3D/g, "=")
+    .match(/http:\S+/)![0];
 
 test("a forgotten password is replaced with a link from an email", async ({
   page,
@@ -20,9 +29,8 @@ test("a forgotten password is replaced with a link from an email", async ({
   } finally {
     mailbox.close();
   }
-  const letter = mailbox.letters[0].replace(/=\r\n/g, "").replace(/=3D/g, "=");
-  expect(letter).toContain(`To: ${account.email}`);
-  const link = letter.match(/http:\S+/)![0];
+  expect(mailbox.letters[0]).toContain(`To: ${account.email}`);
+  const link = linkIn(mailbox.letters[0]);
 
   await visitor.goto(link);
   const password = "a-brand-new-password";
@@ -40,6 +48,39 @@ test("a forgotten password is replaced with a link from an email", async ({
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/start/);
+});
+
+test("a new person confirms their email before the first sign-in", async ({
+  page,
+  browser,
+}) => {
+  const site = `http://localhost:${process.env.APP_TEST_CONFIRM_PORT ?? "3101"}`;
+  const email = `new-${randomUUID()}@example.test`;
+  const mailbox = await openMailbox();
+  try {
+    await page.goto(`${site}/auth/sign-up`);
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password").fill("a-long-password");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByText("Check your email")).toBeVisible();
+    await page.goto(`${site}/home`);
+    await expect(page).toHaveURL(/\/auth\/sign-in/);
+
+    // Signing in before that sends the link once more.
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password").fill("a-long-password");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByText("Check your email")).toBeVisible();
+    await expect.poll(() => mailbox.letters.length).toBe(2);
+  } finally {
+    mailbox.close();
+  }
+  const link = linkIn(mailbox.letters[0]);
+  const other = await browser.newPage();
+  await other.goto(link.replace(/token=[^&]+/, "token=wrong"));
+  await expect(other.getByText("This link is too old")).toBeVisible();
+  await other.goto(link);
+  await expect(other).toHaveURL(/\/start/);
 });
 
 test("an account is deleted only with the right password", async ({ page }) => {

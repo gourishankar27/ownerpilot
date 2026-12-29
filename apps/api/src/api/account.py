@@ -24,9 +24,22 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/account")
 
 
-class ResetEmail(BaseModel):
+class LinkEmail(BaseModel):
     email: str
     url: str
+
+
+def send_link(to: str, subject: str, text: str) -> dict[str, bool]:
+    settings = get_settings()
+    if not settings.can_email:
+        raise HTTPException(503, "Email is not set up.")
+    mail = EmailMessage()
+    mail["Subject"] = subject
+    mail["From"] = settings.mail_from
+    mail["To"] = to
+    mail.set_content(text)
+    deliver(mail, settings)
+    return {"ok": True}
 
 
 @router.get("/mail")
@@ -35,22 +48,27 @@ def mail_status(_: str = Depends(require_user)) -> dict[str, bool]:
 
 
 @router.post("/reset-email")
-def send_reset_email(body: ResetEmail, _: str = Depends(require_user)) -> dict:
-    settings = get_settings()
-    if not settings.can_email:
-        raise HTTPException(503, "Email is not set up.")
-    mail = EmailMessage()
-    mail["Subject"] = "Choose a new OwnerPilot password"
-    mail["From"] = settings.mail_from
-    mail["To"] = body.email
-    mail.set_content(
+def send_reset_email(body: LinkEmail, _: str = Depends(require_user)) -> dict:
+    return send_link(
+        body.email,
+        "Choose a new OwnerPilot password",
         "Hi,\n\nOpen this link to choose a new password. It works for one hour:\n\n"
         f"{body.url}\n\n"
         "If you did not ask for this, ignore this email. Your password stays the "
-        "same.\n\nOwnerPilot\n"
+        "same.\n\nOwnerPilot\n",
     )
-    deliver(mail, settings)
-    return {"ok": True}
+
+
+@router.post("/confirm-email")
+def send_confirm_email(body: LinkEmail, _: str = Depends(require_user)) -> dict:
+    return send_link(
+        body.email,
+        "Confirm your email for OwnerPilot",
+        "Hi,\n\nOpen this link to confirm your email and start. It works for one "
+        f"day:\n\n{body.url}\n\n"
+        "If you did not create an account, ignore this email. Without the link "
+        "nobody can use it.\n\nOwnerPilot\n",
+    )
 
 
 @router.delete("")
