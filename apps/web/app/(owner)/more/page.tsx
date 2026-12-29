@@ -71,12 +71,16 @@ const questions = [
     "Nobody takes tax out of what customers pay you, so a bill comes later. Open “Money to keep for tax” below. It suggests a share of what you made and keeps count of what you put aside. It is a suggestion, not tax advice.",
   ],
   [
+    "Can I send people my prices?",
+    "Yes. Open “Your page to share” below. Say what you do, what it costs and how to reach you. Nobody can see it until you turn it on, and you can turn it off again.",
+  ],
+  [
     "Does OwnerPilot take payments?",
     "No. Your customer pays you the way you agree on. You tap “They paid” here, so you always know who still owes you.",
   ],
   [
     "Who can see my numbers?",
-    "Only you, when you are signed in with your own account.",
+    "Only you, when you are signed in with your own account. The page you share has only what you typed for it.",
   ],
 ];
 
@@ -113,6 +117,10 @@ export default async function MorePage() {
         </Link>
         <Link className="op-row op-line min-h-[58px] font-bold" href="/miles">
           Miles you drove
+          <ChevronRight aria-hidden="true" size={20} />
+        </Link>
+        <Link className="op-row op-line min-h-[58px] font-bold" href="/card">
+          Your page to share
           <ChevronRight aria-hidden="true" size={20} />
         </Link>
         <Link

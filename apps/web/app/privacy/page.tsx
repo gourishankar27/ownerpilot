@@ -38,6 +38,7 @@ const parts: { title: string; lines: string[] }[] = [
     title: "Who sees it",
     lines: [
       "You, when you are signed in.",
+      "Anyone with the link sees your page to share, if you turn it on: only what you typed for that page. Search engines are asked not to list it. You can turn it off at any time.",
       "Customers see only the quotes, invoices and reminders you send them. They never see your costs, hours, notes or photos.",
       "The companies that host our app, database and email store or carry it for us.",
       "We do not sell your data, show ads or use tracking cookies.",

@@ -69,13 +69,18 @@ class Account:
         return self.conn.execute(sql, params).fetchall()
 
 
-def account(user: str = Depends(require_user)) -> Iterator[Account]:
+def ready() -> None:
+    """Make sure the tables are there, once for each database."""
     from api.config import get_settings
 
     url = get_settings().database_url
     if url not in _migrated:
         migrate()
         _migrated.add(url)
+
+
+def account(user: str = Depends(require_user)) -> Iterator[Account]:
+    ready()
     with connection() as conn:
         workspace = ensure_user_workspace(conn.cursor(), user)
         yield Account(conn, str(workspace["id"]), workspace["name"])
