@@ -3,6 +3,7 @@ from fastapi import APIRouter, HTTPException
 from api.config import get_settings
 
 from .db import Account, Me
+from .cards import public_router, router as cards_router
 from .customers import router as customers_router
 from .helper import router as helper_router
 from .jobs import router as jobs_router
@@ -34,6 +35,8 @@ router.include_router(photos_router)
 router.include_router(miles_router)
 router.include_router(templates_router)
 router.include_router(numbers_router)
+router.include_router(cards_router)
+router.include_router(public_router)
 router.include_router(summary_router)
 router.include_router(tax_router)
 router.include_router(helper_router)

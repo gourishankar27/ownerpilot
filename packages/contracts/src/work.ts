@@ -290,6 +290,32 @@ export type TaxYear = {
 
 export type Tax = { percent: number; years: TaxYear[] };
 
+export type Service = {
+  title: string;
+  /** A set price, a starting price, a price for each hour, or "ask me". */
+  kind: "fixed" | "from" | "hour" | "ask";
+  priceCents: number;
+};
+
+/** What people see on the page someone shares. All of it was typed for that page. */
+export type CardInput = {
+  name: string;
+  headline: string;
+  area: string;
+  about: string;
+  phone: string;
+  email: string;
+  services: Service[];
+};
+
+export type Card = CardInput & {
+  /** The last part of its address. */
+  slug: string;
+  shared: boolean;
+};
+
+export type PublicCard = CardInput & { trade: TradeKey };
+
 /** Whether the AI helper is on, and how many questions are left this month. */
 export type Helper = {
   on: boolean;

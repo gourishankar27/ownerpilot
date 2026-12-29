@@ -392,6 +392,39 @@ class Tax(Model):
     years: list[TaxYear]
 
 
+class Service(Model):
+    title: text(80, required=True)
+    # A set price, a starting price, a price for each hour, or "ask me".
+    kind: Literal["fixed", "from", "hour", "ask"]
+    price_cents: Cents = 0
+
+
+class CardInput(Model):
+    """What people see on the page someone shares. All of it was typed for that page."""
+
+    name: text(160, required=True)
+    headline: text(120) = ""
+    area: text(120) = ""
+    about: text(600) = ""
+    phone: text(40) = ""
+    email: text(200) = ""
+    services: list[Service] = Field(max_length=30)
+
+
+class Card(CardInput):
+    slug: str
+    shared: bool
+
+
+class ShareInput(Model):
+    shared: bool
+
+
+class PublicCard(CardInput):
+    # For the colors and the drawing.
+    trade: Trade
+
+
 class Helper(Model):
     """Whether the AI helper is on, and how many questions are left this month."""
 
