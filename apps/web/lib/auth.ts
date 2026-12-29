@@ -23,6 +23,22 @@ function authSecret() {
   return secret || devSecret;
 }
 
+/** The API sends our emails: the mail settings live only there. */
+async function emailLink(
+  kind: "reset" | "confirm",
+  user: { id: string; email: string },
+  url: string,
+) {
+  const response = await serverApi(user)(`/api/account/${kind}-email`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: user.email, url }),
+  });
+  if (!response.ok) {
+    throw new Error(`The ${kind} email was refused: ${response.status}.`);
+  }
+}
+
 export const auth = betterAuth({
   appName: "OwnerPilot",
   baseURL: appEnv.appUrl,
@@ -32,19 +48,17 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,
-    requireEmailVerification: false,
+    requireEmailVerification: appEnv.confirmEmail,
     resetPasswordTokenExpiresIn: 60 * 60,
     revokeSessionsOnPasswordReset: true,
-    sendResetPassword: async ({ user, url }) => {
-      const response = await serverApi(user)("/api/account/reset-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: user.email, url }),
-      });
-      if (!response.ok) {
-        throw new Error(`The reset email was refused: ${response.status}.`);
-      }
-    },
+    sendResetPassword: ({ user, url }) => emailLink("reset", user, url),
+  },
+  emailVerification: {
+    sendOnSignUp: appEnv.confirmEmail,
+    sendOnSignIn: appEnv.confirmEmail,
+    autoSignInAfterVerification: true,
+    expiresIn: 60 * 60 * 24,
+    sendVerificationEmail: ({ user, url }) => emailLink("confirm", user, url),
   },
   user: {
     deleteUser: {

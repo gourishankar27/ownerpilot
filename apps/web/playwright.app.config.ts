@@ -7,6 +7,7 @@ import { defineConfig, devices } from "@playwright/test";
 const webPort = process.env.APP_TEST_WEB_PORT ?? "3100";
 const apiPort = process.env.APP_TEST_API_PORT ?? "8100";
 const webUrl = `http://localhost:${webPort}`;
+const confirmPort = process.env.APP_TEST_CONFIRM_PORT ?? "3101";
 const mailPort = process.env.APP_TEST_MAIL_PORT ?? "2526";
 const stripePort = process.env.APP_TEST_STRIPE_PORT ?? "2529";
 const aiPort = process.env.APP_TEST_AI_PORT ?? "2527";
@@ -53,6 +54,18 @@ export default defineConfig({
       command: `pnpm exec next start --port ${webPort}`,
       url: webUrl,
       env,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      // The same app, but new people must confirm their email first.
+      command: `pnpm exec next start --port ${confirmPort}`,
+      url: `http://localhost:${confirmPort}`,
+      env: {
+        ...env,
+        NEXT_PUBLIC_APP_URL: `http://localhost:${confirmPort}`,
+        CONFIRM_EMAIL: "true",
+      },
       reuseExistingServer: false,
       timeout: 60_000,
     },

@@ -104,17 +104,19 @@ def test_only_the_web_server_can_ask(api):
         ("DELETE", "/api/account"),
         ("GET", "/api/account/mail"),
         ("POST", "/api/account/reset-email"),
+        ("POST", "/api/account/confirm-email"),
     ]:
         assert client.request(method, path).status_code == 401
 
 
-def test_reset_email(api, monkeypatch):
+@pytest.mark.parametrize("kind", ["reset", "confirm"])
+def test_emails_with_a_link(api, monkeypatch, kind):
     from api import account
     from api.config import Settings
 
     client, _, _, user = api
     body = {"email": "rosa@example.test", "url": "https://app.example.test/reset/abc"}
-    path = "/api/account/reset-email"
+    path = f"/api/account/{kind}-email"
     assert call(client, "POST", path, user, body).status_code == 503
 
     sent = []

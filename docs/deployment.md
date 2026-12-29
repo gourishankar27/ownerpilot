@@ -46,8 +46,9 @@ against Render's documentation, but not run there yet.
 - Read `/privacy` and make sure every line is true for your setup.
 - Delete the test account from **More**.
 
-Anyone with the address can sign up. Before you share it widely, confirm email addresses
-at sign-up, because an account can send reminder emails (at most 30 a day).
+Anyone with the address can sign up, after they open a link in an email. Keep
+`CONFIRM_EMAIL` on, because an account can send reminder emails (at most 30 a day). If the
+SMTP details are wrong, nobody new can start, so check this first with your own address.
 
 ### Turn on the AI helper
 
