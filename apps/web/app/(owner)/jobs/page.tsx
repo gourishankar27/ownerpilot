@@ -30,6 +30,9 @@ export default async function JobsPage() {
         Should I take this job?
       </Link>
       {jobs.length ? null : <SampleButton profile={profile} />}
+      <Link className="op-link self-center" href="/jobs/past">
+        Add a job you did before
+      </Link>
     </Screen>
   );
 }

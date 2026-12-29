@@ -47,9 +47,9 @@ export default async function RemindPage({
       trade={profile.trade}
     >
       <ReminderForm
-        job={job}
         message={reminder(job, profile)}
         subject={`${job.title}, from ${profile.businessName}`}
+        to={{ phone: job.customerPhone, email: job.customerEmail }}
       />
       {job.invoice ? (
         <Link className="op-link self-start" href={`/jobs/${job.id}/invoice`}>

@@ -183,6 +183,18 @@ class FinishInput(Model):
     done_on: date | None = None
 
 
+class PastJobInput(Model):
+    """A job from before the app, with only what someone still remembers."""
+
+    title: text(160, required=True)
+    customer_name: text(160) = ""
+    done_on: date
+    price_cents: Cents
+    cost_cents: Cents = 0
+    minutes: Minutes
+    paid: bool = True
+
+
 class Result(Model):
     costs: list[Cost]
     minutes: Minutes
@@ -222,6 +234,24 @@ class Customer(CustomerInput):
     jobs: int
     paid_cents: int
     owed_cents: int
+
+
+class Nudge(Model):
+    """A past customer to write to, and why now."""
+
+    customer_id: UUID
+    name: str
+    phone: str
+    email: str
+    # "year": around this time last year. "quiet": it has been a while.
+    kind: Literal["year", "quiet"]
+    # The job the reason is about.
+    job_id: UUID
+    job_title: str
+    done_on: date
+    # Since their last job, and how often they usually book if that is known.
+    days_since: int
+    usual_days: int | None
 
 
 class TripInput(Model):

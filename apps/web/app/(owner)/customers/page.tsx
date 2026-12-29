@@ -1,15 +1,19 @@
 import Link from "next/link";
 
-import type { Customer } from "@ownerpilot/contracts";
+import type { Customer, Nudge } from "@ownerpilot/contracts";
 
 import { CustomerList } from "@/components/owner/customer-list";
+import { NudgeCard } from "@/components/owner/nudges";
 import { OwnerNav } from "@/components/owner/nav";
 import { Screen, Tip } from "@/components/owner/screen";
 import { loadList, requireProfile } from "@/lib/owner/server";
 
 export default async function CustomersPage() {
   const profile = await requireProfile();
-  const customers = await loadList<Customer>("/customers");
+  const [customers, nudges] = await Promise.all([
+    loadList<Customer>("/customers"),
+    loadList<Nudge>("/nudges"),
+  ]);
   return (
     <Screen
       back="/jobs"
@@ -19,6 +23,7 @@ export default async function CustomersPage() {
       title="Your customers"
       trade={profile.trade}
     >
+      <NudgeCard nudges={nudges} />
       {customers.length ? (
         <CustomerList customers={customers} />
       ) : (
@@ -28,6 +33,9 @@ export default async function CustomersPage() {
       )}
       <Link className="op-button" href="/customers/new">
         Add a customer
+      </Link>
+      <Link className="op-link self-center" href="/nudges">
+        Who could book again?
       </Link>
     </Screen>
   );

@@ -70,9 +70,9 @@ export default async function JobReviewPage({
         </section>
       ) : (
         <ReminderForm
-          job={job}
           message={`${hello} Thank you for choosing ${profile.businessName}. Could you write a short review? It takes a minute:\n\n${link}`}
           subject={`How was ${job.title}?`}
+          to={{ phone: job.customerPhone, email: job.customerEmail }}
         />
       )}
       <Tip>

@@ -2,25 +2,23 @@
 
 import { useState } from "react";
 
-import type { Job } from "@ownerpilot/contracts";
-
 import { errorText } from "@/lib/owner/client";
 import { Problem } from "@/components/owner/screen";
 
 /** A ready message, sent from the person's own phone or email. */
 export function ReminderForm({
-  job,
+  to,
   message,
   subject,
 }: {
-  job: Job;
+  to: { phone: string; email: string };
   message: string;
   subject: string;
 }) {
   const [text, setText] = useState(message);
   const [copied, setCopied] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const phone = job.customerPhone.replace(/[^\d+]/g, "");
+  const phone = to.phone.replace(/[^\d+]/g, "");
   const body = encodeURIComponent(text);
 
   return (
@@ -41,7 +39,7 @@ export function ReminderForm({
       </a>
       <a
         className="op-button op-button-plain"
-        href={`mailto:${encodeURIComponent(job.customerEmail)}?subject=${encodeURIComponent(subject)}&body=${body}`}
+        href={`mailto:${encodeURIComponent(to.email)}?subject=${encodeURIComponent(subject)}&body=${body}`}
       >
         Email it
       </a>
