@@ -103,7 +103,7 @@ def test_what_the_ai_is_sent(ann, bob, ai, finished):
 
 
 @pytest.mark.parametrize(
-    "made_up", ["You made $300 on Brakes.", "That is 57% of your price.", "In 2019."]
+    "made_up", ["You made $300 on Brakes.", "That is 61% of your price.", "In 2019."]
 )
 def test_a_made_up_number_is_never_shown(ann, ai, finished, made_up):
     ai.says(known=True, answer=made_up, refs=["J1"])

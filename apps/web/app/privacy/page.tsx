@@ -13,7 +13,7 @@ const parts: { title: string; lines: string[] }[] = [
     title: "What we keep",
     lines: [
       "Your name, email address and a scrambled form of your password that cannot be read back.",
-      "What you type in: your business details, jobs, products, costs, hours, miles, quotes, invoices and the payments you mark.",
+      "What you type in: your business details, jobs, products, costs, hours, miles, quotes, invoices, the payments you mark and what you put aside for tax.",
       "Your customers’ names, emails, phone numbers and your notes about them, if you add them.",
       "Receipts and photos of your work, if you add them. We make them smaller and remove what is hidden in the file, such as where it was taken.",
       "The internet address and browser of each sign-in, to keep your account safe.",

@@ -15,6 +15,11 @@ export function money(cents: number) {
     : exact.format(cents / 100);
 }
 
+/** A share of an amount in whole dollars, such as what to keep for tax. */
+export function shareOf(cents: number, percent: number) {
+  return Math.round((Math.max(cents, 0) * percent) / 10000) * 100;
+}
+
 /** Minutes as hours: "8 hours", "1.5 hours". */
 export function hoursText(minutes: number) {
   const hours = +(minutes / 60).toFixed(2);

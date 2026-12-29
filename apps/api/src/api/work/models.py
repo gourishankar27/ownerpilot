@@ -40,6 +40,8 @@ class ProfileInput(Model):
 
 class Profile(ProfileInput):
     sells: Literal["jobs", "products"]
+    # The share of what they make that they want to keep for tax.
+    tax_percent: int
     # Whether this server can send reminder emails.
     can_email: bool
 
@@ -318,6 +320,40 @@ class Numbers(Model):
     this_year: Totals
     # What paid the most for each hour, up to three.
     best: list[Earner]
+
+
+class TaxPercent(Model):
+    percent: Annotated[int, Field(ge=5, le=60)]
+
+
+class TaxSavingInput(Model):
+    year: int
+    cents: Annotated[int, Field(gt=0, le=100_000_000)]
+
+
+class TaxSaving(Model):
+    id: UUID
+    cents: int
+    saved_on: date
+
+
+class TaxYear(Model):
+    """What to keep for one year's tax."""
+
+    year: int
+    profit_cents: int
+    suggested_cents: int
+    # The part of it that can wait until customers pay.
+    waiting_cents: int
+    saved_cents: int
+    to_save_cents: int
+    savings: list[TaxSaving]
+
+
+class Tax(Model):
+    percent: int
+    # This year, then last year if anything was made in it.
+    years: list[TaxYear]
 
 
 class Helper(Model):

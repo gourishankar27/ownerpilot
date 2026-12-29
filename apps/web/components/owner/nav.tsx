@@ -13,6 +13,9 @@ import {
 
 import type { Profile } from "@ownerpilot/contracts";
 
+/** Screens that are reached from Home. */
+const homeTools = ["/tax"];
+
 /** Screens that are reached from Jobs, or from More without jobs. */
 const jobTools = ["/customers", "/templates", "/miles"];
 
@@ -39,6 +42,7 @@ export function OwnerNav({ sells }: { sells: Profile["sells"] }) {
       {links.map(({ href, label, Icon }) => {
         const current = [
           href,
+          ...(href === "/home" ? homeTools : []),
           ...(href === (sells === "products" ? "/more" : "/jobs")
             ? jobTools
             : []),
