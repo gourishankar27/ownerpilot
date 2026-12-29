@@ -3,9 +3,9 @@
 from datetime import date
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 
-from .db import Account, account
+from .db import Account, Me
 from .models import Done, Trip, TripInput
 
 router = APIRouter(prefix="/api/work/trips")
@@ -64,13 +64,13 @@ def check(me: Account, body: TripInput) -> None:
 
 
 @router.get("", response_model=list[Trip])
-def list_trips(me: Account = Depends(account)):
+def list_trips(me: Me):
     rows = me.all(TRIPS + " order by t.driven_on desc, t.created_at desc", me.workspace)
     return [to_trip(row) for row in rows]
 
 
 @router.post("", response_model=Trip)
-def add_trip(body: TripInput, me: Account = Depends(account)):
+def add_trip(body: TripInput, me: Me):
     check(me, body)
     row = me.one(
         """
@@ -87,12 +87,12 @@ def add_trip(body: TripInput, me: Account = Depends(account)):
 
 
 @router.get("/{trip_id}", response_model=Trip)
-def read_trip(trip_id: UUID, me: Account = Depends(account)):
+def read_trip(trip_id: UUID, me: Me):
     return load_trip(me, trip_id)
 
 
 @router.post("/{trip_id}", response_model=Trip)
-def change_trip(trip_id: UUID, body: TripInput, me: Account = Depends(account)):
+def change_trip(trip_id: UUID, body: TripInput, me: Me):
     load_trip(me, trip_id)
     check(me, body)
     me.conn.execute(
@@ -103,7 +103,7 @@ def change_trip(trip_id: UUID, body: TripInput, me: Account = Depends(account)):
 
 
 @router.delete("/{trip_id}", response_model=Done)
-def delete_trip(trip_id: UUID, me: Account = Depends(account)):
+def delete_trip(trip_id: UUID, me: Me):
     load_trip(me, trip_id)
     me.conn.execute("delete from work.trips where id = %s", (trip_id,))
     return Done()

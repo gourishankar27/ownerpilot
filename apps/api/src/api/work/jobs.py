@@ -3,9 +3,9 @@
 from datetime import date
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 
-from .db import Account, account
+from .db import Account, Me
 from .models import Done, Job, JobInput, Owed, StageInput
 from .profit import work_out
 
@@ -169,7 +169,7 @@ def save_costs(me: Account, job_id: UUID, body: JobInput) -> None:
 
 
 @router.get("", response_model=list[Job])
-def list_jobs(me: Account = Depends(account)):
+def list_jobs(me: Me):
     today = me.today()
     return [
         to_job(row, today)
@@ -178,7 +178,7 @@ def list_jobs(me: Account = Depends(account)):
 
 
 @router.post("", response_model=Job)
-def create_job(body: JobInput, me: Account = Depends(account)):
+def create_job(body: JobInput, me: Me):
     row = me.one(
         """
         insert into work.jobs
@@ -206,12 +206,12 @@ def create_job(body: JobInput, me: Account = Depends(account)):
 
 
 @router.get("/{job_id}", response_model=Job)
-def read_job(job_id: UUID, me: Account = Depends(account)):
+def read_job(job_id: UUID, me: Me):
     return load_job(me, job_id)
 
 
 @router.post("/{job_id}", response_model=Job)
-def update_job(job_id: UUID, body: JobInput, me: Account = Depends(account)):
+def update_job(job_id: UUID, body: JobInput, me: Me):
     job = lock_job(me, job_id)
     if job["price_cents"] != body.price_cents and me.one(
         "select 1 as found from work.invoices where job_id = %s", job_id
@@ -242,7 +242,7 @@ def update_job(job_id: UUID, body: JobInput, me: Account = Depends(account)):
 
 
 @router.post("/{job_id}/stage", response_model=Job)
-def move_job(job_id: UUID, body: StageInput, me: Account = Depends(account)):
+def move_job(job_id: UUID, body: StageInput, me: Me):
     job = lock_job(me, job_id)
     if job["stage"] == "done":
         raise HTTPException(409, "This job is finished. Open it again first.")
@@ -260,7 +260,7 @@ def move_job(job_id: UUID, body: StageInput, me: Account = Depends(account)):
 
 
 @router.delete("/{job_id}", response_model=Done)
-def delete_job(job_id: UUID, me: Account = Depends(account)):
+def delete_job(job_id: UUID, me: Me):
     lock_job(me, job_id)
     me.conn.execute("delete from work.jobs where id = %s", (job_id,))
     return Done()

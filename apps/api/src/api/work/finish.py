@@ -2,9 +2,9 @@
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 
-from .db import Account, account
+from .db import Me
 from .jobs import load_job, lock_job
 from .models import FinishInput, Job
 
@@ -12,7 +12,7 @@ router = APIRouter(prefix="/api/work/jobs/{job_id}")
 
 
 @router.post("/finish", response_model=Job)
-def finish_job(job_id: UUID, body: FinishInput, me: Account = Depends(account)):
+def finish_job(job_id: UUID, body: FinishInput, me: Me):
     """Save the real numbers, or change them later."""
     job = lock_job(me, job_id)
     today = me.today()
@@ -43,7 +43,7 @@ def finish_job(job_id: UUID, body: FinishInput, me: Account = Depends(account)):
 
 
 @router.delete("/finish", response_model=Job)
-def reopen_job(job_id: UUID, me: Account = Depends(account)):
+def reopen_job(job_id: UUID, me: Me):
     lock_job(me, job_id)
     me.conn.execute("delete from work.job_results where job_id = %s", (job_id,))
     me.conn.execute(

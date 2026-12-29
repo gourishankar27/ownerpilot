@@ -2,10 +2,10 @@
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 from psycopg.types.json import Jsonb
 
-from .db import Account, account
+from .db import Account, Me
 from .models import Done, Template, TemplateInput
 
 router = APIRouter(prefix="/api/work/templates")
@@ -36,7 +36,7 @@ def values(body: TemplateInput) -> tuple:
 
 
 @router.get("", response_model=list[Template])
-def list_templates(me: Account = Depends(account)):
+def list_templates(me: Me):
     return me.all(
         "select * from work.templates where workspace_id = %s order by lower(title), created_at",
         me.workspace,
@@ -44,7 +44,7 @@ def list_templates(me: Account = Depends(account)):
 
 
 @router.post("", response_model=Template)
-def create_template(body: TemplateInput, me: Account = Depends(account)):
+def create_template(body: TemplateInput, me: Me):
     count = me.one(
         "select count(*) as n from work.templates where workspace_id = %s", me.workspace
     )
@@ -62,14 +62,12 @@ def create_template(body: TemplateInput, me: Account = Depends(account)):
 
 
 @router.get("/{template_id}", response_model=Template)
-def read_template(template_id: UUID, me: Account = Depends(account)):
+def read_template(template_id: UUID, me: Me):
     return load_template(me, template_id)
 
 
 @router.post("/{template_id}", response_model=Template)
-def update_template(
-    template_id: UUID, body: TemplateInput, me: Account = Depends(account)
-):
+def update_template(template_id: UUID, body: TemplateInput, me: Me):
     load_template(me, template_id)
     return me.one(
         """
@@ -83,7 +81,7 @@ def update_template(
 
 
 @router.delete("/{template_id}", response_model=Done)
-def delete_template(template_id: UUID, me: Account = Depends(account)):
+def delete_template(template_id: UUID, me: Me):
     load_template(me, template_id)
     me.conn.execute("delete from work.templates where id = %s", (template_id,))
     return Done()

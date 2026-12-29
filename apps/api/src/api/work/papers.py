@@ -3,10 +3,10 @@
 from datetime import date, timedelta
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Response
 from psycopg.types.json import Jsonb
 
-from .db import Account, account
+from .db import Account, Me
 from .jobs import link_customer, load_job, lock_job
 from .models import InvoiceInput, Job, QuoteInput
 from .pdf import Paper, long_date, money, render
@@ -49,7 +49,7 @@ def answer(name: str, content: bytes) -> Response:
 
 
 @router.post("/quote", response_model=Job)
-def save_quote(job_id: UUID, body: QuoteInput, me: Account = Depends(account)):
+def save_quote(job_id: UUID, body: QuoteInput, me: Me):
     job = lock_job(me, job_id)
     if body.deposit_cents > job["price_cents"]:
         raise HTTPException(422, "The deposit is more than the price.")
@@ -93,7 +93,7 @@ def save_quote(job_id: UUID, body: QuoteInput, me: Account = Depends(account)):
 
 
 @router.post("/quote/sent", response_model=Job)
-def quote_sent(job_id: UUID, me: Account = Depends(account)):
+def quote_sent(job_id: UUID, me: Me):
     job = lock_job(me, job_id)
     if not me.one(
         "update work.quotes set sent_at = now() where job_id = %s returning job_id",
@@ -109,7 +109,7 @@ def quote_sent(job_id: UUID, me: Account = Depends(account)):
 
 
 @router.get("/quote/pdf")
-def quote_pdf(job_id: UUID, me: Account = Depends(account)):
+def quote_pdf(job_id: UUID, me: Me):
     job = load_job(me, job_id)
     if job.quote is None:
         raise HTTPException(404, "Make the quote first.")
@@ -146,7 +146,7 @@ def quote_pdf(job_id: UUID, me: Account = Depends(account)):
 
 
 @router.post("/invoice", response_model=Job)
-def save_invoice(job_id: UUID, body: InvoiceInput, me: Account = Depends(account)):
+def save_invoice(job_id: UUID, body: InvoiceInput, me: Me):
     """Turn the job into an invoice, or change when an existing one is due."""
     lock_job(me, job_id)
     job = load_job(me, job_id)
@@ -194,7 +194,7 @@ def save_invoice(job_id: UUID, body: InvoiceInput, me: Account = Depends(account
 
 
 @router.post("/invoice/sent", response_model=Job)
-def invoice_sent(job_id: UUID, me: Account = Depends(account)):
+def invoice_sent(job_id: UUID, me: Me):
     lock_job(me, job_id)
     if not me.one(
         "update work.invoices set sent_at = now() where job_id = %s returning job_id",
@@ -205,14 +205,14 @@ def invoice_sent(job_id: UUID, me: Account = Depends(account)):
 
 
 @router.delete("/invoice", response_model=Job)
-def cancel_invoice(job_id: UUID, me: Account = Depends(account)):
+def cancel_invoice(job_id: UUID, me: Me):
     lock_job(me, job_id)
     me.conn.execute("delete from work.invoices where job_id = %s", (job_id,))
     return load_job(me, job_id)
 
 
 @router.get("/invoice/pdf")
-def invoice_pdf(job_id: UUID, me: Account = Depends(account)):
+def invoice_pdf(job_id: UUID, me: Me):
     job = load_job(me, job_id)
     if job.invoice is None:
         raise HTTPException(404, "Make the invoice first.")
