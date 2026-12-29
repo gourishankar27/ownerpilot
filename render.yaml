@@ -1,0 +1,104 @@
+# Puts OwnerPilot online on render.com. Guide: docs/deployment.md
+# Everything here has a monthly price. Check it on render.com before you create it.
+databases:
+  - name: ownerpilot-db
+    plan: 0.1c-256mb
+    postgresMajorVersion: "17"
+    databaseName: ownerpilot
+
+envVarGroups:
+  - name: ownerpilot-shared
+    envVars:
+      # The web server signs every API request with this.
+      - key: RFQ_AUTH_SECRET
+        generateValue: true
+
+services:
+  - type: web
+    name: ownerpilot
+    runtime: docker
+    plan: 0.5c-512mb
+    dockerfilePath: ./apps/web/Dockerfile
+    dockerContext: .
+    healthCheckPath: /privacy
+    preDeployCommand: node scripts/migrate-auth.mjs
+    autoDeployTrigger: "off"
+    envVars:
+      - fromGroup: ownerpilot-shared
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ownerpilot-db
+          property: connectionString
+      - key: INTERNAL_API_BASE_URL
+        fromService:
+          name: ownerpilot-api
+          type: pserv
+          property: hostport
+      # Render's own edge sets this header, so people cannot fake it.
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
+      - key: SHOW_OLDER_TOOLS
+        value: "false"
+      # The address people write to, shown on the privacy page.
+      - key: SUPPORT_EMAIL
+        sync: false
+
+  - type: pserv
+    name: ownerpilot-api
+    runtime: docker
+    plan: 0.5c-512mb
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    preDeployCommand: python -m api.prepare
+    autoDeployTrigger: "off"
+    envVars:
+      - fromGroup: ownerpilot-shared
+      - key: APP_ENV
+        value: production
+      - key: PORT
+        value: "8000"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ownerpilot-db
+          property: connectionString
+      # From your email sending account. Password resets and reminders need them.
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+
+  - type: cron
+    name: ownerpilot-reminders
+    runtime: docker
+    plan: 0.5c-512mb
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    schedule: "0 * * * *"
+    dockerCommand: python -m api.work.reminders
+    autoDeployTrigger: "off"
+    envVars:
+      - fromGroup: ownerpilot-shared
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ownerpilot-db
+          property: connectionString
+      - key: SMTP_HOST
+        fromService: { name: ownerpilot-api, type: pserv, envVarKey: SMTP_HOST }
+      - key: SMTP_PORT
+        fromService: { name: ownerpilot-api, type: pserv, envVarKey: SMTP_PORT }
+      - key: SMTP_USERNAME
+        fromService:
+          { name: ownerpilot-api, type: pserv, envVarKey: SMTP_USERNAME }
+      - key: SMTP_PASSWORD
+        fromService:
+          { name: ownerpilot-api, type: pserv, envVarKey: SMTP_PASSWORD }
+      - key: MAIL_FROM
+        fromService: { name: ownerpilot-api, type: pserv, envVarKey: MAIL_FROM }

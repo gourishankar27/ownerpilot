@@ -4,6 +4,7 @@ import { ChevronRight, Plus } from "lucide-react";
 import { OwnerNav } from "@/components/owner/nav";
 import { Screen } from "@/components/owner/screen";
 import { SignOut } from "@/components/owner/sign-out";
+import { appEnv } from "@/lib/env";
 import { requireProfile } from "@/lib/owner/server";
 import { requireUser } from "@/lib/session";
 
@@ -66,8 +67,17 @@ export default async function MorePage() {
           Your work, hourly goal and name
           <ChevronRight aria-hidden="true" size={20} />
         </Link>
-        <Link className="op-row min-h-[58px] font-bold" href="/dashboard">
-          Older shop tools (best on a computer)
+        {appEnv.showOlderTools ? (
+          <Link
+            className="op-row op-line min-h-[58px] font-bold"
+            href="/dashboard"
+          >
+            Older shop tools (best on a computer)
+            <ChevronRight aria-hidden="true" size={20} />
+          </Link>
+        ) : null}
+        <Link className="op-row min-h-[58px] font-bold" href="/privacy">
+          Your data and privacy
           <ChevronRight aria-hidden="true" size={20} />
         </Link>
       </div>
@@ -76,6 +86,9 @@ export default async function MorePage() {
           Signed in as <b className="break-all">{user.email}</b>
         </p>
         <SignOut />
+        <Link className="op-link self-center" href="/account/delete">
+          Delete my account
+        </Link>
       </div>
     </Screen>
   );

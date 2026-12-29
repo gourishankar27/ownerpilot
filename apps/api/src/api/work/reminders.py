@@ -10,11 +10,11 @@ from datetime import datetime
 from email.message import EmailMessage
 from email.utils import formataddr, parseaddr
 import logging
-import smtplib
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from api.config import Settings, get_settings
+from api.mail import deliver
 from api.rfq.db import connection
 
 from .db import Account, migrate
@@ -75,16 +75,6 @@ def write_email(
         filename=f"Invoice-{job.invoice.number}.pdf",
     )
     return mail
-
-
-def deliver(mail: EmailMessage, settings: Settings) -> None:
-    kind = smtplib.SMTP_SSL if settings.smtp_port == 465 else smtplib.SMTP
-    with kind(settings.smtp_host, settings.smtp_port, timeout=20) as server:
-        if settings.smtp_port != 465:
-            server.starttls()
-        if settings.smtp_username:
-            server.login(settings.smtp_username, settings.smtp_password)
-        server.send_message(mail)
 
 
 def remind(row: dict[str, Any], send) -> bool:

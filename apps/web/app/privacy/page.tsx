@@ -1,0 +1,99 @@
+import type { Metadata } from "next";
+
+import { OwnerFrame } from "@/components/owner/frame";
+import { Screen } from "@/components/owner/screen";
+import { appEnv } from "@/lib/env";
+
+export const metadata: Metadata = { title: "Privacy | OwnerPilot" };
+// The contact address comes from the server's settings.
+export const dynamic = "force-dynamic";
+
+const parts: { title: string; lines: string[] }[] = [
+  {
+    title: "What we keep",
+    lines: [
+      "Your name, email address and a scrambled form of your password that cannot be read back.",
+      "What you type in: your business details, jobs, products, costs, hours, quotes, invoices and the payments you mark.",
+      "Your customers’ names, emails and phone numbers, if you add them.",
+      "The internet address and browser of each sign-in, to keep your account safe.",
+    ],
+  },
+  {
+    title: "What we never ask for",
+    lines: [
+      "Bank accounts or card numbers. OwnerPilot does not take or move money.",
+      "Your location, contacts or photos.",
+    ],
+  },
+  {
+    title: "What we use it for",
+    lines: [
+      "To show you your prices, quotes, invoices, payments and profit.",
+      "To email you when you ask for a new password.",
+      "To email a reminder to your customer, only for an invoice where you turned reminders on.",
+    ],
+  },
+  {
+    title: "Who sees it",
+    lines: [
+      "You, when you are signed in.",
+      "Customers see only the quotes, invoices and reminders you send them. They never see your costs or hours.",
+      "The companies that host our app, database and email store or carry it for us.",
+      "We do not sell your data, show ads, use tracking cookies or send your data to AI services.",
+    ],
+  },
+  {
+    title: "How long we keep it",
+    lines: [
+      "Until you delete it. You can delete a job or product at any time.",
+      "To delete everything, open More and tap “Delete my account”. It is gone from the app right away. Copies in our backups go away as those backups expire.",
+    ],
+  },
+  {
+    title: "Good to know",
+    lines: [
+      "We use one kind of cookie, to keep you signed in.",
+      "OwnerPilot is for people running a business. It is not for children under 13.",
+      "If this page changes in a way that matters, we tell you in the app first.",
+    ],
+  },
+];
+
+export default function PrivacyPage() {
+  return (
+    <OwnerFrame trade="sell">
+      <Screen
+        back="/"
+        label="OwnerPilot"
+        text="Last changed December 29, 2026."
+        title="Your data stays yours"
+        trade="sell"
+      >
+        {parts.map(({ title, lines }) => (
+          <section key={title} className="op-card flex flex-col gap-2">
+            <h2 className="op-num text-xl">{title}</h2>
+            <ul className="flex list-disc flex-col gap-2 pl-5">
+              {lines.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <section className="op-card flex flex-col gap-2">
+          <h2 className="op-num text-xl">Questions</h2>
+          {appEnv.supportEmail ? (
+            <p>
+              Write to{" "}
+              <a className="op-link" href={`mailto:${appEnv.supportEmail}`}>
+                {appEnv.supportEmail}
+              </a>
+              . You can also ask for a copy of your data there.
+            </p>
+          ) : (
+            <p>A contact address is added here before OwnerPilot opens.</p>
+          )}
+        </section>
+      </Screen>
+    </OwnerFrame>
+  );
+}

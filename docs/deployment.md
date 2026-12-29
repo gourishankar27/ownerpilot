@@ -1,11 +1,56 @@
-# Deployment Guide (Milestone E)
+# Deployment Guide
 
-This guide covers both showcase paths:
+This guide covers three paths:
 
-1. Hosted demo (`Vercel + Render + Supabase`)
-2. Private self-hosted mode (`Docker Compose + Ollama`)
+1. Online for testers (`Render`), for the phone app
+2. Hosted demo (`Vercel + Render + Supabase`)
+3. Private self-hosted mode (`Docker Compose + Ollama`)
 
-## Hosted demo (near-zero cost)
+## Online for testers
+
+[`render.yaml`](../render.yaml) describes the web app, the private API, the database and
+the hourly reminder job. Nothing is created until you do the steps below. It was checked
+against Render's documentation, but not run there yet.
+
+### Before you start
+
+- A Render account with a payment card. Look at the monthly price it shows before you
+  create anything.
+- A web domain, such as `example.com`.
+- An account with an email sending service that gives you SMTP details. Add your domain
+  there and set the DNS records it asks for, so emails do not land in spam.
+- An email address where testers can write to you.
+
+### Steps
+
+1. In Render, choose **New > Blueprint** and pick this repository.
+2. Fill in what it asks for: `SUPPORT_EMAIL`, `SMTP_HOST`, `SMTP_USERNAME`,
+   `SMTP_PASSWORD` and `MAIL_FROM` (such as `OwnerPilot <hello@example.com>`). The two
+   secrets are made for you.
+3. Create it. The database tables are made before the first start.
+4. Add your domain to the `ownerpilot` service, and set its `NEXT_PUBLIC_APP_URL` to the
+   full address, such as `https://app.example.com`. Without it the app only accepts
+   sign-ins on its `onrender.com` address.
+5. Turn on backups for the database and check how long they are kept.
+
+### Check before you invite anyone
+
+- Create an account on a phone, price a job, share a quote and mark an invoice paid.
+- Ask for a new password and check that the email arrives.
+- Turn on a reminder for an invoice to yourself, and see the next hourly run in the log.
+- Try a wrong password several times from one phone, and check that another network can
+  still sign in. If not, `CLIENT_IP_HEADER` names the wrong header.
+- Read `/privacy` and make sure every line is true for your setup.
+- Delete the test account from **More**.
+
+Anyone with the address can sign up. Before you share it widely, confirm email addresses
+at sign-up, because an account can send reminder emails (at most 30 a day).
+
+New versions do not go live by themselves. Press **Manual Deploy** when you want one.
+
+## Hosted demo
+
+Vercel's free plan is only for personal, non-commercial use.
 
 ### 1) Supabase (Postgres + pgvector)
 

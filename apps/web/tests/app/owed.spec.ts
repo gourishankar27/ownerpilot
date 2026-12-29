@@ -37,8 +37,9 @@ test("a deposit and the rest are tracked until nothing is owed", async ({
   await page.getByRole("button", { name: "Turn into an invoice" }).click();
   const invoice = page.getByRole("region", { name: "Invoice" });
   await expect(invoice.getByText("$675")).toBeVisible();
-  // Reminder emails are only offered when the server can send them.
-  await expect(page.getByText("Remind them for me")).toHaveCount(0);
+  await page.getByRole("button", { name: "Turn reminders on" }).click();
+  await expect(page.getByText("Reminders are on")).toBeVisible();
+  await expect(page.getByText("maria@example.test")).toBeVisible();
   await callWork(page, `/jobs/${job.id}/invoice/sent`, {});
 
   await page.goto(`/jobs/${job.id}/remind`);

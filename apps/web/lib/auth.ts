@@ -1,7 +1,10 @@
+import { after } from "next/server";
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 
-import { appEnv } from "@/lib/env";
 import { pool } from "@/lib/db";
+import { appEnv } from "@/lib/env";
+import { serverApi } from "@/lib/server-api";
 
 const devSecret = "ownerpilot-dev-secret-change-before-production";
 
@@ -30,11 +33,42 @@ export const auth = betterAuth({
     enabled: true,
     autoSignIn: true,
     requireEmailVerification: false,
-  },
-  session: {
-    cookieCache: {
-      enabled: true,
-      maxAge: 60 * 5,
+    resetPasswordTokenExpiresIn: 60 * 60,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      const response = await serverApi(user)("/api/account/reset-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: user.email, url }),
+      });
+      if (!response.ok) {
+        throw new Error(`The reset email was refused: ${response.status}.`);
+      }
     },
+  },
+  user: {
+    deleteUser: {
+      enabled: true,
+      // The sign-in is deleted only after all business data is gone.
+      beforeDelete: async (user) => {
+        const response = await serverApi(user)("/api/account", {
+          method: "DELETE",
+        }).catch(() => null);
+        if (!response?.ok) {
+          throw new APIError("SERVICE_UNAVAILABLE", {
+            message: "Nothing was deleted. Please try again in a minute.",
+          });
+        }
+      },
+    },
+  },
+  advanced: {
+    // Sign-in limits count tries for each address. Name the header that the
+    // host itself sets, or people can make up a new address for every try.
+    ipAddress: {
+      ipAddressHeaders: [process.env.CLIENT_IP_HEADER ?? "x-forwarded-for"],
+    },
+    // Emails go out after the answer, so its timing does not show who has an account.
+    backgroundTasks: { handler: (work) => after(() => work) },
   },
 });
