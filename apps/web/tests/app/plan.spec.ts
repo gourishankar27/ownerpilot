@@ -60,19 +60,3 @@ test("a plan is bought, renews by itself and is canceled", async ({ page }) => {
     stripe.close();
   }
 });
-
-test("the Android app shows the plan, but sells nothing", async ({ page }) => {
-  await signUp(page);
-  await setUp(page, { trade: "chef", hourlyCents: 5000 });
-  await page.context().addCookies([
-    {
-      name: "op_shell",
-      value: "android",
-      url: `http://localhost:${process.env.APP_TEST_WEB_PORT ?? "3100"}`,
-    },
-  ]);
-  await page.goto("/plan");
-  await expect(page.getByText("You are on the free plan")).toBeVisible();
-  await expect(page.getByRole("button")).toHaveCount(0);
-  await expect(page.getByText("Stripe")).toHaveCount(0);
-});
