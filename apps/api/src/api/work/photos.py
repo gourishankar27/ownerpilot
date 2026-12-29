@@ -3,7 +3,7 @@
 from io import BytesIO
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Response, UploadFile
 from PIL import Image, ImageOps
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse

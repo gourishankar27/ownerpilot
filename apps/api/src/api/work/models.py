@@ -295,5 +295,29 @@ class Sale(Model):
     profit: Profit
 
 
+class Totals(Model):
+    """Everything finished or sold in a stretch of days, together."""
+
+    starts_on: date
+    jobs: int
+    sold: int
+    profit: Profit
+
+
+class Earner(Model):
+    kind: Literal["job", "product"]
+    id: UUID
+    title: str
+    profit: Profit
+
+
+class Numbers(Model):
+    this_month: Totals
+    last_month: Totals
+    this_year: Totals
+    # What paid the most for each hour, up to three.
+    best: list[Earner]
+
+
 class Done(Model):
     ok: bool = True
