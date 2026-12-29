@@ -49,7 +49,7 @@ at sign-up, because an account can send reminder emails (at most 30 a day).
 
 ### Turn on the AI helper
 
-The helper on the Ask screen is off until the API has an `ANTHROPIC_API_KEY`. Everything
+The helper on the Ask screen and spoken jobs are off until the API has an `ANTHROPIC_API_KEY`. Everything
 else works without it.
 
 1. Create an account at [platform.claude.com](https://platform.claude.com). It is billed
@@ -57,7 +57,10 @@ else works without it.
    off and set a monthly spend limit.
 2. Create an API key just for OwnerPilot, and paste it into `ANTHROPIC_API_KEY` of the
    `ownerpilot-api` service. Never put it in the repository.
-3. Ask a few questions whose answers you know. Look at the cost in the console after a day.
+3. Before you turn it on, run the real questions in
+   `apps/api/tests/test_work_helper_live.py` with your key. It takes a minute or two and
+   shows every answer.
+4. Ask a few questions whose answers you know. Look at the cost in the console after a day.
 
 `AI_QUESTIONS_A_MONTH` is the limit for one account. `AI_QUESTIONS_FOR_EVERYONE` is the
 limit for all accounts together in a calendar month, a second guard next to the spend limit.

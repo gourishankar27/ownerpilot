@@ -11,6 +11,7 @@ from decimal import Decimal
 import json
 import re
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from .customers import list_customers
 from .db import Account
@@ -82,13 +83,13 @@ def totals(item: Totals) -> dict[str, Any]:
     )
 
 
-def job_record(ref: str, job: Job) -> dict[str, Any]:
+def job_record(ref: str, job: Job, zone: ZoneInfo) -> dict[str, Any]:
     record = {
         "ref": ref,
         "job": job.title,
         "customer": job.customer_name,
         "status": STAGES[job.stage],
-        "added on": day(job.created_at.date()),
+        "added on": day(job.created_at.astimezone(zone).date()),
         "day of the work": day(job.work_date) if job.work_date else None,
         "price": money(job.price_cents),
         "paid so far": money(job.paid_cents) if job.paid_cents else None,
@@ -141,7 +142,7 @@ class Records:
 
 
 def write_records(me: Account, profile: Profile) -> Records:
-    today = me.today()
+    today, zone = me.today(), ZoneInfo(profile.time_zone)
     all_jobs, all_products = list_jobs(me), list_products(me)
     jobs = [job for job in all_jobs if not job.is_sample]
     products = [item for item in all_products if not item.is_sample]
@@ -166,7 +167,7 @@ def write_records(me: Account, profile: Profile) -> Records:
     job_records, product_records = [], []
     for number, job in enumerate(shown, 1):
         sources[f"J{number}"] = Source(kind="job", id=job.id, title=job.title)
-        job_records.append(job_record(f"J{number}", job))
+        job_records.append(job_record(f"J{number}", job, zone))
     for number, item in enumerate(products[:MOST_OTHERS], 1):
         sources[f"P{number}"] = Source(kind="product", id=item.id, title=item.name)
         product_records.append(product_record(f"P{number}", item))

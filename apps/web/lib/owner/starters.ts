@@ -10,6 +10,8 @@ type Starter = {
   checklist: string[];
   /** An example name for a job or product, shown as a hint. */
   example: string;
+  /** How someone might describe a job out loud. */
+  spoken: string;
   sample: {
     title: string;
     customer: string;
@@ -31,6 +33,8 @@ export const starters: Record<TradeKey, Starter> = {
       "Clean the kitchen before leaving",
     ],
     example: "Birthday dinner for 25",
+    spoken:
+      "Birthday dinner for 25 people for Maria, next Saturday. About 300 dollars of ingredients, 120 for a helper, and eight hours of my time.",
     sample: {
       title: "Birthday dinner for 25",
       customer: "Maria",
@@ -54,6 +58,8 @@ export const starters: Record<TradeKey, Starter> = {
       "Pack up and wipe down the bar",
     ],
     example: "Wedding bar for 60",
+    spoken:
+      "Wedding bar for 60 guests for Priya on June 12. 180 for mixers and ice, 90 to rent glasses, and six hours.",
     sample: {
       title: "Wedding bar for 60",
       customer: "Priya",
@@ -78,6 +84,8 @@ export const starters: Record<TradeKey, Starter> = {
       "Take away old parts and fluids",
     ],
     example: "Front brake replacement",
+    spoken:
+      "Front brakes on Sam’s pickup, on Tuesday. Parts are 165 dollars and it takes about three hours with the drive.",
     sample: {
       title: "Front brake replacement",
       customer: "Sam",
@@ -102,6 +110,8 @@ export const starters: Record<TradeKey, Starter> = {
       "Hand over logins and a short guide",
     ],
     example: "Booking page for a gym",
+    spoken:
+      "A booking page for a gym, for Alex. 40 dollars for hosting, and about 20 hours of work.",
     sample: {
       title: "Booking page for a gym",
       customer: "Jordan",
@@ -124,6 +134,8 @@ export const starters: Record<TradeKey, Starter> = {
     includes: [],
     checklist: [],
     example: "Soy candle, 8 oz",
+    spoken:
+      "Twenty candles for Jo’s wedding. Five dollars of wax and glass for each, and four hours to make them.",
     sample: {
       title: "Soy candle, 8 oz",
       customer: "",
@@ -150,6 +162,8 @@ export const starters: Record<TradeKey, Starter> = {
       "Lock up and return the key",
     ],
     example: "Move-out clean, 2 bedrooms",
+    spoken:
+      "Move-out clean for Dana on Friday, two bedrooms. 25 dollars of supplies and five hours.",
     sample: {
       title: "Move-out clean, 2 bedrooms",
       customer: "Alex",
@@ -174,6 +188,8 @@ export const starters: Record<TradeKey, Starter> = {
       "Send the photos",
     ],
     example: "Family portraits",
+    spoken:
+      "Family portraits for the Lees on Sunday. 30 dollars to park and drive, two hours there and three hours of editing.",
     sample: {
       title: "Family portraits",
       customer: "Taylor",
@@ -198,6 +214,8 @@ export const starters: Record<TradeKey, Starter> = {
       "Ask if they are happy with it",
     ],
     example: "What a customer asked you to do",
+    spoken:
+      "Fix the fence for Chris on Monday. 80 dollars of wood and four hours.",
     sample: {
       title: "My first job",
       customer: "Casey",

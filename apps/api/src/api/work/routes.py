@@ -15,6 +15,7 @@ from .papers import router as papers_router
 from .photos import router as photos_router
 from .products import router as products_router
 from .sales import router as sales_router
+from .speak import router as speak_router
 from .tasks import router as tasks_router
 from .templates import router as templates_router
 
@@ -32,6 +33,7 @@ router.include_router(miles_router)
 router.include_router(templates_router)
 router.include_router(numbers_router)
 router.include_router(helper_router)
+router.include_router(speak_router)
 
 NOT_SET_UP = HTTPException(404, "Finish setting up your business first.")
 

@@ -33,6 +33,8 @@ export type JobInput = {
   isSample: boolean;
   /** What the quote will promise. Only used for a new job. */
   includes?: string[];
+  /** The day of the work, if it is known. Only used for a new job. */
+  workDate?: string | null;
   /** The checklist to begin with. Only used for a new job. */
   checklist?: string[];
 };
@@ -258,4 +260,15 @@ export type Answer = {
   /** What the answer is about, so the person can check it. */
   sources: { kind: "job" | "product"; id: string; title: string }[];
   helper: Helper;
+};
+
+/** A job someone described out loud, to check. Zero means it was not said. */
+export type SpokenJob = {
+  title: string;
+  customerName: string;
+  costs: Cost[];
+  minutes: number;
+  priceCents: number;
+  workDate: string | null;
+  includes: string[];
 };

@@ -67,6 +67,8 @@ class JobInput(Model):
     is_sample: bool = False
     # What the quote will promise, when a job is repeated. Only used for a new job.
     includes: Lines = []
+    # The day of the work, if it was said. Only used for a new job.
+    work_date: date | None = None
     checklist: Lines = Field(default=[], exclude=True)
 
 
@@ -245,7 +247,6 @@ class Job(JobInput):
     created_at: datetime
     customer_email: str
     customer_phone: str
-    work_date: date | None
     quote: Quote | None
     invoice: Invoice | None
     payments: list[Payment]
@@ -345,6 +346,22 @@ class Answer(Model):
     # What the answer is about, so the person can check it.
     sources: list[Source]
     helper: Helper
+
+
+class SpokenInput(Model):
+    text: text(1500, required=True)
+
+
+class SpokenJob(Model):
+    """What was heard, for the person to check. Zero means it was not said."""
+
+    title: text(160, required=True)
+    customer_name: text(160)
+    costs: list[Cost] = Field(max_length=40)
+    minutes: Minutes
+    price_cents: Cents
+    work_date: date | None
+    includes: Lines
 
 
 class Done(Model):

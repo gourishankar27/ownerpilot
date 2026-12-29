@@ -3,6 +3,7 @@ import { expect } from "@playwright/test";
 import { callWork, setUp, signUp, test } from "./account";
 import { openAi } from "./ai";
 
+// Kept in one file, so only one stand-in listens at a time.
 let ai: Awaited<ReturnType<typeof openAi>>;
 test.beforeAll(async () => {
   ai = await openAi();
@@ -62,4 +63,95 @@ test("the helper answers from saved numbers, until the questions run out", async
   await expect(
     page.getByRole("group").getByText("Finish a job and it is").first(),
   ).toBeVisible();
+});
+
+test("a spoken job is filled in, checked and only then saved", async ({
+  page,
+}) => {
+  // Stands in for the phone's speech recognition: hears one more line each time.
+  await page.addInitScript(() => {
+    const lines = ["dinner for ten for Maria", "300 of food, eight hours"];
+    Object.assign(window, {
+      SpeechRecognition: class {
+        onresult = (event: unknown) => void event;
+        onend = () => {};
+        start() {
+          const transcript = lines.shift();
+          setTimeout(() => {
+            this.onresult({ results: [[{ transcript }]] });
+            this.onend();
+          }, 50);
+        }
+        stop() {}
+        abort() {}
+      },
+    });
+  });
+  await signUp(page);
+  await setUp(page, { trade: "chef", hourlyCents: 5000 });
+  await page.goto("/jobs/new");
+  await page.getByRole("link", { name: "Say it instead of typing" }).click();
+  await page.getByRole("button", { name: "Start talking" }).click();
+  const heard = page.getByLabel("What I heard");
+  await expect(heard).toHaveValue("dinner for ten for Maria");
+  await page.getByRole("button", { name: "Start talking" }).click();
+  await expect(heard).toHaveValue(
+    "dinner for ten for Maria 300 of food, eight hours",
+  );
+
+  ai.reply = {
+    is_job: true,
+    title: "Dinner for 10",
+    customer: "Maria",
+    costs: [{ name: "Food", dollars: 300 }],
+    hours: 8,
+    price: null,
+    work_day: "2099-06-12",
+    includes: ["Cooking and serving for ten"],
+  };
+  await page.getByRole("button", { name: "Fill in the price for me" }).click();
+  await expect(page.getByText(/Nothing is saved or sent yet/)).toBeVisible();
+  await expect(page.getByText(/“dinner for ten for Maria/)).toBeVisible();
+  await expect(page.getByText("June 12, 2099")).toBeVisible();
+  await expect(page.getByLabel("What is the job?")).toHaveValue(
+    "Dinner for 10",
+  );
+  await expect(page.getByLabel("Who is it for?")).toHaveValue("Maria");
+  await expect(page.getByLabel("Amount for Food")).toHaveValue("300");
+  await page.getByLabel("Amount for Food").fill("320");
+  // $320 + 8 x $50 = $720, plus 10% is $792, up to $795.
+  await page.getByRole("button", { name: "Use $795" }).click();
+
+  await page.getByRole("link", { name: "Make the quote" }).click();
+  await expect(page.getByLabel("Included, line 1")).toHaveValue(
+    "Cooking and serving for ten",
+  );
+  await expect(page.getByLabel(/Day of the work/)).toHaveValue("2099-06-12");
+});
+
+test("without speech recognition the keyboard is enough", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.assign(window, {
+      SpeechRecognition: undefined,
+      webkitSpeechRecognition: undefined,
+    });
+  });
+  await signUp(page);
+  await setUp(page, { trade: "mech", hourlyCents: 6000 });
+  await page.goto("/jobs/speak");
+  await expect(page.getByRole("button", { name: /talking/ })).toHaveCount(0);
+  await page.getByLabel("Say it or type it").fill("brakes for Sam");
+  ai.reply = {
+    is_job: true,
+    title: "Brakes",
+    customer: "Sam",
+    costs: [],
+    hours: null,
+    price: 400,
+    work_day: null,
+    includes: [],
+  };
+  await page.getByRole("button", { name: "Fill in the price for me" }).click();
+  await expect(page.getByText(/did not hear how long/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Use $400" })).toBeVisible();
 });
