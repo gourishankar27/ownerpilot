@@ -17,6 +17,8 @@ export type ProfileInput = {
 
 export type Profile = ProfileInput & {
   sells: "jobs" | "products";
+  /** The share of what they make that they want to keep for tax. */
+  taxPercent: number;
   /** Whether the server can send reminder emails. */
   canEmail: boolean;
 };
@@ -244,6 +246,20 @@ export type Numbers = {
     profit: Profit;
   }[];
 };
+
+/** What to keep for one year's tax. A suggestion, not a tax estimate. */
+export type TaxYear = {
+  year: number;
+  profitCents: number;
+  suggestedCents: number;
+  /** The part of it that can wait until customers pay. */
+  waitingCents: number;
+  savedCents: number;
+  toSaveCents: number;
+  savings: { id: string; cents: number; savedOn: string }[];
+};
+
+export type Tax = { percent: number; years: TaxYear[] };
 
 /** Whether the AI helper is on, and how many questions are left this month. */
 export type Helper = {

@@ -17,6 +17,7 @@ from .products import router as products_router
 from .sales import router as sales_router
 from .speak import router as speak_router
 from .tasks import router as tasks_router
+from .tax import router as tax_router
 from .templates import router as templates_router
 
 router = APIRouter()
@@ -32,6 +33,7 @@ router.include_router(photos_router)
 router.include_router(miles_router)
 router.include_router(templates_router)
 router.include_router(numbers_router)
+router.include_router(tax_router)
 router.include_router(helper_router)
 router.include_router(speak_router)
 
@@ -55,7 +57,7 @@ def read_profile(me: Me):
 @router.post("/api/work/profile", response_model=Profile)
 def save_profile(body: ProfileInput, me: Me):
     sells = "products" if body.trade == "sell" else "jobs"
-    me.one(
+    saved = me.one(
         """
         insert into work.profiles
             (workspace_id, trade, trade_label, sells, hourly_cents, email, phone, time_zone)
@@ -65,7 +67,7 @@ def save_profile(body: ProfileInput, me: Me):
             sells = excluded.sells, hourly_cents = excluded.hourly_cents,
             email = excluded.email, phone = excluded.phone,
             time_zone = excluded.time_zone, updated_at = now()
-        returning workspace_id
+        returning tax_percent
         """,
         me.workspace,
         body.trade,
@@ -81,4 +83,9 @@ def save_profile(body: ProfileInput, me: Me):
         body.business_name,
         me.workspace,
     )
-    return Profile(sells=sells, can_email=get_settings().can_email, **body.model_dump())
+    return Profile(
+        sells=sells,
+        can_email=get_settings().can_email,
+        **saved,
+        **body.model_dump(),
+    )

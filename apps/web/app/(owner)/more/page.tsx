@@ -63,6 +63,10 @@ const questions = [
     "In the US, driving for work can lower what you pay tax on. Write down each drive with the day, the miles and why. OwnerPilot adds them up for the year at the IRS rate.",
   ],
   [
+    "How much should I keep for tax?",
+    "Nobody takes tax out of what customers pay you, so a bill comes later. Open “Money to keep for tax” below. It suggests a share of what you made and keeps count of what you put aside. It is a suggestion, not tax advice.",
+  ],
+  [
     "Does OwnerPilot take payments?",
     "No. Your customer pays you the way you agree on. You tap “They paid” here, so you always know who still owes you.",
   ],
@@ -105,6 +109,10 @@ export default async function MorePage() {
         </Link>
         <Link className="op-row op-line min-h-[58px] font-bold" href="/miles">
           Miles you drove
+          <ChevronRight aria-hidden="true" size={20} />
+        </Link>
+        <Link className="op-row op-line min-h-[58px] font-bold" href="/tax">
+          Money to keep for tax
           <ChevronRight aria-hidden="true" size={20} />
         </Link>
         {appEnv.showOlderTools ? (

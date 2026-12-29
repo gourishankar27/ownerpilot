@@ -20,6 +20,7 @@ from .miles import list_trips
 from .models import Job, Product, Profile, Source, Totals
 from .numbers import by_month, work_out_numbers
 from .products import list_products
+from .tax import work_out_tax
 
 MOST_JOBS = 60
 MOST_OTHERS = 40
@@ -161,6 +162,7 @@ def write_records(me: Account, profile: Profile) -> Records:
         for cost in result.costs:
             spent[cost.label] += cost.cents
     trips = [trip for trip in list_trips(me) if trip.driven_on.year == today.year]
+    tax = work_out_tax(me, jobs).years[0]
     customers = sorted(list_customers(me), key=lambda item: -item.paid_cents)
 
     sources: dict[str, Source] = {}
@@ -203,6 +205,12 @@ def write_records(me: Account, profile: Profile) -> Records:
             "worth at the IRS rate": money(sum(trip.value_cents for trip in trips)),
         }
         if trips
+        else None,
+        "to keep for this year's tax (a suggestion)": {
+            "suggested": money(tax.suggested_cents),
+            "already put aside": money(tax.saved_cents),
+        }
+        if tax.suggested_cents
         else None,
         "customers, most paid first": [
             {

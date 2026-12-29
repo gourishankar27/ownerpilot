@@ -21,11 +21,20 @@ import { StepTracker } from "@/components/owner/step-tracker";
 import { SampleTag } from "@/components/owner/work-list";
 import { shortDate } from "@/lib/owner/dates";
 import { milesText, sumTrips } from "@/lib/owner/miles";
-import { money } from "@/lib/owner/money";
+import { money, shareOf } from "@/lib/owner/money";
 import { loadJobTrips, requireJob, requireProfile } from "@/lib/owner/server";
 
-function JobResult({ job, result }: { job: Job; result: JobResultData }) {
+function JobResult({
+  job,
+  result,
+  taxPercent,
+}: {
+  job: Job;
+  result: JobResultData;
+  taxPercent: number;
+}) {
   const { profit } = result;
+  const forTax = job.isSample ? 0 : shareOf(profit.profitCents, taxPercent);
   const goalPrice =
     profit.costCents + timeCents(result.minutes, job.hourlyCents);
   const short =
@@ -37,6 +46,14 @@ function JobResult({ job, result }: { job: Job; result: JobResultData }) {
         profit={profit}
         title="You really made"
       />
+      {forTax ? (
+        <Link className="op-card op-row min-h-[58px] py-2" href="/tax">
+          <span>
+            Keep about <b>{money(forTax)}</b> of it for tax
+          </span>
+          <ChevronRight aria-hidden="true" className="flex-none" size={20} />
+        </Link>
+      ) : null}
       <section className="op-card flex flex-col gap-2">
         <MoneyRows
           rows={[
@@ -114,7 +131,9 @@ export default async function JobPage({
         }
         sells="jobs"
       />
-      {result ? <JobResult job={job} result={result} /> : null}
+      {result ? (
+        <JobResult job={job} result={result} taxPercent={profile.taxPercent} />
+      ) : null}
       <NextStep job={job} />
       {job.stage === "working" && (job.owed || !job.invoice) ? (
         <section className="op-card flex flex-col gap-1">
